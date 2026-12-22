@@ -38,6 +38,10 @@ _STRICT_NAMES = [
 ]
 # Generic names only set the agency type for parcels already public by DOR use code or public-land flag.
 _GENERIC_NAMES = [(4, r"\bCOUNTY\b|BOARD OF COUNTY|BOCC|SCHOOL BOARD"), (5, r"\bCITY OF\b|\bTOWN OF\b")]
+# A use code or flag can mark a private person's parcel public, so a name is exported only if it reads like a public body.
+_PUBLIC_BODY = re.compile(
+    r"\b(COUNTY|CITY|TOWN|STATES?|FLORIDA|FLA|BOARD|BOCC|COMMISSION|SCHOOL|COLLEGE|UNIVERSITY|FOUNDATION|DISTRICT|WATER|"
+    r"RIVER|FOREST|CONSERV\w*|WASTE|BD OF TRUSTEES|II TRUST FUND|INTERNAL IMP TRUST FUND|TIIFT)\b")
 _DOR_PUBLIC = {"081": 7, "082": 10, "083": 4, "084": 9, "085": 10, "086": 4, "087": 6, "088": 7, "089": 5}
 
 
@@ -58,6 +62,14 @@ def owner_category(dor_uc: str, owner: str, public_flag: str) -> int:
     if n in (0, 10, 40, 70, 99) or 90 <= n <= 99:
         return 2
     return 3
+
+
+def public_owner_name(cat: int, owner: str) -> str | None:
+    """The owner's name if it may be published: public land whose owner reads like a public body, else None."""
+    up = (owner or "").upper()
+    if cat in PUBLIC and (_PUBLIC_BODY.search(up) or any(re.search(pat, up) for _, pat in _STRICT_NAMES)):
+        return owner
+    return None
 
 
 def load_rows(region):
@@ -175,7 +187,7 @@ def build(rg: Grid, region, seed_mcda, county_label: np.ndarray, county_values: 
         c = int(cats[largest_i[y, x]])
         cell_ref[y, x] = len(big)
         big.append({"parcel_id": r[idx["parcel_id"]], "county": r[0], "acres": round(r[idx["lnd_sqft"]] / SQFT_PER_ACRE, 1),
-                    "cat": c, "owner": r[idx["owner"]] if c in PUBLIC else None, "dor_uc": r[idx["dor_uc"]],
+                    "cat": c, "owner": public_owner_name(c, r[idx["owner"]]), "dor_uc": r[idx["dor_uc"]],
                     "just_value": r[idx["jv"]], "land_value": r[idx["lnd_val"]],
                     "improvement_value": max(0, r[idx["jv"]] - r[idx["lnd_val"]])})
 

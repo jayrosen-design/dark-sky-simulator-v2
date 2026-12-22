@@ -18,6 +18,10 @@ Everything below came after commit `7eca71a` (October 26, 2026), in about 160 ch
 | Payback, largest ordinance scenario | 18.6 years | 19.2 years | No credit for dimming on Duke's unmetered rate |
 | Step-test flags that may be chance | about 29 | about 370 | Years aren't independent ([ADR 0018](../adr/0018-monthly-change-experiment.md)) |
 
+### Privacy
+- One private trust's name is out of the observatory land data. The tax roll codes its parcel as county land, so the export had named it. Owners are
+  now named only when they read like a public body, and a test checks the shipped file.
+
 ### Added
 - **Accuracy tab:** what is measured, inferred and assumed, and how the model compares with public readings.
 - **Levy and UF tabs**, with one-page briefs for Levy County and Alachua County, still drafts.
