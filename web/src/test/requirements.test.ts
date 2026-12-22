@@ -118,6 +118,7 @@ describe("A-08 every scenario PDF opens with the planning-projection sentence an
     const texts = [...raw.matchAll(/\(((?:[^()\\]|\\.)*)\)\s*Tj/g)].map((x) => x[1]);
     expect(texts[0]).toBe(A08_SENTENCE);
     expect(texts.slice(1, 4).join(" ")).toMatch(/Inventory confidence: 0\.\d\d/);
+    expect(texts.join(" ")).toContain("not legal advice");
   });
 });
 

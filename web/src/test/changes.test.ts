@@ -6,7 +6,7 @@ import { engine, viirsLayers } from "./fixtures";
 
 const YEARS = Array.from({ length: 13 }, (_, i) => 2012 + i);
 const META: StepsMeta = {
-  alpha: 0.001, critical_f: 36.3, min_step_pct: 20, lit_nw: 1, floor_nw: 0.05, n_lit: 0, n_flagged: 0, expected_false: 0,
+  alpha: 0.001, critical_f: 36.3, min_step_pct: 20, lit_nw: 1, floor_nw: 0.05, n_lit: 0, n_flagged: 0, expected_false: 0, expected_false_with_memory: 0, carry_over: 0,
   first_year: 2015, last_year: 2022, common_log: null, common_mode_pct: null, noise_pct: { p25: 0, median: 0, p75: 0 },
   detection_at_median_noise: {}, events: { rises: 0, drops: 0 },
 };

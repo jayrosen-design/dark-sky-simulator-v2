@@ -19,7 +19,24 @@ def test_owner_names_sort_into_public_classes():
         assert owner_class(owner) == cls, owner
     assert owner_class("SMITH & SMITH TRUSTEES") is None and owner_class("U OF F FOUNDATION INC") is None
     assert owner_class("SANTA FE COLLEGE FOUNDATION INC") is None
-    assert owner_class("JOHN DOE", "086") == "county" and owner_class("OSPINA ENTERPRISES INC", "086") is None   # use code alone, unless clearly private
+    # A government use code alone isn't enough: the roll gives them to people, companies and nonprofits too.
+    for private in ("DOE JOHN", "DOE JANE & JOHN +", "OSPINA ENTERPRISES INC", "A B DOE REV TRUST 2006", "EXAMPLE CHARTER SCHOOL", "EXAMPLE VOLUNTEER FIRE DEPT", "STATE OF SPAIN"):
+        assert owner_class(private, "086") is None, private
+    for public, uc, cls in (("PALM BEACH TOWN OF", "089", "city"), ("COLLIER CNTY", "086", "county"), ("JACKSONVILLE ELECTRIC AUTHORIT", "089", "city"),
+                            ("HERNANDO DISTRICT SCHOOLS", "083", "school"), ("U S GOVT FOREST SERVICE", "088", "federal"), ("FL INT IMP FUND TRE", "087", "state")):
+        assert owner_class(public, uc) == cls, public
+
+
+def test_every_published_owner_reads_as_public():
+    """Owners in the shipped package pass the current rules, so a rule change without a rebuild fails here."""
+    d = json.loads(OUT.read_text(encoding="utf-8"))
+    i = {k: n for n, k in enumerate(d["florida"]["cols"])}
+    assert [r[i["owner"]] for r in d["florida"]["rows"] if owner_class(r[i["owner"]], r[i["dor_uc"]]) is None] == []
+
+
+def test_private_landowners_are_never_named():
+    tags = [t for t in json.loads(OUT.read_text(encoding="utf-8"))["tags"]["catalog"].values() if t and t[0] == "parcel" and t[1] is None]
+    assert len(tags) > 100 and all(t[2] is None and t[4] is None and t[5] is None for t in tags)
 
 
 def test_expansions_are_area_jumps_not_noise():

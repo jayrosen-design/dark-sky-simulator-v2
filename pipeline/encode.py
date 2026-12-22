@@ -2,8 +2,9 @@
 
 log16: uint16 codes of log10(value); 0 encodes 0. Per-file lo/hi go in the JSON index.
 lin16: uint16 linear codes between per-layer lo/hi; 65535 encodes NaN.
-Layers are row-major (row 0 = north), little-endian, concatenated. Each row is stored as successive differences
-(mod 65536) and the whole file is gzip-compressed: skyglow fields are smooth, so this shrinks them several-fold.
+Layers are row-major (row 0 = north), concatenated. Skyglow is smooth, so each code is stored as its difference from what
+its left, upper and upper-left neighbors predict (mod 65536), with the sign moved to the last bit so that small
+differences are small numbers. All low bytes come first, then all high bytes (mostly zeros), and the file is gzipped.
 The file keeps a .bin name (not .gz) so static hosts do not add their own Content-Encoding.
 """
 from __future__ import annotations
@@ -13,21 +14,24 @@ from pathlib import Path
 
 import numpy as np
 
-ENCODING = {"compression": "gzip", "delta": "row"}
+ENCODING = {"compression": "gzip", "delta": "grid"}
 
 
 def _pack(codes: np.ndarray) -> bytes:
-    """codes: uint16 array (..., ny, nx) -> gzip(row deltas)."""
-    c = codes.astype(np.uint16)
-    d = c.copy()
-    d[..., 1:] = c[..., 1:] - c[..., :-1]   # uint16 arithmetic wraps mod 65536
-    return gzip.compress(d.astype("<u2").tobytes(), compresslevel=9, mtime=0)
+    """codes: uint16 array (..., ny, nx) -> gzip(low bytes, then high bytes, of the signed grid differences)."""
+    d = codes.astype(np.uint16)
+    for ax in (-1, -2):
+        d = np.diff(d, axis=ax, prepend=np.uint16(0))   # uint16 arithmetic wraps mod 65536
+    z = (d << 1) ^ np.where(d >> 15, 0xFFFF, 0).astype(np.uint16)
+    return gzip.compress((z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes(), compresslevel=9, mtime=0)
 
 
 def read_codes(path: Path, shape) -> np.ndarray:
     """Inverse of _pack for tests and tools: returns uint16 codes reshaped to (-1, ny, nx)."""
-    d = np.frombuffer(gzip.decompress(Path(path).read_bytes()), "<u2").reshape(-1, *shape)
-    return np.cumsum(d, axis=-1, dtype=np.uint16)
+    low, high = np.frombuffer(gzip.decompress(Path(path).read_bytes()), np.uint8).reshape(2, -1, *shape).astype(np.uint16)
+    z = low | (high << 8)
+    d = (z >> 1) ^ np.where(z & 1, 0xFFFF, 0).astype(np.uint16)
+    return np.cumsum(np.cumsum(d, axis=-1, dtype=np.uint16), axis=-2, dtype=np.uint16)
 
 
 def write_log16(path: Path, layers: list[np.ndarray]) -> dict:

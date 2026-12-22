@@ -11,13 +11,14 @@ Spatially blocked cross-validation (2.3) scores how well that model generalises 
 
 First real run (2026-10-19, background-corrected VNP46A2): lit-area radiance fell 3.7% over 2012-2018 and rose
 20.6% over 2018-2024. No model trained on the first window can see that reversal coming, so the back-test's
-median error matches no change; the model's skill is in where growth concentrates (rate_corr), not how much.
+median error barely beats no change (docs/adr/0023); the model's skill is in where growth concentrates (rate_corr), not how much.
 """
 from __future__ import annotations
 
 import numpy as np
 
 FEATURES = ("d_road_km", "d_urban_km", "log_radiance", "hu_density", "elevation", "conservation")
+CLIP = (-0.01, 0.06)  # per year: the limits on the rates the app maps, so the errors are scored inside them too
 
 
 def _matrix(cov: dict[str, np.ndarray], mask: np.ndarray) -> np.ndarray:
@@ -49,15 +50,14 @@ def backtest(stack: dict[int, np.ndarray], cov: dict[str, np.ndarray], mask: np.
     past, future = _rate(stack[2012], stack[2018], 6)[mask], _rate(stack[2018], stack[2024], 6)[mask]
     r_hat = _fit(state(2012), past, seed).predict(state(2018))
     l18, obs = stack[2018][mask], stack[2024][mask]
-    lit = obs > 0.5
 
     def mape(r):
-        return float(np.median(np.abs(l18[lit] * np.exp(6 * r[lit]) / obs[lit] - 1.0)) * 100)
+        return float(np.median(np.abs(l18 * np.exp(6 * r) / np.maximum(obs, 0.05) - 1.0)) * 100)
 
     def rmse(r):
         return float(np.sqrt(np.mean((np.log(np.maximum(l18 * np.exp(6 * r), 0.05)) - np.log(np.maximum(obs, 0.05))) ** 2)))
 
-    zero = np.zeros_like(r_hat)
+    zero, mapped = np.zeros_like(r_hat), np.clip(r_hat, *CLIP)
     x_last = state(2018)
     model = _fit(x_last, future, seed)
     gain = model.booster_.feature_importance(importance_type="gain")
@@ -66,8 +66,8 @@ def backtest(stack: dict[int, np.ndarray], cov: dict[str, np.ndarray], mask: np.
     return {"model": model,
             "importance": {k: float(v) for k, v in zip(FEATURES, gain / max(gain.sum(), 1e-12))},
             "deciles_pct_per_yr": deciles,
-            "median_ape_pct": mape(r_hat), "nochange_median_ape_pct": mape(zero), "naive_median_ape_pct": mape(past),
-            "rmse_log": rmse(r_hat), "nochange_rmse_log": rmse(zero),
+            "median_ape_pct": mape(mapped), "nochange_median_ape_pct": mape(zero), "naive_median_ape_pct": mape(past),
+            "rmse_log": rmse(mapped), "nochange_rmse_log": rmse(zero),
             "rate_corr": float(np.corrcoef(r_hat, future)[0, 1]),
             "cv_r2": blocked_cv_r2(x_last, future, block_ids(mask.shape)[mask], seed=seed),
             "lit_change_pct": {"2012-2018": float((l18.sum() / stack[2012][mask].sum() - 1) * 100),

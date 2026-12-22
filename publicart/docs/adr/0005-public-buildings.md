@@ -42,10 +42,21 @@ Available data (public GIS services that return data records, not documents):
   expansions or new buildings; 28 parcels' 2023 area multiples and 16 area jumps without a value rise were set aside.
   Before 2017 the County layers record no building area for tax-exempt parcels (Gainesville High shows 0 sq ft until
   2017), so those zeros count as "not recorded", and the history is usable from 2017.
-- Rest of Florida: 8,050 public buildings so far from 26 of 66 counties (the state's server is slow; the rest is still
-  to fetch). Multi-part parcels repeat in the roll with identical values; one centre is kept so values are not counted
-  twice.
+- Rest of Florida: 8,050 public buildings from 26 of 66 counties (the state's server is slow). Multi-part parcels repeat
+  in the roll with identical values; one centre is kept so values are not counted twice.
 - 127 Gainesville registry works and 783 Florida catalog works stand on public parcels.
+
+## Update (2026-12-21): all 67 counties, and no private names
+- All 66 other counties are loaded: 22,013 public buildings (7,953 city, 6,909 county, 3,225 school board, 1,764 state,
+  1,363 district, 799 federal). The file grew from 2.1 to 4.3 MB; it loads only when a panel needs it.
+- The roll gives government use codes to some land that people, companies and nonprofits own. A use code alone used to
+  be enough, so 305 of them (about 40 named people) were listed as public buildings, and so were two sorority and
+  fraternity houses, a land trust, a volunteer fire company and a truncated "Celebration Pointe Community" in Alachua
+  County. The code now counts only when the owner's name reads as public, which leaves Alachua County with 741 buildings
+  and 74 expansions.
+- Artwork cards used to show the names of private landowners from the same roll. The package no longer holds them: a card
+  says "Private or unidentified owner".
+- The roll cuts names at 30 letters, so a few real districts whose names end in "COMMUNITY" are left out.
 
 ## Consequences
 - Assessed values are not construction budgets, and an area increase on a campus parcel may be a new building or an

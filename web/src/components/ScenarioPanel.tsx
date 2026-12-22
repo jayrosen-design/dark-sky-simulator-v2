@@ -1,7 +1,10 @@
-import { useStore } from "../state/store";
-import { useModel } from "../state/model";
+import { decodeParams, encodeParams, shareUrl, useStore } from "../state/store";
+import { computeModel, useData, useModel, type Model } from "../state/model";
 import { CCT_OPTIONS, DEFAULT_PARAMS, GROUPS, type ScenarioParams } from "../engine/scenario";
 import type { Group, Mode, SpdCode } from "../engine/types";
+import { describeParams } from "../engine/brief";
+import SavedScenarios, { type Figure } from "../shared/SavedScenarios";
+import { fmtUsd } from "../shared/ui";
 import { Basis, Card, fmtInt, fmtPct, Seg, Slider, Toggle } from "./ui";
 
 const GROUP_LABEL: Record<string, string> = {
@@ -15,7 +18,23 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "band_590", label: "590 nm" }, { value: "band_680", label: "680 nm" },
 ];
 
+const COMPARED = { "PP-Overlook": "Paynes Prairie", "GNV-Downtown": "Downtown", "RHO-Dome1": "Rosemary Hill", "CAV-BillyDodd": "Astronomy Village" };
+
+/** The rows of the comparison: the sky at four sites (in the scenario's last year, if growth is on) and the public money. */
+export function comparedFigures(m: Model, today = false): Figure[] {
+  const sites = Object.entries(COMPARED).map(([id, label]) => {
+    const s = m.sites.find((x) => x.id === id)!;
+    return { label, value: (today ? s.baseMag : m.growthOn && s.futureScnMag !== null ? s.futureScnMag : s.scnMag).toFixed(2) };
+  });
+  const none = today || (m.econ.capex === 0 && m.econ.annualBenefit === 0);   // nothing public changes; dimming alone costs nothing but saves
+  const money = (label: string, v: string) => ({ label, value: none ? "–" : v });
+  return [...sites, money("Public cost", fmtUsd(m.econ.capex)), money("Saved a year", fmtUsd(m.econ.annualBenefit)),
+    money("Pays back in", m.econ.paybackYears ? `${m.econ.paybackYears.toFixed(1)} yr` : "none")];
+}
+const when = (q: ScenarioParams) => (q.view_window === "evening" ? " (evening)" : "");
+
 export default function ScenarioPanel() {
+  const d = useData();
   const m = useModel();
   const { e, params: p } = m;
   const setParams = useStore((s) => s.setParams);
@@ -54,7 +73,14 @@ export default function ScenarioPanel() {
           ))}
           <button onClick={() => replace({ ...DEFAULT_PARAMS })} className="rounded-md bg-ink-800 px-2 py-1 text-xs text-star-300 hover:bg-ink-700">Reset</button>
         </div>
+        <p className="mt-1 text-[11px] text-star-500">"Groveland-style" is a simplified example, not Groveland's ordinance. Groveland turns most business lights off after hours instead of halving every light,
+          only recommends dimmers for new street lights, and sets 2700 K for local streets, parking and security lights.</p>
       </Card>
+
+      <SavedScenarios app="dark-sky" data={d.growth30} encode={() => encodeParams(p)} open={(s) => replace(decodeParams(s)!)} href={(s) => shareUrl(decodeParams(s)!)}
+        now={[{ name: `Today${when(p)}`, figures: comparedFigures(m, true) }, { name: `Now set${when(p)}`, figures: comparedFigures(m) }]}
+        work={(s) => { const q = decodeParams(s); return q && { figures: comparedFigures(computeModel({ ...d, basis: null }, q, "V")), says: describeParams(q, e).slice(0, -1).join("; "), when: when(q) }; }}
+        note="Sky in mag/arcsec²: larger is darker. Costs are for public lights." />
 
       <Card title="1 · Which fixtures?" right={<span className="text-[11px] text-star-500">A-01 explicit selection</span>}>
         <p className="mb-1 text-[11px] text-star-500">Controls in step 2 apply only to these fixtures. Overlay zones (step 3) apply to every fixture inside them.</p>

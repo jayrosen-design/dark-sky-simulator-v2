@@ -85,6 +85,12 @@ def load_budgets():
     return out
 
 
+def budget_note(b):
+    if b.get("shared"):
+        return f"The owner lists the same value for {b['shared']} works by this artist, so it may have divided one total itself."
+    return b.get("note")
+
+
 def build(refresh=False):
     raw = fetch_archive(refresh)
     fl = [it for it in raw["items"] if (it.get("address") or {}).get("state") in ("Florida", "FL") and it.get("geo")]
@@ -92,7 +98,7 @@ def build(refresh=False):
     tree = STRtree([g for _, g in counties])
     budgets, used = load_budgets(), set()
     cols = ["id", "title", "artist", "year", "medium", "types", "placement", "collection", "owner", "building", "city", "county",
-            "lon", "lat", "off_view", "url", "budget", "budget_kind", "budget_source"]
+            "lon", "lat", "off_view", "url", "budget", "budget_kind", "budget_source", "budget_note"]
     rows, report = [], {"outside_counties": 0}
     for it in fl:
         lon, lat = it["geo"]
@@ -115,12 +121,12 @@ def build(refresh=False):
                      ((it.get("owners") or [None])[0] or "").replace("’", "'") or None, (it.get("currentLocation") or "").strip() or None,
                      addr.get("city"), hits[0] if hits else None, round(lon, 5), round(lat, 5), (it.get("metaInfo") or {}).get("mapView") == "offview",
                      f"https://www.publicartarchive.org/art/{it['titleEncoded']}/{it['appSlug']}",
-                     b and b.get("amount_usd"), b and b.get("kind"), b and b.get("source_url")])
+                     b and b.get("amount_usd"), b and b.get("kind"), b and b.get("source_url"), b and budget_note(b)])
     rows.sort(key=lambda r: (r[11] or "~", r[10] or "", r[1]))
     report |= {"records_in_circle": len(raw["items"]), "florida": len(rows), "fetched": raw["fetched"],
                "by_county": dict(Counter(r[11] for r in rows).most_common()), "by_collection": dict(Counter(r[7] for r in rows).most_common(25)),
                "with_year": sum(r[3] is not None for r in rows), "with_medium": sum(r[4] is not None for r in rows),
-               "with_budget": sum(r[16] is not None for r in rows), "budget_entries": len(budgets), "off_view": sum(r[14] for r in rows)}
+               "with_budget": sum(r[16] is not None for r in rows), "with_valuation_only": sum(r[17] == "appraised" for r in rows), "budget_entries": len({id(b) for b in budgets.values()}), "off_view": sum(r[14] for r in rows)}
     pkg = {"built": dt.date.today().isoformat(), "fetched": raw["fetched"],
            "source": {"name": "Public Art Archive, a publication of Creative West", "url": "https://publicartarchive.org",
                       "note": "Facts only, each linked to its record; descriptions and images are not copied."},

@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#05070d" />
     <meta name="description" content="Dark Sky Simulator v2.0: uncalibrated planning projections of skyglow, costs, and observatory sites for Alachua and Levy counties, Florida." />
     <title>Dark Sky Simulator v2</title>
+    <!-- Start the data and the map tiles' connection before the code arrives. -->
+    <link rel="preload" href="data/engine.json" as="fetch" crossorigin />
+    <link rel="preload" href="data/baseline_a15.bin" as="fetch" crossorigin />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
   </head>
   <body class="bg-ink-950 text-star-100">
     <div id="root"></div>

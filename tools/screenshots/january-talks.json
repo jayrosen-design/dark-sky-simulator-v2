@@ -1,0 +1,14 @@
+{
+  "page": "public-art/", "out": "publicart/docs/january-2027/screens", "screen": { "width": 1920, "height": 1080 }, "load": 8000,
+  "shots": [
+    {"file": "city-1-one-project.jpg", "link": "#t=policy", "steps": []},
+    {"file": "city-2-street.jpg", "link": "#t=streatery", "steps": [{"click": "1 ·"}, {"wait": 9000}]},
+    {"file": "city-3-one-work.jpg", "link": "#t=streatery", "steps": [{"click": "2 ·"}, {"wait": 9000}]},
+    {"file": "city-4-work-and-market.jpg", "link": "#t=streatery", "steps": [{"click": "3 ·"}, {"wait": 9000}]},
+    {"file": "city-5-trust-page-public.jpg", "page": "public-art/trust-demo.html", "steps": []},
+    {"file": "city-6-trust-page-members.jpg", "page": "public-art/trust-demo.html", "steps": [{"click": "For Trust members"}, {"wait": 500}]},
+    {"file": "county-1-commission.jpg", "screen": {"width": 1280, "height": 720, "scale": 1.5}, "link": "#t=county", "steps": []},
+    {"file": "county-2-late-payment.jpg", "screen": {"width": 1280, "height": 720, "scale": 1.5}, "link": "#t=county", "steps": [{"click": "60 days late"}, {"scroll": "A late grant payment"}, {"wait": 500}]},
+    {"file": "county-3-questions.jpg", "screen": {"width": 1280, "height": 720, "scale": 1.5}, "link": "#t=county", "steps": [{"scroll": "Questions the new state law"}, {"wait": 500}]}
+  ]
+}

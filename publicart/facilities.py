@@ -59,7 +59,18 @@ OWNER_RULES = [
     ("city", r"^(THE )?(CITY|TOWN|VILLAGE) OF\b|\bCITY OF\b|REGIONAL UTILIT|UTILITIES COMMISSION|COMMUNITY REDEVELOPMENT"),
     ("county", r"\bCOUNTY\b|\bCTY\b|\bCO BOARD\b|BOARD OF (COUNTY )?COMM|\bBOCC\b|SHERIFF|CLERK OF (THE )?CIRCUIT"),
 ]
-PRIVATE_HINTS = r"\b(INC|LLC|LTD|CORP|FOUNDATION|PARTNERS|TRUSTEES?|ASSOCIATION|CHURCH|MINISTR)\b"
+# The roll also gives government use codes to parcels that people, companies and nonprofits own. The code counts only when the
+# name (cut at 30 letters in the roll) reads as public and has no private sign, so nobody's own name is published as an owner.
+PRIVATE_HINTS = (r"\b(INC|LLC|L L C|LTD|LP|CORP|FOUNDATION|PARTNERS|TRUSTEES?|ASSOCIATION|CHURCH|MINISTR|SPAIN)\b|HOLDINGS|INVESTM|CHARTER|MORTGAGE|FOUNDA|"
+                 r"\bREV(OCABLE)? TRUST|FAMILY|ARCHDIOCESE|\bVOL(UNTEER)?\b|DOMINICAN|MEXICAN|INSTITUTE OF TECH|LUMBER|PROPERT|OWNERS|CONSTRUCTION|"
+                 r"LAND TR\b|EVANGEL|CREDIT UNION|\bASS(OC|N)|RAILROAD|\bRR CO\b|\bRED CROS|CHAMBER OF|\bCLUB\b|LEAGUE|CITIZENS|"
+                 r"UNIVERSITY OF MIAMI|STETSON")
+PUBLIC_HINTS = (r"\b(TOWN|VII?LLAGES?|CITY|CNTY|COUNTY|CO|B ?C ?C|BD|BO?A?RD|DIST\w*|AUTH\w*|CDD|CRA|REDEV\w*|DEPT?|DEPART\w*|DIVISION|SECRETARY|U ?S|USPS|"
+                r"GOVT|GOVERNMENT\w*|FEDERAL|STATE|ST OF FL\w*|FLA|COLLEGE|(COMM\w*|CMN?M?TY|COM) (DEV\w*|DE|COLL\w*)|SCHOOLS|PUB(LIC)? (INS\w*|LIBRARY)|"
+                r"TIIF\w*|TITTF|IITF|I ?I FUND|INT\w* IMP\w*|TR?S? II|WATER|SWFWMD|FIRE|UTILIT\w*|AIRPORT|HOUSING|TRANSIT|TRANS\w*|TURNPIKE|"
+                r"EXPRESSWAY|LIBRARY|PARKING|ARMORY|NATIONAL (GUARD|FOREST|SEASHORE|WILDLIFE)|POST OFFICE|POLICE|IMPROVEMENT|REGIONAL|MUNICIPA\w*|"
+                r"SPEC(IAL)?|DOT|D O T|FORESTR?Y|NAVAL|CORRECTIONAL|MIAMI[ -]DADE|COMMISSION|AGENCY)\b|"
+                r"REEDY CREEK|SUN N LAKE|FISH (AND|&) WILD|AGRICULTURAL (AND|&) MECH|I\.I\. FUND")
 
 
 def owner_class(owner: str | None, dor_uc: str | None = None) -> str | None:
@@ -69,7 +80,7 @@ def owner_class(owner: str | None, dor_uc: str | None = None) -> str | None:
         if re.search(pat, o):
             return cls
     uc = (dor_uc or "").zfill(3)[-3:]
-    if uc in DOR_CLASS and not re.search(PRIVATE_HINTS, o):
+    if uc in DOR_CLASS and re.search(PUBLIC_HINTS, o) and not re.search(PRIVATE_HINTS, o):
         return DOR_CLASS[uc]
     return None
 
@@ -350,7 +361,9 @@ def build(refresh=False, cached_only=False):
     for pid, hit in parcel_at_points(outside, refresh).items():
         if hit:
             owner, uc, parcel, jv = hit
-            tags_cat[pid] = ["parcel", owner_class(owner, uc), (owner or "").strip(), uc, round(jv or 0), parcel]
+            cls = owner_class(owner, uc)
+            # Private land: record only that it is private. The owner's name, parcel number and value stay out of the package.
+            tags_cat[pid] = ["parcel", cls, owner.strip(), uc, round(jv or 0), parcel] if cls else ["parcel", None, None, uc or "?", None, None]
         else:
             tags_cat[pid] = ["parcel", None, None, None, None, None]
     report["artworks"] = {"registry_on_public_parcels": sum(1 for v in tags_reg.values() if v),

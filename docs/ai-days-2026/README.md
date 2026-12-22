@@ -13,3 +13,7 @@ Reitz Union Grand Ballroom), presenting this simulator.
 Every figure is a planning estimate from this repository's model, not a measurement: skyglow values are uncalibrated
 projections (see the README's deviations and `docs/adr/`). Costs come from the simulator's cost engine at each
 utility's published rates; the observatory shortlist uses the siting rules in ADR 0014.
+
+**Corrected since the talk (2026-12-21).** Four reference points in the model were in the wrong place. With them fixed, Paynes
+Prairie goes from 20.72 to 21.52 mag/arcsec² under the ordinance, not 20.98 to 21.62, and Rosemary Hill is 21.63 today, not
+21.69 ([ADR 0017](../adr/0017-reference-site-positions.md)). The files here are kept as presented.

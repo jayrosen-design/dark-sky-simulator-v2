@@ -1,0 +1,19 @@
+# People on foot or bike counted by the Florida Department of Transportation in Gainesville (Non-Motorized Traffic Monitoring Program,
+# short-term counts; layer "NMTM Data", published by FDOT on ArcGIS). Read 2026-12-21, one report at a time. They
+# add places the City's own counters don't cover, above all streets.
+#
+# `daily` is worked out here: the report's total for the days with data, divided by the number of those days. Two things to know:
+#   - The published "weekday average" at 13th St (177) counts days when the counter recorded nothing. The days with data average 329.
+#   - The 2020 counts were taken in September of the pandemic year, so they are probably low.
+# City counters are read live from the City's layer (publicart/ingest.py), not listed here.
+base_url: https://tdaappsdev.dot.state.fl.us/NMTM/reports/bike_ped_combined/
+counts:
+  - {site: "13th St at Union Rd", facility: street, lon: -82.338616, lat: 29.650325, days: 7, total: 2300, dates: "Sep 18-24, 2020", reports: [2020/26N003_BPC.pdf], note: "north sidewalk only, so the street carries more"}
+  - {site: "SW 16th Ave at SW 10th Terr", facility: street, lon: -82.334244, lat: 29.6366, days: 28, total: 5389, dates: "Aug 28-Sep 10, 2021; Mar 12-25, 2022", reports: [2021/26N018_BPC.pdf, 2022/26N018_BPC.pdf]}
+  - {site: "SW 23rd Terrace at Towne Parc", facility: trail, lon: -82.356114, lat: 29.623783, days: 14, total: 5761, dates: "Sep 14-27, 2020", reports: [2020/26N007_BPC.pdf]}
+  - {site: "Old Archer Road Trail at University Commons", facility: trail, lon: -82.362908, lat: 29.631318, days: 14, total: 1243, dates: "Sep 14-27, 2020", reports: [2020/26N008_BPC.pdf]}
+  - {site: "UF Health at Newell Rd", facility: trail, lon: -82.341304, lat: 29.639949, days: 14, total: 8569, dates: "Sep 14-27, 2020", reports: [2020/26N009_BPC.pdf]}
+  - {site: "Hull Rd at Pressley Fields", facility: trail, lon: -82.36509, lat: 29.637651, days: 14, total: 3753, dates: "Sep 14-27, 2020", reports: [2020/26N010_BPC.pdf], note: "north trail only"}
+  - {site: "Waldo Rd at NE 12th", facility: trail, lon: -82.302887, lat: 29.664453, days: 14, total: 2311, dates: "Sep 14-27, 2020", reports: [2020/26N011_BPC.pdf], note: "east trail only"}
+  - {site: "6th St Trail at the 1100 block", facility: trail, lon: -82.327502, lat: 29.661723, days: 28, total: 4244, dates: "Aug 28-Sep 10, 2021; Mar 12-25, 2022", reports: [2021/26N016_BPC.pdf, 2022/26N016_BPC.pdf]}
+  - {site: "6th St Trail at the 1500 block", facility: trail, lon: -82.325952, lat: 29.666263, days: 28, total: 2244, dates: "Aug 28-Sep 10, 2021; Mar 12-25, 2022", reports: [2021/26N017_BPC.pdf, 2022/26N017_BPC.pdf]}

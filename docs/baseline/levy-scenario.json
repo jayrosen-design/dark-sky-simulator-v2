@@ -1,0 +1,148 @@
+{
+ "about": "Levy County with the Groveland-style ordinance on every fixture owner. Magnitudes are mag/arcsec² at the zenith (larger = darker); money is US dollars. These outputs are planning projections, not observed outcomes.",
+ "data_package": {
+  "version": "2.0.0",
+  "mode": "viirs",
+  "built": "2026-12-22"
+ },
+ "link": "https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&b=2026-12-22",
+ "params": {
+  "selection": {
+   "groups": [
+    "GRU",
+    "Municipal",
+    "Utility",
+    "FDOT",
+    "Private"
+   ],
+   "counties": [
+    "12075"
+   ]
+  },
+  "shielding": {
+   "pct_converted": 100,
+   "target_u": 0
+  },
+  "cct_cap": "LED3000",
+  "intensity": {
+   "pct_reduction": 0
+  },
+  "curfew": {
+   "enabled": true,
+   "start": "22:00",
+   "end": "06:30",
+   "dim_level_pct": 50,
+   "motion_only": false
+  },
+  "overlays": [],
+  "growth_baseline": "trend",
+  "growth_years": 10,
+  "amortization": {
+   "years": 10,
+   "public_deadline_years": 5
+  },
+  "view_window": "late",
+  "fixtures": {}
+ },
+ "describe": [
+  "Fixtures: GRU, Municipal, Utility, FDOT, Private in Levy",
+  "100% changed to lights that send none upward (U0)",
+  "color no cooler than 3000 K",
+  "dimmed to 50% from 22:00 to 06:30",
+  "after 10 more years of the recent growth in light",
+  "deadline for existing lights: private 10 years, public 5 years (a policy setting; the numbers show every change made)"
+ ],
+ "sites": [
+  {
+   "id": "GNV-Downtown",
+   "benchmark": false,
+   "today": 18.191,
+   "scenario": 18.191,
+   "in_10_years_no_action": 18.089,
+   "in_10_years_scenario": 18.089
+  },
+  {
+   "id": "GNV-Suburban",
+   "benchmark": false,
+   "today": 18.971,
+   "scenario": 18.971,
+   "in_10_years_no_action": 18.74,
+   "in_10_years_scenario": 18.74
+  },
+  {
+   "id": "PP-Overlook",
+   "benchmark": false,
+   "today": 20.718,
+   "scenario": 20.721,
+   "in_10_years_no_action": 20.546,
+   "in_10_years_scenario": 20.55
+  },
+  {
+   "id": "SF-Entrance",
+   "benchmark": false,
+   "today": 20.621,
+   "scenario": 20.622,
+   "in_10_years_no_action": 20.427,
+   "in_10_years_scenario": 20.428
+  },
+  {
+   "id": "NB-Rural",
+   "benchmark": false,
+   "today": 20.333,
+   "scenario": 20.336,
+   "in_10_years_no_action": 20.271,
+   "in_10_years_scenario": 20.275
+  },
+  {
+   "id": "CAV-BillyDodd",
+   "benchmark": true,
+   "today": 21.833,
+   "scenario": 21.924,
+   "in_10_years_no_action": 21.789,
+   "in_10_years_scenario": 21.903
+  },
+  {
+   "id": "RHO-Dome1",
+   "benchmark": true,
+   "today": 21.626,
+   "scenario": 21.805,
+   "in_10_years_no_action": 21.579,
+   "in_10_years_scenario": 21.778
+  },
+  {
+   "id": "CHF-Center",
+   "benchmark": false,
+   "today": 20.321,
+   "scenario": 21.205,
+   "in_10_years_no_action": 19.952,
+   "in_10_years_scenario": 20.948
+  },
+  {
+   "id": "BRN-Bronson",
+   "benchmark": false,
+   "today": 20.783,
+   "scenario": 21.478,
+   "in_10_years_no_action": 20.765,
+   "in_10_years_scenario": 21.467
+  },
+  {
+   "id": "US19-South",
+   "benchmark": false,
+   "today": 21.732,
+   "scenario": 21.894,
+   "in_10_years_no_action": 21.662,
+   "in_10_years_scenario": 21.863
+  }
+ ],
+ "public_cost": {
+  "capex_usd": 2514270,
+  "energy_saved_usd_per_year": 79118,
+  "kwh_saved_per_year": 1211506,
+  "simple_payback_years": 22.8
+ },
+ "fixtures": {
+  "affected": 33542,
+  "all": 816903,
+  "inventory_confidence": 0.295
+ }
+}

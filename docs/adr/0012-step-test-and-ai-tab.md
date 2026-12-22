@@ -46,6 +46,10 @@ checked; and what is not AI (Garstang physics, fixture rules, the weighted site 
   elevation (21%) and current brightness (19%); by tenth of cells, observed 2018-2024 growth rises from -0.05% to
   +8.4% a year in the order predicted, every tenth above its prediction.
 
+**Correction, 2026-12-21.** "About 29 expected by chance" holds only if each year's noise is independent. It isn't: allowing for
+the measured carry-over, about 370 of the 1,493 could be chance. The AI tab now says so
+([ADR 0018](0018-monthly-change-experiment.md)).
+
 ## Consequences
 - Change events are evidence of where light changed, not of why. Retrofit detection needs either less noise (more
   years, monthly data) or ground truth (utility work orders, Gainesville's streetlight records).

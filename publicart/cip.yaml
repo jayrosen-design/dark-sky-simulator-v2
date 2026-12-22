@@ -183,7 +183,7 @@ projects:
     lat: null
     visibility: medium
     source_url: "https://www.gainesvillefl.gov/files/assets/public/v/2/finance/documents/fy-2026-third-budget-amendment.pdf"
-    notes: "29,754 sq ft hurricane-hardened complex: four-bay fire station, Public Works warehouse, community meeting room; a GPD annex is a future phase. Groundbreaking Jul 31 2026; completion late 2027. City and news give a $22.2M estimated project cost excluding land and design; sitework GMP $3,989,480. Land was bought earlier (outside this total), so land_acquisition is 0 here."
+    notes: "29,754 sq ft hurricane-hardened complex: four-bay fire station, Public Works warehouse, community meeting room; a GPD annex is a future phase. Groundbreaking Jul 31 2026; completion late 2027. City and news give a $22.2M estimated project cost excluding land and design; sitework GMP $3,989,480. Land was bought earlier (outside this total), so land_acquisition is 0 here. The City's call to artists (published Nov 30 2026) gives a total art project budget of $84,000 from the Art in Public Places Trust Fund; the model's 1989 rule gives the $100,000 cap, and the City's page does not explain the difference (https://www.gainesvillefl.gov/News-articles/SW-Public-Safety-Center-art)."
 
   - id: gfr-fire-training-facility
     name: "Fire Training Facility"
@@ -639,7 +639,7 @@ projects:
     lat: null
     visibility: high
     source_url: "https://www.gainesvillefl.gov/files/assets/public/v/2/finance/documents/fy-2026-third-budget-amendment.pdf"
-    notes: "Downtown street converted to shared public space; GCRA also announced a $500,000 complementary business grant program. Construction year not confirmed; fy is the appropriation year."
+    notes: "Downtown street rebuilt as a pedestrian-only street, open since Nov 2026. The City's project page gives $4.95 million budgeted for planning, design and construction (read Dec 21 2026); the amount here is the FY26 appropriation. GCRA also announced a $500,000 complementary business grant program."
 
   # ---------------- Transportation ----------------
   - id: ne-9th-street

@@ -20,11 +20,11 @@ def test_budget_keys_ignore_case_accents_punctuation_and_first_names():
     assert key("Wave", "Ann Smith") != key("Wave", "Bob Jones")
 
 
-@pytest.mark.skipif(not BUDGETS.exists(), reason="no curated budgets yet")
 def test_budgets_are_sourced_and_labelled():
     for b in yaml.safe_load(BUDGETS.read_text(encoding="utf-8"))["budgets"]:
         assert b["amount_usd"] > 0 and b["kind"] in BUDGET_KINDS, b["title"]
         assert str(b["source_url"]).startswith("http"), b["title"]
+        assert b["kind"] == "appraised" or b.get("note"), b["title"]          # what the amount covers, and any doubt about it
         assert not any(d in b["source_url"] for d in ("publicartarchive.org", "callforentry.org", "wearecreativewest.org", "nyfa.org", "graffitistreet")), b["title"]
 
 
@@ -39,4 +39,6 @@ def test_florida_catalog_is_facts_only_and_in_florida():
         assert -87.7 <= r[c["lon"]] <= -79.8 and 24.3 <= r[c["lat"]] <= 31.1, r[0]
         assert r[c["url"]].startswith("https://www.publicartarchive.org/art/") and r[c["url"]].endswith("/" + r[0]), r[0]
         assert (r[c["budget"]] is None) == (r[c["budget_source"]] is None), r[0]           # every budget keeps its source
+    r = pkg["report"]
+    assert r["with_budget"] == r["budget_entries"] and 0 < r["with_valuation_only"] < r["with_budget"]          # every entry matches one work
     assert sum(r[c["county"]] is not None for r in rows) >= 0.98 * len(rows)

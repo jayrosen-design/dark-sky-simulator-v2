@@ -1,0 +1,51 @@
+# A three-minute sample. Paths are relative to this file.
+title: Dark Sky Simulator in three minutes
+minutes: 3
+slides:
+  - title: What would a lighting rule do to the night sky?
+    subtitle: Dark Sky Simulator · Alachua and Levy counties, Florida
+    minutes: 0.5
+    notes: |
+      Outdoor lights brighten the sky for miles around. I built a simulator that lets a county try a lighting rule and see
+      what it might change before anyone buys a light.
+
+  - title: Turn on a rule, and watch the sky change
+    minutes: 1
+    clip:
+      name: ordinance
+      page: dark-sky/
+      before: [{wait: 9000}, {click: Change}, {wait: 1500}]
+      steps:
+        - wait: 1500
+        - click: Groveland-style
+        - wait: 3500
+        - click: Sky (today)
+        - wait: 2500
+        - click: Sky (scenario)
+        - wait: 3000
+    alt: The app's map while a lighting rule is switched on. Blue spreads over the two counties where the modeled sky gets darker.
+    source: Dark Sky Simulator v2, "Groveland-style ordinance" preset. Uncalibrated planning projection.
+    notes: |
+      This is the map of change. I pick a rule modeled on Groveland's: shield every light, warmer color, dim late at night.
+      Blue is where the sky gets darker. Orange would be brighter. Then I flip between today's sky and the sky under the rule.
+      Every number here is a planning estimate, not a measurement.
+
+  - title: What it can't tell you yet
+    minutes: 1
+    bullets:
+      - The number of lights is mostly an estimate. No utility has confirmed a count.
+      - The model hasn't been calibrated against sky meters set up for this project.
+      - Use it to compare options, not to quote one number.
+    image: ../../docs/screenshots/22-phone.jpg
+    alt: The app on a phone, with the map on top and the panels below.
+    source: docs/accessibility.md, docs/baseline and the app's Accuracy tab.
+    notes: |
+      Three limits. The light counts are mostly estimates. The model has been compared with public readings, but it hasn't been
+      calibrated with meters set up for it. And so it's better at ranking options than at giving you one exact figure.
+
+  - title: Try it, and tell me what's wrong
+    subtitle: dark-sky-simulator-v2.vercel.app/dark-sky
+    minutes: 0.5
+    notes: |
+      It runs in a browser, on a phone too. If you know the lights in your town, the most useful thing you can do is tell me
+      what I got wrong.

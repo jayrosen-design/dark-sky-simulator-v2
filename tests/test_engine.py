@@ -113,3 +113,28 @@ def test_mcda_normalizations():
     assert mcda.plateau_linear(2, 3, 15) == 1.0 and mcda.plateau_linear(15, 3, 15) == 0.0
     s = mcda.wlc({"a": np.array([1.0]), "b": np.array([0.0])}, {"a": 1, "b": 3})
     assert s[0] == pytest.approx(0.25)
+
+
+def test_lights_that_are_off_do_not_move_the_light_that_is_on():
+    """Splitting the map into overlay rings must not change today's sky: in a ring shared with a ballfield that is dark at 1 am,
+    the houses' light stays at the houses."""
+    from pipeline.build import build_components, build_physics, component_field, on_fraction
+    from pipeline.config import load_seed, p
+    seed = load_seed()
+    factors = build_physics(seed)[3]
+    ulor, alb = {u: p(seed, f"ulor_u{u}") for u in range(6)}, p(seed, "albedo_effective_v2")
+    late = (p(seed, "sqm_window_start"), p(seed, "sqm_window_end"))
+    houses, field = np.zeros((4, 4)), np.zeros((4, 4))
+    houses[0, 0], field[3, 3] = 1.0, 1.0
+    lamps = lambda lm: [{"spd": "LED4000", "u": 3, "frac": 1.0, "lm": lm}]
+    stocks = [{"id": "homes", "group": "Private", "county": "12075", "n": 100, "hours": None, "cohorts": lamps(1000), "field": houses},
+              {"id": "sports", "group": "Sports", "county": "12075", "n": 10, "hours": "18:00-22:30", "cohorts": lamps(150000), "field": field}]
+    comps = build_components(stocks, np.zeros((4, 4), int), np.zeros((4, 4), int), ["CAV-BillyDodd"], [10])
+    for t in ("direct", "reflected"):
+        got = np.zeros((4, 4))
+        for comp in comps.values():
+            f, _ = component_field(comp, t, seed, factors)
+            got += f * sum(effective_flux(s, t, "V", ulor, alb, factors) * on_fraction(s.get("hours"), late) for s in comp["stocks"])
+        want = effective_flux(stocks[0], t, "V", ulor, alb, factors) * houses
+        assert np.allclose(got, want)
+        assert got[3, 3] == 0

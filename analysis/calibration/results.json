@@ -1,0 +1,438 @@
+{
+ "made": "2026-12-22",
+ "status": "a check on assumptions, not a calibration",
+ "interval_95": {
+  "median": [
+   0.18756336012902253,
+   0.6770078290737693
+  ],
+  "median_by_place": [
+   0.17192388712517825,
+   0.8955756394962826
+  ]
+ },
+ "cases": {
+  "as shipped": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.30308231743850556,
+   "median_by_place": 0.4208781515376945,
+   "rmse_references": 0.3796453608303417,
+   "scale_refitted": 1.0,
+   "median_before_refit": 0.30308231743850556,
+   "mean_shift": 0.0,
+   "mean_shift_before_refit": 0.0,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.26526515280278673,
+     "median_by_place": 0.28417373512064614
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.6096389925542312,
+     "median_by_place": 0.5741564890955573
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.6096389925542312,
+     "median_by_place": 0.6096389925542312
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.227337884099164,
+     "median_by_place": 0.21462110026147307
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.149621482235748,
+     "median_by_place": 0.149621482235748
+    }
+   }
+  },
+  "clear air, turbidity 2.0 / 2.0": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.24575484543841064,
+   "median_by_place": 0.29933366165485786,
+   "rmse_references": 0.3882854619992872,
+   "scale_refitted": 0.9942586427409172,
+   "median_before_refit": 0.242662037309767,
+   "mean_shift": -0.06048630039899612,
+   "mean_shift_before_refit": -0.06412119200357705,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.2183458989196474,
+     "median_by_place": 0.23419687330460448
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.34861947562015416,
+     "median_by_place": 0.38973350700109055
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.36675281546416727,
+     "median_by_place": 0.34861947562015416
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.1812863320662501,
+     "median_by_place": 0.17111487776984902
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.09006724602035909,
+     "median_by_place": 0.09006724602035909
+    }
+   }
+  },
+  "hazy air, turbidity 5.0 / 5.0": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.3908999354392364,
+   "median_by_place": 0.5353816792941908,
+   "rmse_references": 0.405551599676293,
+   "scale_refitted": 1.005774510788515,
+   "median_before_refit": 0.3935470362367788,
+   "mean_shift": 0.08708825979578638,
+   "mean_shift_before_refit": 0.09034629911681179,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.32256222522543965,
+     "median_by_place": 0.3626095358286312
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.757688444895507,
+     "median_by_place": 0.7128974785260329
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.757688444895507,
+     "median_by_place": 0.757688444895507
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.29994409575280656,
+     "median_by_place": 0.2616181242018367
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.23537359437957583,
+     "median_by_place": 0.23537359437957583
+    }
+   }
+  },
+  "ground reflects 8%": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.23731114343768311,
+   "median_by_place": 0.36812776358132204,
+   "rmse_references": 0.3749257259778256,
+   "scale_refitted": 1.4414171912510017,
+   "median_before_refit": 0.4934806442736033,
+   "mean_shift": -0.04379281950689512,
+   "mean_shift_before_refit": 0.17109686025504936,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.22089209411786825,
+     "median_by_place": 0.23165278459711125
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.5132368328444166,
+     "median_by_place": 0.5086417741040243
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.5132368328444166,
+     "median_by_place": 0.5132368328444166
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.20379686869956615,
+     "median_by_place": 0.19888723717313184
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.1024563028062282,
+     "median_by_place": 0.1024563028062282
+    }
+   }
+  },
+  "ground reflects 25%": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.33788830434497896,
+   "median_by_place": 0.4573084861705574,
+   "rmse_references": 0.38590827925816795,
+   "scale_refitted": 0.69776780580479,
+   "median_before_refit": 0.16873213987701696,
+   "mean_shift": 0.03006885257866522,
+   "mean_shift_before_refit": -0.193821032426961,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.2874282111855706,
+     "median_by_place": 0.3198878911967453
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.6526543655106387,
+     "median_by_place": 0.6210217413300034
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.6797740815268121,
+     "median_by_place": 0.6797740815268121
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.24338698027460026,
+     "median_by_place": 0.22533296566938787
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.17922695294709357,
+     "median_by_place": 0.1822465477658639
+    }
+   }
+  },
+  "half the private light": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.29909680426894525,
+   "median_by_place": 0.42916777972671305,
+   "rmse_references": 0.4226265490950611,
+   "scale_refitted": 1.2772519345406734,
+   "median_before_refit": 0.45857001027029476,
+   "mean_shift": -0.03770599117842794,
+   "mean_shift_before_refit": 0.10684027158428368,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.2469191119876193,
+     "median_by_place": 0.2933247841946587
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.5330527703053392,
+     "median_by_place": 0.5316009567528202
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.5330527703053392,
+     "median_by_place": 0.5330527703053392
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.2397298466177915,
+     "median_by_place": 0.2181841810172518
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.1334124038968838,
+     "median_by_place": 0.1334124038968838
+    }
+   }
+  },
+  "twice the private light": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.32107182591817107,
+   "median_by_place": 0.44734355056770436,
+   "rmse_references": 0.35408021690006947,
+   "scale_refitted": 0.7017970735272883,
+   "median_before_refit": 0.16490771562732753,
+   "mean_shift": 0.040988289948013464,
+   "mean_shift_before_refit": -0.18026528301182546,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.22994060779430114,
+     "median_by_place": 0.27233000900417803
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.6363241147639407,
+     "median_by_place": 0.6211455708809961
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.6963450697157079,
+     "median_by_place": 0.6963450697157079
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.22994060779430114,
+     "median_by_place": 0.21008778425518493
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.14880167500222896,
+     "median_by_place": 0.16527129946800656
+    }
+   }
+  },
+  "natural sky 21.8, not 22.0": {
+   "readings": 34,
+   "places": 14,
+   "median": 0.26736414057351787,
+   "median_by_place": 0.36404073360529043,
+   "rmse_references": 0.35672272145183004,
+   "scale_refitted": 0.9278801263750236,
+   "median_before_refit": 0.2144102933358063,
+   "mean_shift": -0.049264404189575846,
+   "mean_shift_before_refit": -0.09165056122121076,
+   "groups": {
+    "May to October": {
+     "readings": 23,
+     "places": 6,
+     "median": 0.19300187048196094,
+     "median_by_place": 0.27301200589861185
+    },
+    "November to April": {
+     "readings": 11,
+     "places": 8,
+     "median": 0.5066827943073768,
+     "median_by_place": 0.4871820585522393
+    },
+    "before 11 pm": {
+     "readings": 15,
+     "places": 11,
+     "median": 0.5579887897256697,
+     "median_by_place": 0.5579887897256697
+    },
+    "11 pm to 1 am": {
+     "readings": 13,
+     "places": 6,
+     "median": 0.19300187048196094,
+     "median_by_place": 0.0405443790354969
+    },
+    "1 to 4 am, the hours the model describes": {
+     "readings": 6,
+     "places": 2,
+     "median": 0.004095111134022389,
+     "median_by_place": 0.07448563866095093
+    }
+   }
+  }
+ },
+ "evening_sky": {
+  "groups": {
+   "May to October": {
+    "readings": 23,
+    "places": 6,
+    "median": -1.468933819991861,
+    "median_by_place": 0.09391223231385126
+   },
+   "November to April": {
+    "readings": 11,
+    "places": 8,
+    "median": 0.5025972435194426,
+    "median_by_place": 0.4768474443286088
+   },
+   "before 11 pm": {
+    "readings": 15,
+    "places": 11,
+    "median": 0.13554184565685645,
+    "median_by_place": 0.5414821696786802
+   },
+   "11 pm to 1 am": {
+    "readings": 13,
+    "places": 6,
+    "median": -1.2201232161530378,
+    "median_by_place": 0.15598886242103482
+   },
+   "1 to 4 am, the hours the model describes": {
+    "readings": 6,
+    "places": 2,
+    "median": -0.9691828144744843,
+    "median_by_place": -0.9932247553748166
+   }
+  },
+  "busiest_place_brighter_by": 2.2121858822453984
+ },
+ "scale_that_zeroes_the_median": {
+  "scale": 1.8448879928507518,
+  "rmse_references": 0.6057759921679694
+ },
+ "places_read_in_both_seasons": 0,
+ "busiest_place": {
+  "readings": 14,
+  "nights": 8,
+  "lowest": -1.73830307660268,
+  "highest": 0.9870804652785559,
+  "groups": {
+   "May to October": {
+    "readings": 14,
+    "places": 1,
+    "median": 0.30308231743850556,
+    "median_by_place": 0.30308231743850556
+   },
+   "November to April": {
+    "readings": 0,
+    "places": 0,
+    "median": null,
+    "median_by_place": null
+   },
+   "before 11 pm": {
+    "readings": 4,
+    "places": 1,
+    "median": -0.5246168125390387,
+    "median_by_place": -0.5246168125390387
+   },
+   "11 pm to 1 am": {
+    "readings": 7,
+    "places": 1,
+    "median": 0.3144677114796899,
+    "median_by_place": 0.3144677114796899
+   },
+   "1 to 4 am, the hours the model describes": {
+    "readings": 3,
+    "places": 1,
+    "median": 0.29169692339732123,
+    "median_by_place": 0.29169692339732123
+   }
+  }
+ }
+}

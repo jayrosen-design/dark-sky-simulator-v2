@@ -6,3 +6,8 @@ html, body, #root { height: 100%; }
 body { margin: 0; background: #05070d; color: #f5f1e6; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
 input[type="time"] { color-scheme: dark; }
+:focus-visible { outline: 2px solid #f6b44b; outline-offset: 2px; }
+/* Fingers need at least 24 px (WCAG 2.2, 2.5.8). Buttons inside a sentence are exempt. */
+@media (pointer: coarse), (max-width: 767px) {
+  button:not(.underline), select, summary, input[type="range"], input[type="date"], input[type="time"] { min-height: 24px; }
+}

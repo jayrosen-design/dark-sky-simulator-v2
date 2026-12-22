@@ -55,11 +55,14 @@ roads:
     provenance: "Assumption: speeds where OSM has no maxspeed tag (walking 3 mph, cycling 10 mph)"
   aadt_join_m: {value: 30, provenance: "An OSM street piece takes the AADT of the nearest FDOT section within 30 m"}
   piece_m: {value: 200, provenance: "Streets are cut into pieces of at most 200 m"}
+  pedestrian_streets:
+    value: [{name: "Southwest 1st Avenue", label: "The Streatery", bbox: [-82.32665, 29.6508, -82.32500, 29.6513]}]
+    provenance: "The Streatery: SW First Avenue from SW Second Street to South Main Street, rebuilt as a 'pedestrian-only street' with retractable bollards and open since Nov 2026 (City of Gainesville, GCRA Streatery Project page, read Dec 21 2026). OpenStreetMap still maps it as an ordinary street; its through traffic is removed"
 
 pedestrian_model:
   elasticities:
     value: {poi: 0.5, transit: 0.3, pop: 0.3}
-    provenance: "Assumption: street flow on foot or bike ~ (1 + destinations within 400 m)^0.5 x (1 + weekday bus departures within 400 m / 100)^0.3 x (1 + residents within 400 m / 1000)^0.3; only the overall scale is fitted, to the City counters that are not on a trail"
+    provenance: "Assumption: street flow on foot or bike ~ (1 + destinations within 400 m)^0.5 x (1 + weekday bus departures within 400 m / 100)^0.3 x (1 + residents within 400 m / 1000)^0.3; only the overall scale is fitted, to the counted places (publicart/docs/adr/0007)"
   trail_match_m: {value: 4000, provenance: "A trail cell takes the count of the nearest counter on a trail within 4 km; farther trail cells take the median trail count"}
   poi_radius_m: {value: 400}
   transit_radius_m: {value: 400}
@@ -68,28 +71,30 @@ pedestrian_model:
   no_street_factor: {value: 0.2, provenance: "Assumption: cells without a walkable street or path carry 20% of the modeled flow"}
 
 conservation:
-  florida_factor: {value: 1.3, low: 1.0, high: 1.6, provenance: "Assumption: North Florida UV, heat and humidity speed outdoor decay versus temperate climates"}
-  value_per_m2_mural: {value: 400, provenance: "Assumption: replacement value of a commissioned exterior mural, $/m2 of wall"}
+  florida_factor: {value: 1.3, low: 1.0, high: 1.45, provenance: "Outdoor wear in North Florida against a temperate climate. Consistent with a source for paint: the same paints lasted 1.29 times longer near Madison, Wisconsin than at Gulfport, Mississippi by general appearance, but 0.97 times by cracking (Williams and Feist 2007, USDA Forest Service; ratios worked out here). An assumption for the other materials. Not applied where `florida` is given"}
+  value_per_m2_mural: {value: 400, low: 215, high: 561, provenance: "Replacement value of a commissioned exterior mural, $/m2 of wall. Consistent with a source: Salem and Indianapolis ranges (2024) and two Alachua County interior murals (2022, 2023) run from $215 to $561"}
   replacement_value:
     value: {small: 25000, medium: 75000, large: 150000, landmark: 300000}
-    provenance: "Assumption: replacement value by scale when no budget is published (murals use $/m2 instead)"
+    provenance: "Assumption: replacement value by scale when no budget is published (murals use $/m2 instead). Medium is consistent with two 2026 Gainesville calls ($80,000 and $84,000); no evidence was found for the others"
+  # Evidence for each number, with its standing: publicart/docs/conservation-evidence.md. `published` lists the numbers that agree
+  # with a published figure; every other number is an assumption. `florida` replaces florida_factor for that material.
   materials:
     value:
-      bronze:        {decay: 1.5, threshold: 70, intervention: 0.08, routine: 0.005, routine_every: 1}
-      steel:         {decay: 2.0, threshold: 70, intervention: 0.10, routine: 0.005, routine_every: 2}
-      painted_steel: {decay: 4.0, threshold: 65, intervention: 0.15, routine: 0.01, routine_every: 3}
-      glass:         {decay: 1.0, threshold: 75, intervention: 0.10, routine: 0.01, routine_every: 5}
-      mosaic:        {decay: 1.0, threshold: 75, intervention: 0.10, routine: 0.02, routine_every: 10}
-      acrylic_mural: {decay: 6.0, threshold: 60, intervention: 0.35, routine: 0.05, routine_every: 4}
-      concrete:      {decay: 1.2, threshold: 70, intervention: 0.06, routine: 0.01, routine_every: 5}
-      stone:         {decay: 0.8, threshold: 70, intervention: 0.05, routine: 0.005, routine_every: 5}
-      digital:       {decay: 8.0, threshold: 70, intervention: 0.25, routine: 0.05, routine_every: 1}
-      mixed:         {decay: 3.0, threshold: 65, intervention: 0.15, routine: 0.01, routine_every: 3}
-    provenance: "Assumption (replace with a conservator's condition survey): condition points lost per year before the Florida factor; intervention when condition falls below the threshold, costing a share of replacement value and restoring condition to 90; routine care as a share of value every N years"
-  start_condition: {value: 85, provenance: "Assumption: condition of existing works today (0-100); new works start at 100"}
+      bronze:        {decay: 1.5, threshold: 70, intervention: 0.08, routine: 0.005, florida: 1.0, published: []}
+      steel:         {decay: 2.0, threshold: 70, intervention: 0.10, routine: 0.0025, florida: 1.0, published: [florida]}
+      painted_steel: {decay: 4.0, threshold: 65, intervention: 0.15, routine: 0.0033, published: [decay]}
+      glass:         {decay: 1.0, threshold: 75, intervention: 0.10, routine: 0.002, published: []}
+      mosaic:        {decay: 1.0, threshold: 75, intervention: 0.10, routine: 0.002, published: []}
+      acrylic_mural: {decay: 3.5, decay_range: [1.5, 7.7], threshold: 60, intervention: 0.35, routine: 0.0125, published: [decay]}
+      concrete:      {decay: 1.2, threshold: 70, intervention: 0.06, routine: 0.002, published: []}
+      stone:         {decay: 0.8, threshold: 70, intervention: 0.05, routine: 0.001, published: []}
+      digital:       {decay: 3.5, threshold: 70, intervention: 0.25, routine: 0.05, published: [decay]}
+      mixed:         {decay: 3.0, threshold: 65, intervention: 0.15, routine: 0.0033, published: []}
+    provenance: "Condition points lost per year before the Florida factor; treatment when condition falls below the threshold, costing a share of replacement value and restoring condition to 90; routine care every year as a share of value (yearly care is published practice in Tampa, Palm Beach Gardens and Alexandria VA; the shares are assumptions). Mural wear gives about nine years to a first treatment, the middle of six Florida figures from 4 to 20 years. Replace with a conservator's condition survey"
+  start_condition: {value: 85, provenance: "Assumption: condition today (0-100) of existing works whose year is not known. Where it is known, a work starts at 100 less the wear since that year, as if never treated: City staff said in April 2026 that no funds are dedicated to maintaining the artwork (Alachua Chronicle, Apr 9 2026). New works start at 100"}
 
 equity:
-  walk_radius_m: {value: 804.67, provenance: "Half a mile, a common walk-access standard (e.g. park access in the ParkScore methodology)"}
+  walk_radius_m: {value: 804.67, provenance: "Half a mile in a straight line, the distance common access standards use (e.g. ParkScore). Proximity, not a walking route"}
   low_income_ratio: {value: 0.8, provenance: "A block group is low-income when its median household income is below 80% of the county median (HUD's 80% of area median income, applied to block-group medians)"}
   east_divide_lon: {value: -82.3249, provenance: "Simplified definition: East Gainesville = inside city limits and east of Main Street, the usual divide in City planning (e.g. the GCRA Eastside area). The GCRA boundary is a separate overlay."}
   gap_weight_low_income: {value: 1.0, provenance: "Allocator weight on uncovered residents of low-income block groups (added to 1)"}
@@ -113,17 +118,22 @@ economics:
       pride: 0.868
     provenance: "Americans for the Arts, Arts & Economic Prosperity 6, Alachua County one-page summary (2023), files.floridados.gov/media/707143. Sector-wide annual figures for arts events, shown as context only; the TRD's $20,496,713 'total tax' is the federal line."
   share_nonlocal: {value: 0.2, low: 0.05, high: 0.573, provenance: "Assumption: non-local share of people who come for a public artwork; AEP6's 57.3% (ticketed arts events) is the upper bound"}
-  incremental_visit_share: {value: 0.1, low: 0.02, high: 0.25, provenance: "Assumption: share of stops that are new trips made because of the work (the rest would have passed anyway)"}
+  repeat_share: {value: 0.6, low: 0.4, high: 0.8, provenance: "Assumption: share of a year's stops made by people who already stopped before (regular passers-by); only a first stop can be a new trip"}
+  incremental_visit_share: {value: 0.1, low: 0.02, high: 0.25, provenance: "Assumption: share of first-time stops that are new trips made because of the work (the rest would have passed anyway)"}
   destination_visits:
     value: {small: 0, medium: 500, large: 3000, landmark: 15000}
-    provenance: "Assumption: extra visits per year drawn by a work as a destination, by scale"
+    provenance: "Assumption with no local evidence: visits per year drawn by a work as a destination, by scale. Left out of the low and base cases; the high case uses it in place of the new-trip share when it is larger, never added to it"
+  visit_minutes: {value: 120, low: 90, high: 240, provenance: "Assumption: length of an ordinary downtown visit; minutes added by a stop are charged at spending per visit / this length"}
+  resident_displacement: {value: 0.9, low: 0.7, high: 1.0, provenance: "Assumption: share of residents' spending near a work that they would have spent elsewhere in Alachua County anyway; it counts as nearby sales, not as net new County spending"}
+  days:
+    value: {weekday: 261, weekend: 104}
+    provenance: "Calendar days in a 365-day year. Event days are taken out of the weekend days, so no day is counted twice"
+  event_crowd: {value: 3, low: 1.5, high: 6, provenance: "Assumption: people passing on an event day relative to an ordinary weekend day (no attendance figures are published for downtown markets). The extra people come for the event, not for the art"}
   realisation: {value: 0.25, low: 0.1, high: 0.6, provenance: "Assumption: spending per art visit relative to AEP6 per-attendee spending at arts events (a mural stop is shorter than an event)"}
-  overnight_share: {value: 0.05, low: 0.0, high: 0.2, provenance: "Assumption: share of non-local art visitors who stay overnight because of the visit"}
+  overnight_share: {value: 0.05, low: 0.0, high: 0.2, provenance: "Assumption: share of non-local visitors on new art trips who stay overnight because of the visit"}
   persons_per_room: {value: 2.0, low: 1.5, high: 2.5, provenance: "Assumption (not published locally)"}
-  adr: {value: 134.29, provenance: "Derived: Visit Gainesville 2025 reports $9.4M tourist development tax and 1.4M room nights; $9.4M / 5% / 1.4M = $134 per room night"}
-  tdt_rate: {value: 0.05, provenance: "Alachua County Tourist Development Tax, 5% (Alachua County Tax Collector)"}
-  retail_lift: {value: 0.01, low: 0.0, high: 0.03, provenance: "Assumption: sales change at shops and restaurants within 500 ft of a new landmark work; shown as a range, not in headline totals"}
-  sales_per_establishment: {value: 900000, provenance: "Assumption: annual sales per restaurant/shop near downtown, for the retail-lift range only"}
+  adr: {value: 134.29, provenance: "Derived, Alachua County, fiscal year 2025: Visit Gainesville reports $9.4M tourist development tax and 1.4M room nights; $9.4M / 5% / 1.4M = $134 of taxable rent per room night (visitgainesville.com, Tourism Economic Impacts, read Dec 21 2026; the page's footer cites 2023 spending, so confirm the vintage)"}
+  tdt_rate: {value: 0.05, provenance: "Alachua County Tourist Development Tax: 5% of rent on rentals of six months or less (Alachua County Tax Collector, alachuacollector.com, read Dec 21 2026)"}
 
 staff_study:
   ch30_options:

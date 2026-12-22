@@ -1,0 +1,353 @@
+# Published amounts for works in the Florida catalog (JAY-203), one source each. Matched by title and artist (publicart/florida.py).
+#
+# Two different things, kept apart by `kind`:
+#   commission | purchase | project   what was paid or budgeted, from the commissioning body's document (11 entries)
+#   appraised                         Broward County's own "Current Value" for a work it owns, NOT what it cost (see the count below)
+#
+# Compiled 2026-12-21, one page at a time. Two entries rest on a newspaper and say so. Left out: press figures that cite no agency, a
+# work whose sources disagree (Complexus, $500,000 or $550,000), and values that could belong to either of two works with one name.
+# No usable amount was found for UF, Tampa, Dunedin, Orange County, Jacksonville, Ocala, Boynton Beach, Fort Myers, Hollywood,
+# Miami-Dade or Palm Beach County; Orlando was not searched. The state's site and Broward's agenda site refused automated reading.
+# Nothing is estimated. Add entries in the same format and run `python -m publicart.florida`.
+
+budgets:
+  - title: "Shielded"
+    artist: "Mark Aeling"
+    amount_usd: 130000
+    kind: commission
+    source_url: "https://cms5.revize.com/revize/stpete/Departments/Finance/Budget%20Amendments/2018/06-14%20Police%20Headquarter%20Complex%20Public%20Art%20agreement%20with%20MGA%20sculpture%20studio,%20LLC%20$356,000.pdf"
+    source_name: "City of St. Petersburg, City Council resolution on Police Headquarters public art agreements with MGA Sculpture Studio, June 14, 2018, PDF p. 5"
+    note: "Firm fixed price to design, fabricate and install."
+  - title: "Gladiolus Blossom"
+    artist: "Mark Aeling"
+    amount_usd: 226000
+    kind: commission
+    source_url: "https://cms5.revize.com/revize/stpete/Departments/Finance/Budget%20Amendments/2018/06-14%20Police%20Headquarter%20Complex%20Public%20Art%20agreement%20with%20MGA%20sculpture%20studio,%20LLC%20$356,000.pdf"
+    source_name: "City of St. Petersburg, City Council resolution on Police Headquarters public art agreements with MGA Sculpture Studio, June 14, 2018, PDF p. 5"
+    note: "Firm fixed price to the artist; the City's July 12, 2018 agenda item reports a further $29,000 for installation, not included."
+  - title: "Morning Stars"
+    artist: "XENOBIA BAILEY"
+    amount_usd: 200000
+    kind: commission
+    source_url: "https://www.stpete.org/Departments/Finance/Budget%20Amendments/2018/11-15%20Resolution%20for%20Artist%20Xenobia%20Bailey%20Morning%20Stars%20for%20St%20Pete%20Pier%20%20$200,000.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item, November 15, 2018, PDF p. 1"
+    note: "Firm fixed price to design, fabricate and install. Scanned document."
+  - title: "Myth (Red Pelican)"
+    artist: "Nathan Mabry"
+    amount_usd: 150000
+    kind: commission
+    source_url: "https://cms5.revize.com/revize/stpete/Departments/Finance/Budget%20Amendments/2019/02-07%20Artist%20Agreement%20for%20-Myth%20(Red%20Pelican)-%20$150,000.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item, February 7, 2019, PDF p. 1"
+    note: "Firm fixed price to design, fabricate and install; the smaller additional pelicans were priced separately."
+  - title: "Olnetopia"
+    artist: "Nick Ervinck"
+    amount_usd: 137000
+    kind: commission
+    source_url: "https://cms5.revize.com/revize/stpete/Departments/Finance/Budget%20Amendments/2019/06-06%20Supplemental%20appropriation%20for%20Olnetopia%20sculpture%20$137,000.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item, June 6, 2019, PDF p. 1"
+    note: "Firm fixed price to design, develop and oversee installation; installation itself was moved to the City's construction manager. Replaces an earlier $140,000 appropriation."
+  - title: "Elder Jordan"
+    artist: "Jon Hair"
+    amount_usd: 75000
+    kind: commission
+    source_url: "https://cms5.revize.com/revize/stpete/Departments/Finance/Budget%20Amendments/2019/04-18%20Supplemental%20Appropriation%20of%20$75,000%20to%20Mayor's%20Office%20Cultural%20Affairs%20Division.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item, April 18, 2019, PDF p. 1"
+    note: "Firm fixed price to design, fabricate and install."
+  - title: "Tidal"
+    artist: "The Urban Conga"
+    amount_usd: 81500
+    kind: commission
+    source_url: "https://www.stpete.org/Departments/Finance/Budget%20Amendments/2021/07-08%20Resolution%2021-286%20Approving%20a%20supplemental%20appropriation%20from%20the%20increase%20in%20the%20unappropriated%20balance%20of%20the%20Arts%20in%20Public%20Places%20Fund%20$86,000.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item (Resolution 21-286), July 8, 2021, PDF p. 1"
+    note: "Artwork only; the $86,000 appropriation also covers $4,500 in finalist stipends."
+  - title: "Bending Arc"
+    artist: "Janet Echelman"
+    amount_usd: 1468975
+    kind: commission
+    source_url: "https://www.stpete.org/Departments/Finance/Budget%20Amendments/2019/02-07%20Pier%20Artwork%20transfer%20of%20$275,000%20from%20Fund%201889.pdf"
+    source_name: "City of St. Petersburg, City Council report on the First Amendment to the Artist Agreement with Janet Echelman, Inc., February 7, 2019, PDF p. 1"
+    note: "Total not-to-exceed fee to the artist, mostly from private donations; the City's supporting infrastructure was priced separately. The document says 'net sculpture' at the Pier, not the later title."
+  - title: "Community DNA"
+    artist: "Catherine Woods"
+    amount_usd: 170000
+    kind: commission
+    source_url: "https://www.stpete.org/Departments/Finance/Budget%20Amendments/2018/07-12%20Artist%20Agreement%20with%20C%20Glass%20Studio%20at%20Police%20HQ%20Complex%20$170,000.pdf"
+    source_name: "City of St. Petersburg, City Council consent agenda item on the agreement with C Glass Studio, July 12, 2018, PDF p. 1"
+    note: "Title match not confirmed: the document calls the work 'Community Circles'; same artist and same police headquarters, so probably an earlier title. Scanned document."
+  - title: "BRAVO!"
+    artist: "Jorge Blanco"
+    amount_usd: 150000
+    kind: project
+    source_url: "https://www.yourobserver.com/news/2016/dec/08/city-loosens-public-art-rules-for-new-developments/"
+    source_name: "'City loosens public art rules for new developments', Your Observer (Sarasota), December 8, 2016"
+    note: "From a newspaper, not a City document: reports the City Commission's 4-1 vote approving the budget."
+  - title: "Poly"
+    artist: "Hou de Sousa"
+    amount_usd: 208000
+    kind: commission
+    source_url: "https://www.yourobserver.com/news/2025/jan/10/sculpture-installed-roundabout"
+    source_name: "'Poly sculpture installed at 14th Street roundabout', Your Observer (Sarasota), January 10, 2025"
+    note: "From a newspaper, not a City document: reports the City Commission's September 2019 approval. The foundation cost a further $340,906.50. The same paper gave $148,500 as the commission cost on July 27, 2023."
+
+  # Broward County Public Art dashboard, "Public Art Details" page, Artwork Detail table ("Current Value"), data refreshed 2026-10-21,
+  # Broward County Cultural Division, linked from broward.org/Arts/PublicArt. 259 works. `shared` = the County lists the same value for
+  # that many works by the artist, so it may have divided one total itself.
+  - {title: "#35 Grid", artist: "Aina Parmelee", amount_usd: 3500, kind: appraised, source_url: &broward "https://app.powerbigov.us/view?r=eyJrIjoiYTZkMjg4YjAtZTE2Mi00NjE0LTkxMWEtMGU2MGYzNWVhNDBhIiwidCI6Ijk0ODNhZTZjLTgwOGEtNGYwMi05OGExLTgxNTRjMGIzNWJmZCJ9", shared: 2}
+  - {title: "10,000 Meters", artist: "Sheila Hamanaka", amount_usd: 10000, kind: appraised, source_url: *broward}
+  - {title: "24038", artist: "Christian Feneck", amount_usd: 3500, kind: appraised, source_url: *broward}
+  - {title: "A Journey", artist: "Marielle Plaisir", amount_usd: 98000, kind: appraised, source_url: *broward}
+  - {title: "A to Z Fables, Facts and Myths", artist: "Richard Heipp", amount_usd: 65000, kind: appraised, source_url: *broward}
+  - {title: "A Watery World with Reef Residents", artist: "Lisa Houck", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Accordant Zones", artist: "Edward Ned Smyth, Barbara Neijna", amount_usd: 810000, kind: appraised, source_url: *broward}
+  - {title: "Airfield Studies", artist: "Dawn Roe", amount_usd: 18750, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Airfield Studies (Rock and Sky)", artist: "Dawn Roe", amount_usd: 18750, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Airfield Studies (Rope and Runway)", artist: "Dawn Roe", amount_usd: 18750, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Airfield Studies (Sand, Flag Light)", artist: "Dawn Roe", amount_usd: 18750, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Alphastory", artist: "Claire Satin", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "An Eastern View", artist: "Rosanna Saccoccio", amount_usd: 2500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Animal Garden", artist: "Beth Ravitz", amount_usd: 25000, kind: appraised, source_url: *broward}
+  - {title: "Another Day, A New Hope", artist: "Rosanna Saccoccio", amount_usd: 2500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Aquaria", artist: "Larry Kirkland", amount_usd: 511585, kind: appraised, source_url: *broward}
+  - {title: "As One", artist: "Blessing Hancock", amount_usd: 75000, kind: appraised, source_url: *broward}
+  - {title: "Atlantic Swell", artist: "Brad J. Goldberg", amount_usd: 560000, kind: appraised, source_url: *broward}
+  - {title: "Aunree", artist: "Kandy Lopez", amount_usd: 30425, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Big Cypress Gallery #2", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Blue Birds with Wild Weather System", artist: "Lisa Houck", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Blue Heron, Rakeate Spoon Bill, American Woodstork", artist: "Marguerite St. Clair", amount_usd: 3000, kind: appraised, source_url: *broward}
+  - {title: "Botanical Garden under a Blue, Blue Sky", artist: "Lisa Houck", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Bravery for Others", artist: "Ed McGowin, Claudia DeMonte McGowin", amount_usd: 46015, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Calle Ocho", artist: "Ronni Bogaev", amount_usd: 9000, kind: appraised, source_url: *broward}
+  - {title: "Capes II", artist: "Claire Satin", amount_usd: 1500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Cascade Arch", artist: "Barry Tinsley", amount_usd: 165000, kind: appraised, source_url: *broward}
+  - {title: "Cayo Costa #3", artist: "Clyde Butcher", amount_usd: 6500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Centro de Formacao", artist: "Sarah Morris", amount_usd: 550000, kind: appraised, source_url: *broward}
+  - {title: "Chasing Armadillos", artist: "Susan Harlan", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "Chichi", artist: "Seena Gellman", amount_usd: 4500, kind: appraised, source_url: *broward}
+  - {title: "Chromatic Depths", artist: "Christian Feneck", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "Cirri", artist: "Patrick Marold", amount_usd: 450000, kind: appraised, source_url: *broward}
+  - {title: "Cloudscape", artist: "Volkan Alkanoglu", amount_usd: 400000, kind: appraised, source_url: *broward}
+  - {title: "Collier City Community Quilt", artist: "Barbara Watler", amount_usd: 13000, kind: appraised, source_url: *broward}
+  - {title: "Color and Rhythm, A Visual Orchestration", artist: "Yaacov Agam", amount_usd: 750000, kind: appraised, source_url: *broward}
+  - {title: "Color Study", artist: "Mary Lou Siefker", amount_usd: 6500, kind: appraised, source_url: *broward}
+  - {title: "Colors and Forms in Flight", artist: "Dorothy Gillespie", amount_usd: 35000, kind: appraised, source_url: *broward}
+  - {title: "Commitment to Valor", artist: "Ed McGowin, Claudia DeMonte McGowin", amount_usd: 30675, kind: appraised, source_url: *broward}
+  - {title: "Communal Dream", artist: "Tin Ly", amount_usd: 72000, kind: appraised, source_url: *broward}
+  - {title: "Conservation Area #2-1", artist: "Clyde Butcher", amount_usd: 25000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Construction Project #4", artist: "Richard Yasko", amount_usd: 2500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Cool Summer Morning", artist: "Paul Chang", amount_usd: 2020, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Coral Glow Persian Sconce Wall", artist: "Dale Chihuly", amount_usd: 260000, kind: appraised, source_url: *broward}
+  - {title: "Corresponding Vibrations", artist: "Mimi Botscheller", amount_usd: 72000, kind: appraised, source_url: *broward}
+  - {title: "Courageous Rescue", artist: "Ed McGowin, Claudia DeMonte McGowin", amount_usd: 46015, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Crossing", artist: "Raymond Olivero", amount_usd: 5000, kind: appraised, source_url: *broward}
+  - {title: "Cruising School", artist: "Larry Kirkland", amount_usd: 580000, kind: appraised, source_url: *broward}
+  - {title: "Dancers", artist: "Douglas Kornfeld", amount_usd: 170000, kind: appraised, source_url: *broward}
+  - {title: "Dancing Oceans", artist: "Carlos Alves, JC Carroll", amount_usd: 115600, kind: appraised, source_url: *broward}
+  - {title: "Day on the Beach/Night on the Town", artist: "Mark Diamond", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Dazzle - Welcome to Port Everglades", artist: "David Dahlquist, Matt Niebuhr, RDG Dahlquist Art Studio", amount_usd: 255000, kind: appraised, source_url: *broward}
+  - {title: "Dharma", artist: "Raymond Olivero", amount_usd: 4500, kind: appraised, source_url: *broward}
+  - {title: "Dunes", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Encounter", artist: "Laurie Julia", amount_usd: 5000, kind: appraised, source_url: *broward}
+  - {title: "Envelope Series", artist: "Miles Batt", amount_usd: 105000, kind: appraised, source_url: *broward}
+  - {title: "Everglades Scene", artist: "James Couper III", amount_usd: 8000, kind: appraised, source_url: *broward}
+  - {title: "Exuberance", artist: "Alice Aycock", amount_usd: 495000, kind: appraised, source_url: *broward}
+  - {title: "Fata Morgana", artist: "Ralph Helmick, Stuart Schechter", amount_usd: 115000, kind: appraised, source_url: *broward}
+  - {title: "Feathers of Hope", artist: "Nathan Delinois aka Nate Dee", amount_usd: 24500, kind: appraised, source_url: *broward}
+  - {title: "Femina Luma", artist: "James Swarthout", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Fern-Lore Guardian", artist: "Jerome Meadows", amount_usd: 27000, kind: appraised, source_url: *broward}
+  - {title: "Flight Path", artist: "Jeffrey Reed, Jennifer Madden, Reed Madden Designs", amount_usd: 195000, kind: appraised, source_url: *broward}
+  - {title: "Flora and Fauna", artist: "Martin Donlin", amount_usd: 135000, kind: appraised, source_url: *broward}
+  - {title: "Florida Current", artist: "Keith Sonnier", amount_usd: 225000, kind: appraised, source_url: *broward}
+  - {title: "Florida Windows", artist: "Michael Bush", amount_usd: 48000, kind: appraised, source_url: *broward}
+  - {title: "Forces at Work", artist: "Tash Lopez De Victoria, Monica Lopez De Victoria, TM Sisters", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Forces of Nature: Trade Winds and Ocean Currents", artist: "Michele Oka Doner", amount_usd: 472250, kind: appraised, source_url: *broward}
+  - {title: "Ft. Lauderdale Airport Sculpture", artist: "David Lee Brown", amount_usd: 600000, kind: appraised, source_url: *broward}
+  - {title: "Galapagos Turtles", artist: "Marguerite St. Clair", amount_usd: 1500, kind: appraised, source_url: *broward}
+  - {title: "Gateway to the South", artist: "Elizabeth A. Busch", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "Gateways", artist: "Robert Huff", amount_usd: 65000, kind: appraised, source_url: *broward}
+  - {title: "Gentle Descent", artist: "Katherine McCauley", amount_usd: 2750, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Geometric Grid I", artist: "Rosanne Hill", amount_usd: 6667, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Geometric Grid II", artist: "Rosanne Hill", amount_usd: 6667, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Glass Palm Fronds", artist: "Rob Stern", amount_usd: 37000, kind: appraised, source_url: *broward}
+  - {title: "Glory and Defeat", artist: "Ruben Ubiera", amount_usd: 75000, kind: appraised, source_url: *broward}
+  - {title: "Good Morning", artist: "John David Hawver", amount_usd: 3000, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Grace", artist: "Enzo Gallo", amount_usd: 40000, kind: appraised, source_url: *broward}
+  - {title: "Greenway Corridors / Margate", artist: "Jersey Devil, Inc., James C. Adamson, Steven Badanes", amount_usd: 97610, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Greenway Corridors / Plantation", artist: "Jersey Devil, Inc., James C. Adamson, Steven Badanes", amount_usd: 312352, kind: appraised, source_url: *broward}
+  - {title: "Greenway Corridors / Sunrise", artist: "Jersey Devil, Inc., James C. Adamson, Steven Badanes", amount_usd: 58566, kind: appraised, source_url: *broward}
+  - {title: "Greenway Corridors / Tamarac", artist: "Jersey Devil, Inc., James C. Adamson, Steven Badanes", amount_usd: 97610, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Grus Pacifica", artist: "Harry Reese", amount_usd: 77000, kind: appraised, source_url: *broward}
+  - {title: "Heroic Protectors", artist: "Ed McGowin, Claudia DeMonte McGowin", amount_usd: 61350, kind: appraised, source_url: *broward}
+  - {title: "Heron", artist: "Manuel Di Rita (Peeta)", amount_usd: 220000, kind: appraised, source_url: *broward}
+  - {title: "Hibiscus I", artist: "Elizabeth Indianos", amount_usd: 23000, kind: appraised, source_url: *broward}
+  - {title: "Hibiscus II", artist: "Elizabeth Indianos", amount_usd: 22500, kind: appraised, source_url: *broward}
+  - {title: "Historic Photos of Deerfield", artist: "Nancy Scoble", amount_usd: 2800, kind: appraised, source_url: *broward}
+  - {title: "History Quilt", artist: "Leslie Fry", amount_usd: 12500, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Hollywood", artist: "Fernando Garcia", amount_usd: 25000, kind: appraised, source_url: *broward}
+  - {title: "Home of the Brave", artist: "Beryl Solla", amount_usd: 90000, kind: appraised, source_url: *broward}
+  - {title: "Hooded Oriole", artist: "Robert Nathans", amount_usd: 7100, kind: appraised, source_url: *broward}
+  - {title: "Hurricane, Parade, A.P.B., Jet Stream, Blue Skies, Eclipse", artist: "Kyle Barnette", amount_usd: 15000, kind: appraised, source_url: *broward}
+  - {title: "I LOVE YOU", artist: "Rosario Marquardt, Roberto Behar", amount_usd: 173000, kind: appraised, source_url: *broward}
+  - {title: "Idea Horizons", artist: "Liam Gillick", amount_usd: 250000, kind: appraised, source_url: *broward}
+  - {title: "Imagination Encircles the World", artist: "Andrew Reid", amount_usd: 40000, kind: appraised, source_url: *broward}
+  - {title: "Immersive Ingression", artist: "Allison Matherly, Jeffrey Noble, We Are Nice 'N Easy", amount_usd: 20000, kind: appraised, source_url: *broward}
+  - {title: "In Flight", artist: "Peter Agardy", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "In Memory of those officers who Gave their Lives", artist: "Laura Llerena", amount_usd: 20000, kind: appraised, source_url: *broward}
+  - {title: "Industrial Charade", artist: "Steven Clippinger", amount_usd: 12250, kind: appraised, source_url: *broward}
+  - {title: "Inspired by Nature", artist: "Paul Chang", amount_usd: 2020, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Island Garden", artist: "Lorna Jordan", amount_usd: 1183000, kind: appraised, source_url: *broward}
+  - {title: "Jade II", artist: "Kandy Lopez", amount_usd: 30425, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Journey #18", artist: "James Swarthout", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Kaleidoscope", artist: "Rein Triefeldt", amount_usd: 175000, kind: appraised, source_url: *broward}
+  - {title: "Kanji Unfolded II", artist: "Claire Satin", amount_usd: 2000, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Kissimmee River Oak", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Knot Series", artist: "Madeleine Walton", amount_usd: 7689, kind: appraised, source_url: *broward}
+  - {title: "Lay of the Land", artist: "Pam Beyette", amount_usd: 547360, kind: appraised, source_url: *broward}
+  - {title: "Leaves of Knowledge", artist: "Leslie Fry", amount_usd: 12500, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Lefty Lucy", artist: "Joshua Wiener", amount_usd: 174000, kind: appraised, source_url: *broward}
+  - {title: "Les Fleurs du Mal", artist: "Tin Ly", amount_usd: 6000, kind: appraised, source_url: *broward}
+  - {title: "Libros", artist: "Jim Sanborn", amount_usd: 175000, kind: appraised, source_url: *broward}
+  - {title: "Light #5", artist: "Janet Siegel Rogers", amount_usd: 6750, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Light Crossing", artist: "Susan Narduli", amount_usd: 660000, kind: appraised, source_url: *broward}
+  - {title: "Light Cylinders/Roof Canopies", artist: "Jody Pinto", amount_usd: 1475000, kind: appraised, source_url: *broward}
+  - {title: "Linaje (Lineage)", artist: "Giannina Dwin, Patricia Baez", amount_usd: 25000, kind: appraised, source_url: *broward}
+  - {title: "LineScape: Dusk (Sky)", artist: "Nathalie Alfonso", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "LineScape—Horizon", artist: "Nathalie Alfonso", amount_usd: 22520, kind: appraised, source_url: *broward}
+  - {title: "Little Pavilion Key", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Loose Screw Sanctuary", artist: "Clyde Butcher", amount_usd: 6500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Love \"Worth Avenue\"", artist: "Gary Matthews", amount_usd: 1500, kind: appraised, source_url: *broward}
+  - {title: "Loxahatchee River #14 (Edition 7/100)", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Luminous Portals", artist: "James Carpenter", amount_usd: 1660000, kind: appraised, source_url: *broward}
+  - {title: "Luminus Spiritus: Alpha", artist: "Tin Ly", amount_usd: 16500, kind: appraised, source_url: *broward}
+  - {title: "Mangrove Islands", artist: "Thomas H. Sayre", amount_usd: 1700000, kind: appraised, source_url: *broward}
+  - {title: "Mangrove Root Benches & Plaza", artist: "Christine Federighi", amount_usd: 40000, kind: appraised, source_url: *broward}
+  - {title: "Metamorphosis", artist: "Raymond Olivero", amount_usd: 50595, kind: appraised, source_url: *broward}
+  - {title: "Metamorphosis", artist: "Joe Sam", amount_usd: 60000, kind: appraised, source_url: *broward}
+  - {title: "Mirror", artist: "Robert Calvo", amount_usd: 80400, kind: appraised, source_url: *broward}
+  - {title: "Moment in Tamarac: From Whence We Come, Moment in Tamarac: From Whence We Go", artist: "Raymond Olivero", amount_usd: 70000, kind: appraised, source_url: *broward}
+  - {title: "Momentum", artist: "Mark Moormann", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Moonlight at Matheson", artist: "Marie Postle Stewart", amount_usd: 5500, kind: appraised, source_url: *broward}
+  - {title: "Moonscape", artist: "Ken Uyemura", amount_usd: 12000, kind: appraised, source_url: *broward}
+  - {title: "Mosaic", artist: "Cameron McNall, Electroland LLC", amount_usd: 790000, kind: appraised, source_url: *broward}
+  - {title: "Moving, Growing, Thinking", artist: "Leslie Fry", amount_usd: 12500, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Mr. Fox and Mr. Rabbit Face Off Again", artist: "Nina Smoot-Cain, John Weber", amount_usd: 11250, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Mum Quilt", artist: "Irene Blatt", amount_usd: 2000, kind: appraised, source_url: *broward}
+  - {title: "Musical Warning Beacons & Talking Vestibules", artist: "Jim Green", amount_usd: 155000, kind: appraised, source_url: *broward}
+  - {title: "Musical Warning Beacons (6)", artist: "Jim Green", amount_usd: 25000, kind: appraised, source_url: *broward}
+  - {title: "Native Playground #22", artist: "Rosanna Saccoccio", amount_usd: 8775, kind: appraised, source_url: *broward}
+  - {title: "Native Playground 87 #7", artist: "Rosanna Saccoccio", amount_usd: 4000, kind: appraised, source_url: *broward}
+  - {title: "Nature's Allure", artist: "Rick Flores", amount_usd: 21000, kind: appraised, source_url: *broward}
+  - {title: "Nautical Rope Chandelier", artist: "Erin Bassett Artistry", amount_usd: 16000, kind: appraised, source_url: *broward}
+  - {title: "Nautical Rope Niches", artist: "Erin Bassett Artistry", amount_usd: 46500, kind: appraised, source_url: *broward}
+  - {title: "Neighborhood Bar and Grid", artist: "John David Hawver", amount_usd: 5000, kind: appraised, source_url: *broward}
+  - {title: "New River Rises", artist: "Sam Gilliam", amount_usd: 190000, kind: appraised, source_url: *broward}
+  - {title: "Night Crossroads", artist: "Ken Uyemura", amount_usd: 14000, kind: appraised, source_url: *broward}
+  - {title: "North Fork New River", artist: "Clyde Butcher", amount_usd: 25000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Ocean Wave", artist: "Erin Bassett Artistry", amount_usd: 30000, kind: appraised, source_url: *broward}
+  - {title: "Ochopee", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Offering", artist: "Katherine McCauley", amount_usd: 2750, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Oregon Lunch", artist: "Gwen Guggell", amount_usd: 2500, kind: appraised, source_url: *broward}
+  - {title: "Over the Everglades: Morning East - Evening West", artist: "Janet Siegel Rogers", amount_usd: 6000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Painted Version of Reality", artist: "Thibaut Fagonde", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Palm", artist: "Ken Moylan", amount_usd: 6000, kind: appraised, source_url: *broward}
+  - {title: "Passage of Time", artist: "José Luis Ocejo", amount_usd: 15000, kind: appraised, source_url: *broward}
+  - {title: "Passage Suite #7", artist: "Robert Huff", amount_usd: 2000, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Passage Suite #9", artist: "Robert Huff", amount_usd: 2000, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Passages", artist: "Shelley Jurs", amount_usd: 40000, kind: appraised, source_url: *broward}
+  - {title: "Passing Through", artist: "James Swarthout", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Pasture", artist: "Joseph E. Davoli", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Personal Mappings", artist: "Konstantia Kontaxis", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Petals I", artist: "Bethany Amato", amount_usd: 5053, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Petals II", artist: "Bethany Amato", amount_usd: 5053, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Phosphorescence", artist: "Janet Siegel Rogers", amount_usd: 6000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Pillars of the Community", artist: "Chisseko Kondowe", amount_usd: 8340, kind: appraised, source_url: *broward}
+  - {title: "Pineapple", artist: "Mary Ann Unger", amount_usd: 90000, kind: appraised, source_url: *broward}
+  - {title: "Play Airplane", artist: "Gary Shlifer", amount_usd: 7500, kind: appraised, source_url: *broward}
+  - {title: "Plumage Passage", artist: "Ernesto Maranje", amount_usd: 125000, kind: appraised, source_url: *broward}
+  - {title: "Plume Hunt", artist: "Steven Clippinger", amount_usd: 14000, kind: appraised, source_url: *broward}
+  - {title: "Pompano Drum Circle", artist: "Bill Buchen, Mary Buchen", amount_usd: 62230, kind: appraised, source_url: *broward}
+  - {title: "Port Everglades Wayfinding", artist: "", amount_usd: 50000, kind: appraised, source_url: *broward}
+  - {title: "Port Scene", artist: "Steven Clippinger", amount_usd: 9000, kind: appraised, source_url: *broward}
+  - {title: "Postcard Perspective", artist: "Richard Yasko", amount_usd: 2500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Purusha-Sakti", artist: "Raymond Olivero", amount_usd: 6000, kind: appraised, source_url: *broward}
+  - {title: "Rainbow Forest", artist: "Richard Friedlander", amount_usd: 6750, kind: appraised, source_url: *broward}
+  - {title: "Rainbow's End", artist: "David Griggs, Scott Parsons", amount_usd: 605000, kind: appraised, source_url: *broward}
+  - {title: "Rainbows Swimming", artist: "Mark Fuller", amount_usd: 140000, kind: appraised, source_url: *broward}
+  - {title: "Rays of Light", artist: "Mark Aeling", amount_usd: 67000, kind: appraised, source_url: *broward}
+  - {title: "Reach for the Stars", artist: "Beth Ravitz", amount_usd: 60000, kind: appraised, source_url: *broward}
+  - {title: "Recycled Stacks I", artist: "Anjal Solar", amount_usd: 13500, kind: appraised, source_url: *broward}
+  - {title: "Red Rain", artist: "Janet Siegel Rogers", amount_usd: 6750, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Reflections", artist: "Nitin Jayaswal, Margaret Ross Tolbert", amount_usd: 50000, kind: appraised, source_url: *broward}
+  - {title: "Regatta", artist: "Eleanor Clarke", amount_usd: 1650, kind: appraised, source_url: *broward}
+  - {title: "Remembering a River", artist: "Nina Smoot-Cain, John Weber", amount_usd: 11250, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Rhombus Rhythms", artist: "Marc Beauregard", amount_usd: 10750, kind: appraised, source_url: *broward}
+  - {title: "River of Grass", artist: "Carolyn Braaksma", amount_usd: 320400, kind: appraised, source_url: *broward}
+  - {title: "Roosevelt Gardens", artist: "Cheryl Foster", amount_usd: 36000, kind: appraised, source_url: *broward}
+  - {title: "Sailfish in Three Stages of Ascending", artist: "Kent Ullberg", amount_usd: 812000, kind: appraised, source_url: *broward}
+  - {title: "Salt Springs Mist", artist: "Marie Postle Stewart", amount_usd: 15000, kind: appraised, source_url: *broward}
+  - {title: "Sedge, Wave, Terrain Map", artist: "Jonathan Rockford", amount_usd: 2500, kind: appraised, source_url: *broward}
+  - {title: "Seven Runes", artist: "Patricia Leighton", amount_usd: 175000, kind: appraised, source_url: *broward}
+  - {title: "Shadow Boxing", artist: "Christopher Janney", amount_usd: 210690, kind: appraised, source_url: *broward}
+  - {title: "Shell Key 2", artist: "Clyde Butcher", amount_usd: 25000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Shells", artist: "James Carter", amount_usd: 9000, kind: appraised, source_url: *broward}
+  - {title: "Shifting Light", artist: "Trevor Bell", amount_usd: 20000, kind: appraised, source_url: *broward}
+  - {title: "Silhouette Herd", artist: "Wendy Klemperer", amount_usd: 67500, kind: appraised, source_url: *broward}
+  - {title: "Sky Waves", artist: "Laurie Lundquist", amount_usd: 450000, kind: appraised, source_url: *broward}
+  - {title: "Skylands Dusk, Skylands", artist: "Janet Siegel Rogers", amount_usd: 6000, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Solar Time Plane", artist: "Dale Eldred", amount_usd: 350000, kind: appraised, source_url: *broward}
+  - {title: "Spatial Crimson Meteor", artist: "William C. Gaterman III", amount_usd: 27000, kind: appraised, source_url: *broward}
+  - {title: "Starfish Shuffle (mural)", artist: "Xavier Cortada", amount_usd: 81375, kind: appraised, source_url: *broward}
+  - {title: "Starfish Shuffle (tapestry)", artist: "Xavier Cortada", amount_usd: 14500, kind: appraised, source_url: *broward}
+  - {title: "Stone and Glass Gardens", artist: "Alice Adams", amount_usd: 529355, kind: appraised, source_url: *broward}
+  - {title: "Storm Cloud - Shark Valley #2", artist: "James Couper III", amount_usd: 9500, kind: appraised, source_url: *broward}
+  - {title: "Substrate TLDR", artist: "Francesco Lo Castro", amount_usd: 6000, kind: appraised, source_url: *broward}
+  - {title: "Sunrise to Sunset", artist: "Gordon Huether", amount_usd: 450000, kind: appraised, source_url: *broward}
+  - {title: "Supermarket Carts", artist: "Earl J. Simmons", amount_usd: 750, kind: appraised, source_url: *broward}
+  - {title: "Surfan", artist: "Syd Soloman", amount_usd: 10000, kind: appraised, source_url: *broward}
+  - {title: "Surreal Beach", artist: "John David Hawver", amount_usd: 3000, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Swimming in Knowledge", artist: "Leslie Fry", amount_usd: 12500, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "T3 Terrazzo Floor Artwork Video", artist: "Damian Fitzsimmons, Stuart Henderson, Brave Man Media", amount_usd: 8000, kind: appraised, source_url: *broward}
+  - {title: "Taking Flight", artist: "Nina Smoot-Cain, John Weber", amount_usd: 11250, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Tamiami Trail #3", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Ten Views of Turtle Territory", artist: "Lisa Houck", amount_usd: 5000, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "The Flame of Learning", artist: "Henry Moretti", amount_usd: 27000, kind: appraised, source_url: *broward}
+  - {title: "The Gardeners", artist: "Seena Gellman", amount_usd: 3500, kind: appraised, source_url: *broward}
+  - {title: "The Harambee Room", artist: "Gary Moore", amount_usd: 110000, kind: appraised, source_url: *broward}
+  - {title: "The Journey and Glass Half Full", artist: "Damian Fitzsimmons, Brave Man Media", amount_usd: 15000, kind: appraised, source_url: *broward}
+  - {title: "The Joys of Broward Illuminated", artist: "Sri Prabha", amount_usd: 14100, kind: appraised, source_url: *broward}
+  - {title: "The Seasons: Winter, Spring, Summer, Autumn", artist: "Norman Laliberte", amount_usd: 10000, kind: appraised, source_url: *broward}
+  - {title: "The Songs of the Everglades", artist: "Jonathan Russell, Ride Art, LLC, Saori Ide", amount_usd: 55000, kind: appraised, source_url: *broward}
+  - {title: "The Word Garden", artist: "Angi Curreri, Richard Yasko", amount_usd: 58500, kind: appraised, source_url: *broward}
+  - {title: "Three Horses above the Cat Walk", artist: "Salvatore Zagami", amount_usd: 20000, kind: appraised, source_url: *broward}
+  - {title: "Tidal School", artist: "Adam Buente, Project One Studio", amount_usd: 200000, kind: appraised, source_url: *broward}
+  - {title: "Tomato History of Dania, Animal Tales", artist: "Nina Smoot-Cain, John Weber", amount_usd: 11250, kind: appraised, source_url: *broward, shared: 4}
+  - {title: "Transcendence", artist: "Leon Bedore", amount_usd: 49500, kind: appraised, source_url: *broward}
+  - {title: "Travel Series: Florida Vacation", artist: "Francie Bishop Good", amount_usd: 14000, kind: appraised, source_url: *broward}
+  - {title: "Tree Rain", artist: "Suzanne Scherer, Pavel Ouporov, Scherer/Ouporov", amount_usd: 10860, kind: appraised, source_url: *broward}
+  - {title: "Triple Alcoves", artist: "Jim Jacobs", amount_usd: 50000, kind: appraised, source_url: *broward}
+  - {title: "Trout Creek #2", artist: "Clyde Butcher", amount_usd: 5200, kind: appraised, source_url: *broward, shared: 9}
+  - {title: "Unitas", artist: "William King", amount_usd: 337000, kind: appraised, source_url: *broward}
+  - {title: "Universal Current", artist: "Jeremy Jarvis", amount_usd: 100000, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Aina Parmelee", amount_usd: 3500, kind: appraised, source_url: *broward, shared: 2}
+  - {title: "Untitled", artist: "Elio Mercado", amount_usd: 20000, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Fran Williams", amount_usd: 9000, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Ivan Chermayeff", amount_usd: 324000, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Mel Levine", amount_usd: 3500, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Rosemary Campau", amount_usd: 4000, kind: appraised, source_url: *broward}
+  - {title: "Untitled", artist: "Xenia Fortin", amount_usd: 5000, kind: appraised, source_url: *broward}
+  - {title: "Untitled II", artist: "Ed Kinney", amount_usd: 15000, kind: appraised, source_url: *broward}
+  - {title: "Vendor with Walkman", artist: "Duane Hanson", amount_usd: 380000, kind: appraised, source_url: *broward}
+  - {title: "Village of Massacre, Dominica", artist: "Paul Arsenault", amount_usd: 1600, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Vinculum Amoris", artist: "Jon Barlow Hudson", amount_usd: 50000, kind: appraised, source_url: *broward}
+  - {title: "Visual Voyage", artist: "Vanessa Till Hooper", amount_usd: 300000, kind: appraised, source_url: *broward}
+  - {title: "Wakulla Springs", artist: "Clyde Butcher", amount_usd: 4500, kind: appraised, source_url: *broward}
+  - {title: "Walking Sticks with Stories to Tell", artist: "Claudia Fitch", amount_usd: 220000, kind: appraised, source_url: *broward}
+  - {title: "Wave Wall", artist: "Carlos Alves, JC Carroll", amount_usd: 19400, kind: appraised, source_url: *broward}
+  - {title: "Wavelength", artist: "Emily White", amount_usd: 400000, kind: appraised, source_url: *broward}
+  - {title: "Wavescape", artist: "Paul DeMarinis", amount_usd: 100000, kind: appraised, source_url: *broward}
+  - {title: "Western Union, Key West", artist: "Paul Arsenault", amount_usd: 1600, kind: appraised, source_url: *broward, shared: 3}
+  - {title: "Whirls and Swirls and a Vortex on Water", artist: "Alice Aycock", amount_usd: 385000, kind: appraised, source_url: *broward}
+  - {title: "Working for us", artist: "Stephen Farley", amount_usd: 100000, kind: appraised, source_url: *broward}
+  - {title: "Written Words", artist: "Steve Gillman, Katherine Keefer", amount_usd: 167000, kind: appraised, source_url: *broward}
+  - {title: "Yellow House", artist: "Emilio Sanchez", amount_usd: 7000, kind: appraised, source_url: *broward}
+  - {title: "Yesterday, Today, Tomorrow", artist: "George Gadson", amount_usd: 45000, kind: appraised, source_url: *broward}
+  - {title: "Zen Garden and Metamorphosis", artist: "Carlos Alves, JC Carroll", amount_usd: 191415, kind: appraised, source_url: *broward}

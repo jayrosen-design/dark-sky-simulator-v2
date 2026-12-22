@@ -1,0 +1,102 @@
+# County data package manifest: Okeechobee (12093). Data only, never code. Draft by pipeline.onboard, 2026-12-22.
+# Not in the app: see docs/onboarding-a-county.md. The brightness scale was fitted to ten sites in Alachua and Levy counties. It has not been tested in this county. Every result is an uncalibrated planning projection.
+# Stocks follow counties/12083/manifest.yaml, a county with no inventory. Lamp types and shielding are assumptions.
+fips: '12093'
+name: Okeechobee
+package_version: 0.1.0-onboarding
+stocks:
+- id: municipal
+  group: Municipal
+  owners: {incorporated places (owner not in corpus): derived}
+  n: derived_public
+  public: true
+  confidence: 0.2
+  lm: public
+  spd_mix: {HPS: 0.65, LED4000: 0.35}
+  spd_mix_provenance: design_assumption (Levy corpus mix [ECON-RETRO] reused)
+  u_mix:
+    HPS: {3: 1.0}
+    LED4000: {0: 1.0}
+  tariff: {generic: 1.0}
+  tariff_provenance: design_assumption (utility tariffs for this county are not in the corpus)
+  placement: {roads_in_places: all}
+- id: utility
+  group: Utility
+  owners: {utilities and FDOT outside places (split not in corpus): derived}
+  n: derived_public
+  public: true
+  confidence: 0.2
+  lm: public
+  spd_mix: {HPS: 0.65, LED4000: 0.35}
+  spd_mix_provenance: design_assumption (Levy corpus mix [ECON-RETRO] reused)
+  u_mix:
+    HPS: {3: 1.0}
+    LED4000: {0: 1.0}
+  tariff: {generic: 1.0}
+  tariff_provenance: design_assumption (utility tariffs for this county are not in the corpus)
+  placement: {roads_outside_places: all}
+- id: private_residential
+  group: Private
+  owners: {private: census}
+  n: census_housing
+  public: false
+  confidence: 0.3
+  lm: residential
+  spd_mix: {LED3000: 0.45, LED4000: 0.45, HPS: 0.1}
+  spd_mix_provenance: design_assumption (same as Alachua/Levy private stock)
+  u_mix:
+    LED3000: {0: 0.2, 3: 0.5, 4: 0.3}
+    LED4000: {0: 0.2, 3: 0.5, 4: 0.3}
+    HPS: {3: 0.6, 4: 0.4}
+  tariff: {}
+  placement: {housing: all}
+- id: private_commercial
+  group: Private
+  owners: {private: census}
+  n: commercial_flux
+  public: false
+  confidence: 0.3
+  lm: commercial
+  spd_mix: {LED4000: 0.5, MH: 0.3, HPS: 0.2}
+  spd_mix_provenance: design_assumption (same as Alachua/Levy commercial stock)
+  u_mix:
+    LED4000: {0: 0.5, 3: 0.2, 4: 0.3}
+    MH: {0: 0.3, 4: 0.7}
+    HPS: {0: 0.3, 3: 0.4, 4: 0.3}
+  tariff: {}
+  placement: {housing: towns}
+- id: sports
+  group: Sports
+  owners: {'schools, parks, clubs (OSM venues)': osm}
+  n: osm_sports
+  public: true
+  confidence: 0.3
+  lm: sports
+  hours: sports
+  burn_hours: sports
+  spd_mix: {MH: 0.6, LED4000: 0.4}
+  spd_mix_provenance: design_assumption (legacy metal halide still common on fields; no inventory)
+  u_mix:
+    MH: {3: 0.3, 4: 0.7}
+    LED4000: {1: 0.5, 3: 0.5}
+  tariff: {generic: 1.0}
+  placement: {osm_sports: true}
+ordinance_seed: null
+trend_seed: null
+sites: []
+# ---- Below: written by pipeline.onboard on every run. Edit above this line only.
+inputs:
+  homes: {census_2020: 18484, on_the_map_grid: 18281, share_in_all_urban_block_groups: 0.347}
+  private_light_placed_by: Census 2020 homes (seed mode; VIIRS not loaded)
+  brightness_scale: {value: 0.5747, from: ten sites in Alachua and Levy; not tested in this county}
+derived:
+- {stock: municipal, lights: 594, basis: modeled, confidence: 0.2, from: '0.464 x 1,204 homes in all-urban block groups + 0.148 x 235 other homes; rates solved from
+    estimated totals for Alachua and Levy'}
+- {stock: utility, lights: 4117, basis: modeled, confidence: 0.2, from: '0.464 x 5,142 homes in all-urban block groups + 0.148 x 11,700 other homes; rates solved
+    from estimated totals for Alachua and Levy'}
+- {stock: private_residential, lights: 25209, basis: modeled, confidence: 0.3, from: '18,281 homes x 1.379 lights per home (Alachua''s mix of homes)'}
+- {stock: private_commercial, lights: 1008, basis: modeled, confidence: 0.3, from: 'as much light as all homes together, at 20,000 lumens each (Gainesville study)'}
+- {stock: sports, lights: 314, basis: modeled, confidence: 0.3, from: 34 OpenStreetMap venues x lights per venue x chance of being lit}
+preview_sky:
+- {name: Okeechobee, lon: -80.8293, lat: 27.2416, mag: 19.99, from_outside: 0.02}
+- {name: 'Darkest cell in the model (27.62, -81.04)', lon: -81.0438, lat: 27.6187, mag: 21.91, from_outside: 0.91}

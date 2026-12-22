@@ -55,7 +55,9 @@ export interface Component {
 /** VIIRS step detector settings and results (ml/trends.py step_change / trend_rasters). */
 export interface StepsMeta {
   alpha: number; critical_f: number; min_step_pct: number; lit_nw: number; floor_nw: number;
-  n_lit: number; n_flagged: number; expected_false: number; first_year: number; last_year: number;
+  n_lit: number; n_flagged: number; first_year: number; last_year: number;
+  /** Flags expected without any real step: if each year's noise were independent, and with the measured year-to-year carry-over. */
+  expected_false: number; expected_false_with_memory: number; carry_over: number;
   common_log: number[] | null; common_mode_pct: number[] | null;
   noise_pct: { p25: number; median: number; p75: number };
   detection_at_median_noise: Record<string, number>;
@@ -87,10 +89,16 @@ export interface Site {
   residual: number;
   model_bortle: number;
   contrib: Record<string, Record<Term, number>>;
+  /** Where the coordinates came from (docs/adr/0017); starts with UNCONFIRMED when the point may not be the named place. */
+  position?: string;
+  /** Range of the modeled sky across the neighboring map cells, in magnitudes. */
+  nearby_spread?: number;
+  /** Public meter readings near the site; null when there are none, undefined in packages built before this was recorded. */
+  sqm_near?: { km: number; n: number; places: number; first: string; last: string; median_obs: number; median_residual: number } | null;
 }
 
-export interface Log16Meta { file: string; encoding: "log16"; compression?: "gzip"; delta?: "row"; lo: number; hi: number; count: number; shape: [number, number] }
-export interface Lin16Meta { file: string; encoding: "lin16"; compression?: "gzip"; delta?: "row"; layers: { lo: number; hi: number }[]; shape: [number, number]; names?: string[] }
+export interface Log16Meta { file: string; encoding: "log16"; compression: "gzip"; delta: "grid"; lo: number; hi: number; count: number; shape: [number, number] }
+export interface Lin16Meta { file: string; encoding: "lin16"; compression: "gzip"; delta: "grid"; layers: { lo: number; hi: number }[]; shape: [number, number]; names?: string[] }
 
 export interface TariffDef {
   type: "energy" | "deemed" | "deemed_daily";
@@ -115,12 +123,15 @@ export interface EngineData {
   grids: { a15: GridMeta; a30: GridMeta; region: GridMeta; b: GridMeta };
   files: {
     baseline_a15: Log16Meta;
+    baseline_evening_a15: Log16Meta;
     basis_a30: Log16Meta;
     growth_a30: Lin16Meta;
     fixtures_cat_a15: Lin16Meta;
     county_a15: { file: string; values: string[]; shape: [number, number] };
     mcda_b: Lin16Meta & { excluded?: { applied: boolean; flood?: boolean; fema_coverage?: number | null; cells: number; of: number; by_rule?: Record<string, number> } };
     mcda_b_county: { file: string; values: string[]; shape: [number, number] };
+    stargaze_b: Lin16Meta;
+    stargaze_b_codes: { file: string; values: string[]; shape: [number, number, number] };   // county, then ground
     viirs_a15?: Log16Meta;
     viirs_trend_a15?: Lin16Meta;
   };
@@ -153,7 +164,10 @@ export interface EngineData {
       sale_to_just_value: number | null; median_sale_year: number | null }>;
   };
   osm_roads: { segments: number; lit_yes: number };
-  sanity: { globe_at_night: { n: number; n_sqm: number; median_residual: number | null; mad: number | null; median_residual_sqm: number | null; mad_sqm: number | null } };
+  sanity: { globe_at_night: { n: number; n_sqm: number; median_residual: number | null; mad: number | null; median_residual_sqm: number | null; mad_sqm: number | null;
+    refused_sqm: Record<string, number>; n_sqm_late: number; median_residual_sqm_late: number | null;
+    // Repeat readings at one spot are not independent, hence the per-place figures.
+    sqm_places: number; sqm_most_at_one_place: number; median_residual_by_place: number | null; sqm_first: string | null; sqm_last: string | null } };
   components: Component[];
   sites: Site[];
   overlay_sites: string[];

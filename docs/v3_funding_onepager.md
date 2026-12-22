@@ -4,14 +4,14 @@
 for a county attorney, an ESPC lender, and UF Astronomy.*
 
 ## What v2.0 already shows (uncalibrated)
-- Groveland-style ordinance in Alachua and Levy: Paynes Prairie 20.98 → 21.62 mag/arcsec² (clears the 21.2 DarkSky
-  Park threshold), RHO 21.69 → 21.88, CAV 21.86 → 21.94 (Bortle 3 → 2).
-- Public-only retrofit gives Paynes Prairie +0.22 mag, inside the +0.2 to +0.4 the Gainesville assessment predicted.
+- Groveland-style ordinance in Alachua and Levy: Paynes Prairie 20.72 → 21.52 mag/arcsec² (clears the 21.2 DarkSky
+  Park threshold), RHO 21.63 → 21.87 (Bortle 4 → 3), CAV 21.83 → 21.94 (Bortle 3 → 2).
+- Public-only retrofit gives Paynes Prairie +0.27 mag, inside the +0.2 to +0.4 the Gainesville assessment predicted.
 - Six neighboring counties are modeled too, but with no public inventory at all (confidence 0.2): utility data
   agreements matter beyond Alachua and Levy.
 - A first ranked list of 20 candidate observatory sites across the 11-county region, each with a land-cost
-  estimate from the 2025 tax roll and recorded sales (e.g. the top site, in Levy County beside the Chiefland Astronomy
-  Village, about $605K for 80 acres and 58 minutes from campus; water, wetland, the coast, storm-surge ground, projected
+  estimate from the 2025 tax roll and recorded sales (e.g. the top site, in Levy County about 6 km west of Chiefland,
+  about $720K for 80 acres and 59 minutes from campus; water, wetland, the coast, storm-surge ground, projected
   2080 floods, FEMA's 100-year floodplain and sites over ~90 minutes away are excluded).
 - Measured radiance growth, 2013–2024: about +20% across the 212 × 131 km region around Alachua County (the area
   behind the +19% in [AC-EPAC]) and +3% to +6% in the county itself (ADR 0013).
@@ -27,7 +27,7 @@ for a county attorney, an ESPC lender, and UF Astronomy.*
 | Static site | FastAPI + PostGIS + job queue, forkable scenarios (A-03–A-06) | one research software engineer |
 
 Exit gate: RMSE ≤ 0.25 mag and R² ≥ 0.85 at ≥ 5 stations per county; ≥ 90% of billed public fixtures inventoried
-for one utility per county; one briefing sheet each to Alachua EPAC and Levy Planning & Zoning.
+for one utility per county; one briefing sheet each to Alachua EPAC and Levy Planning & Zoning ([drafted](alachua/epac-brief.pdf), [drafted](levy/levy-brief.pdf), not sent).
 
 ## Phases 2–3 (2027–2028)
 UF site-selection validation with Dr. Lada's department (blind test on RHO/CAV vs poor controls, a 3-site field

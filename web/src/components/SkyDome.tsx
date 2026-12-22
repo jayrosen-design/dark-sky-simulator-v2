@@ -1,7 +1,7 @@
 // Three.js sky panorama (PRD 4.1 Sky panorama row): v1's static Bortle textures are replaced by a dome
 // shaded from the computed zenith luminance, light domes computed from the mapped light (engine/horizon.ts), and stars
-// culled at the naked-eye limiting magnitude implied by the zenith value. Stars, Milky Way, Sun and Moon
-// are placed for the chosen date and time at the site; twilight and moonlight add to the modeled sky.
+// culled at the naked-eye limiting magnitude implied by the zenith value. Stars (every one the eye can see), planets, Milky
+// Way, Sun and Moon are placed for the chosen date and time at the site; twilight and moonlight add to the modeled sky.
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { BASEMAP_STYLE, maplibregl } from "../shared/map/maplibre";
@@ -15,35 +15,14 @@ import { add3DLayers, set3D, setLamps } from "../shared/map/terrain3d";
 import { buildLamps, lampLayers, slotLooks } from "../map/lights3d";
 import { basemapRoads } from "../shared/map/geo";
 import { formatSky, nelmFromSqm } from "../engine/bortle";
-import { BRIGHT_STARS, dirFromAltAz, eqUnit, equatorialToScene, GALACTIC_POLE, SITE_TZ, skyNow, skyState, utcToZoned, zonedToUtc, type SkyState } from "../shared/sky";
+import { dirFromAltAz, eqUnit, equatorialToScene, planetPositions, precession, SITE_TZ, skyNow, skyState, utcToZoned, zonedToUtc, type SkyState } from "../shared/sky";
+import { loadStars, milkyWayUrl, starTint, type Star } from "../shared/stars";
 
 const R_STARS = 45;
 const EYE_HEIGHTS = [{ m: 2, label: "Standing (2 m)" }, { m: 30, label: "Rooftop (30 m)" }, { m: 150, label: "Drone (150 m)" }, { m: 600, label: "Aircraft (600 m)" }];
 let lightData: Promise<[FeatureCollection, FeatureCollection]> | null = null;
 const loadLightData = () => (lightData ??= Promise.all([fetchJson<FeatureCollection>("fixtures_surveyed.geojson"), fetchJson<FeatureCollection>("sports_venues.geojson")]));
 const MOON_SCALE = 3; // Moon drawn 3x its 0.52° size so the phase is readable
-
-// Star field in equatorial coordinates: named bright stars at catalog positions, plus a deterministic synthetic
-// field of fainter stars (mag 3.5-8.5, N(<m) ~ 10^(0.45 m), ~8,000 brighter than 6.5 over the whole sky as observed)
-// concentrated toward the real galactic plane.
-function starField() {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const pole = new THREE.Vector3(...eqUnit(GALACTIC_POLE.ra, GALACTIC_POLE.dec));
-  const stars: { dir: THREE.Vector3; mag: number; tint: [number, number, number]; name?: string }[] =
-    BRIGHT_STARS.map((s) => ({ dir: new THREE.Vector3(...eqUnit(s.ra, s.dec)), mag: s.mag, tint: s.tint ?? [1, 1, 0.95], name: s.name }));
-  for (let i = 0; i < 64000; i++) {
-    const mag = 8.5 - Math.log10(1 + rnd() * (10 ** (0.45 * 8.5) - 1)) / 0.45;
-    let v: THREE.Vector3;
-    do {
-      const z = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z);
-      v = new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), z);
-    } while (rnd() > 0.35 + 0.65 * (1 - Math.abs(v.dot(pole))) ** 3);
-    if (mag >= 3.5) stars.push({ dir: v, mag, tint: [1, 1, 0.95] });
-  }
-  return stars;
-}
-const FIELD = starField();
 
 const SPEEDS = [
   { label: "1 min/s", rate: 60 }, { label: "10 min/s", rate: 600 }, { label: "1 hr/s", rate: 3600 },
@@ -72,7 +51,7 @@ function nightOf(t: number) {
 export interface DomePlace { id: string; name: string; lat: number; lon: number; modelMag: number; baseMag?: number; note?: string }
 
 interface Overlays { directions: boolean; names: boolean; ground: boolean; eye: number; indicators: boolean; lumMap: boolean }
-interface Frame { st: SkyState; modelMag: number; twilightMag: number; moonMag: number; nelm: number; ov: Overlays }
+interface Frame { t: number; st: SkyState; modelMag: number; twilightMag: number; moonMag: number; nelm: number; ov: Overlays }
 
 export default function SkyDome({ place, sites, onPickSite, initialTime, startFull, onExitFull }: {
   place: DomePlace; sites?: { id: string; name: string }[]; onPickSite?: (id: string) => void;
@@ -98,8 +77,8 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
   const st = useMemo(() => skyState(t, siteDef.lat, siteDef.lon), [t, siteDef]);
   const now = useMemo(() => skyNow(modelMag, st), [modelMag, st]);
   const nelm = Math.max(-3, nelmFromSqm(now.mag));
-  const frame = useRef<Frame>({ st, modelMag, twilightMag: now.twilightMag, moonMag: now.moonMag, nelm, ov });
-  frame.current = { st, modelMag, twilightMag: now.twilightMag, moonMag: now.moonMag, nelm, ov };
+  const frame = useRef<Frame>({ t, st, modelMag, twilightMag: now.twilightMag, moonMag: now.moonMag, nelm, ov });
+  frame.current = { t, st, modelMag, twilightMag: now.twilightMag, moonMag: now.moonMag, nelm, ov };
   const api = useRef<{ update: () => void } | null>(null);
   const domes = useMemo(() => domesFor(m.e.light_domes, siteDef.lat, siteDef.lon), [m.e.light_domes, siteDef]);
   // Light domes from the mapped light: VIIRS 2024 upward radiance, times the scenario's change in each cell's sky.
@@ -115,10 +94,15 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
   const glowRef = useRef(glow);
   glowRef.current = glow;
 
+  // null until the star list has loaded (or failed: then the sky is drawn without stars), so the scene is built once.
+  const [stars, setStars] = useState<Star[] | null>(null);
+  useEffect(() => { let live = true; loadStars().catch(() => []).then((s) => { if (live) setStars(s); }); return () => { live = false; }; }, []);
+
   useEffect(() => {
+    if (!stars) return;
     const el = ref.current!;
     const w = el.clientWidth, h = el.clientHeight;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
     const px = Math.min(2, window.devicePixelRatio);
     renderer.setPixelRatio(px);
     renderer.setSize(w, h);
@@ -133,8 +117,12 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
     domeTex.magFilter = domeTex.minFilter = THREE.LinearFilter;
     domeTex.needsUpdate = true;
     let domeSrc: DomeTable | null = null;
+    const milkyWay = new THREE.TextureLoader().load(milkyWayUrl, () => api.current?.update());
+    milkyWay.wrapS = THREE.RepeatWrapping;
+    milkyWay.minFilter = THREE.LinearFilter;   // no mipmaps: they would draw a seam where right ascension wraps
+    milkyWay.generateMipmaps = false;
     const uniforms = {
-      uPole: { value: new THREE.Vector3(0, 1, 0) },
+      uMilky: { value: milkyWay }, uToEq: { value: new THREE.Matrix3() },   // scene direction to J2000 equatorial axes
       uTwi: { value: 0 }, uSun: { value: new THREE.Vector3(0, -1, 0) },
       uMoon: { value: new THREE.Vector3(0, -1, 0) }, uMoonK: { value: 0 },
       // Luminance model (false-color map), see engine/skyglow.ts.
@@ -147,9 +135,18 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
       side: THREE.BackSide, uniforms,
       vertexShader: "varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
-        varying vec3 vDir; uniform vec3 uPole;
+        varying vec3 vDir; uniform sampler2D uMilky; uniform mat3 uToEq;
         uniform float uTwi; uniform vec3 uSun; uniform vec3 uMoon; uniform float uMoonK; uniform float uFalse;
         ${SKYGLOW_GLSL}
+        // Light of the unresolved stars, in the units of skyLum. The pattern is measured (NASA, from Gaia). Its strength (5)
+        // and softened contrast are set by eye, because I found no readable source for them. It feeds only this picture, no readout.
+        float milkyLum(vec3 dir, float airmass) {
+          vec3 q = uToEq * dir;
+          float gray = texture2D(uMilky, vec2(0.5 - atan(q.y, q.x) / 6.2831853, 0.5 + asin(clamp(q.z, -1.0, 1.0)) / 3.1415927)).r;
+          return 5.0 * max(gray - 0.04, 0.0) * exp(-0.16 * (airmass - 1.0));
+        }
+        // Half a gray level of noise, so slow gradients don't show as bands on a projector.
+        float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))) - 0.5; }
         void main(){
           float alt = asin(clamp(vDir.y, -1.0, 1.0));
           if (alt < 0.0) { gl_FragColor = vec4(vec3(0.02,0.02,0.025) + vec3(0.05,0.07,0.10)*uTwi, 1.0); return; }
@@ -165,9 +162,10 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
           c += day * uTwi + vec3(0.9,0.45,0.18) * pow(sd, 6.0) * uTwi * exp(-alt/0.25) * 1.2;
           float md = max(dot(vDir, uMoon), 0.0);
           c += vec3(0.45,0.5,0.62) * uMoonK * (0.18 + 0.6 * pow(md, 40.0));
-          float mw = exp(-pow(dot(vDir, uPole), 2.0) / 0.02) * pow(1.0 - glow, 2.0) * pow(1.0 - uTwi, 2.0) * (1.0 - uMoonK);
-          c += vec3(0.10,0.10,0.12) * mw;
-          gl_FragColor = vec4(min(c, vec3(1.0)), 1.0);
+          // The Milky Way shows only as far as it adds to the sky in front of it: plain at 21.5 mag/arcsec², gone by 19.
+          float sky = skyLum(normalize(vDir));
+          c += vec3(0.42,0.44,0.52) * 2.5 * log((sky + milkyLum(normalize(vDir), airmass)) / sky) / log(10.0) / 4.5;
+          gl_FragColor = vec4(min(c, vec3(1.0)) + grain(gl_FragCoord.xy) / 255.0, 1.0);
         }`,
     }));
     scene.add(sky);
@@ -176,8 +174,10 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
     const celestial = new THREE.Group();
     celestial.matrixAutoUpdate = false;
     scene.add(celestial);
-    const pos = new Float32Array(FIELD.length * 3), col = new Float32Array(FIELD.length * 3), mag = new Float32Array(FIELD.length);
-    FIELD.forEach((s, i) => { pos.set([s.dir.x * R_STARS, s.dir.y * R_STARS, s.dir.z * R_STARS], i * 3); col.set(s.tint, i * 3); mag[i] = s.mag; });
+    // The planets take the last places; update() moves them among the stars.
+    const PLANET_NAMES = planetPositions(frame.current.t).map((p) => p.name), n = stars.length + PLANET_NAMES.length;
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), mag = new Float32Array(n);
+    stars.forEach((s, i) => { pos.set(s.dir.map((v) => v * R_STARS), i * 3); col.set(starTint(s.bv, s.mag), i * 3); mag[i] = s.mag; });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -191,14 +191,16 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
           float s = wp.y / ${R_STARS.toFixed(1)};
           float me = mag + 0.25 * (1.0 / max(s, 0.035) - 1.0);   // extinction toward the horizon
           float vis = uNelm - me;
-          vA = (s > 0.0 && vis > 0.0) ? clamp(0.25 + vis / 3.5, 0.0, 1.0) : 0.0;
+          vA = (s > 0.0 && vis > 0.0) ? clamp(0.15 + vis / 3.5, 0.0, 1.0) : 0.0;   // barely there at the limit
           vC = color;
-          gl_PointSize = vA > 0.0 ? (1.3 + max(0.0, 4.5 - me) * 0.9) * uPx : 0.0;
+          gl_PointSize = vA > 0.0 ? (2.2 + max(0.0, 4.0 - me) * 0.8) * uPx : 0.0;   // under 2 px a star can fall between pixels
           gl_Position = projectionMatrix * viewMatrix * wp;
         }`,
-      fragmentShader: "varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord-0.5); gl_FragColor = vec4(vC * vA, smoothstep(0.5,0.1,d) * vA); }",
+      fragmentShader: "varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord-0.5); gl_FragColor = vec4(vC, smoothstep(0.5,0.1,d) * vA); }",
     });
-    celestial.add(new THREE.Points(geo, starMat));
+    const points = new THREE.Points(geo, starMat);
+    points.frustumCulled = false;
+    celestial.add(points);
 
     // Moon: one point sprite shaded as a sphere lit from the Sun's direction (phase and bright-limb angle).
     const moonGeo = new THREE.BufferGeometry();
@@ -239,7 +241,7 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
     cross.innerHTML = '<div class="text-lg leading-none">+</div><div data-readout class="mt-1 whitespace-nowrap rounded bg-ink-950/70 px-1.5 py-0.5"></div>';
     el.appendChild(cross);
     const readout = cross.querySelector("[data-readout]") as HTMLDivElement;
-    type Label = { node: HTMLSpanElement; dir: THREE.Vector3; kind: "dir" | "dome" | "star"; star?: number };
+    type Label = { node: HTMLSpanElement; dir: THREE.Vector3; kind: "dir" | "dome" | "star"; star?: number };   // star: its place in pos and mag
     const label = (text: string, cls: string, kind: Label["kind"], dir: THREE.Vector3, star?: number): Label => {
       const node = document.createElement("span");
       node.textContent = text;
@@ -251,7 +253,8 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
       ...COMPASS.map((c, i) => label(c, i % 2 ? "text-[11px] text-star-300" : "text-sm font-bold text-amber-400", "dir", new THREE.Vector3(...dirFromAltAz(2, i * 45)))),
       ...domes.filter((d) => d.strength > 0.03).map((d) => label(`${d.name} ${d.km.toFixed(0)} km`, "text-[10px] text-amber-200/80", "dome",
         new THREE.Vector3(...dirFromAltAz(6, d.az)))),
-      ...FIELD.flatMap((s, i) => (s.name ? [label(s.name, "text-[10px] text-glow-400/90 pl-3", "star", new THREE.Vector3(), i)] : [])),
+      ...stars.flatMap((s, i) => (s.name ? [label(s.name, "text-[10px] text-glow-400/90 pl-3", "star", new THREE.Vector3(), i)] : [])),
+      ...PLANET_NAMES.map((name, k) => label(name, "text-[10px] font-semibold text-amber-200 pl-3", "star", new THREE.Vector3(), stars.length + k)),
     ];
 
     let yaw = Math.PI, pitch = 0.45, drag: { x: number; y: number } | null = null, raf = 0;
@@ -275,7 +278,7 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
         else { const mg = magOf(luminanceAt(glowRef.current, alt, az)); readout.textContent = `az ${az.toFixed(0)}° alt ${alt.toFixed(0)}° · ${mg.toFixed(2)} mag/arcsec² · ${mcdOf(mg).toFixed(2)} mcd/m²`; }
       }
       for (const l of labels) {
-        let show = l.kind === "star" ? f.ov.names && l.dir.y > 0.02 && FIELD[l.star!].mag < f.nelm : f.ov.directions;
+        let show = l.kind === "star" ? f.ov.names && l.dir.y > 0.02 && mag[l.star!] < f.nelm : f.ov.directions;
         if (show && l.dir.dot(fwd) < 0.1) show = false;
         if (show) {
           tmp.copy(l.dir).multiplyScalar(40).project(camera);
@@ -287,12 +290,20 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
     };
     const update = () => {
       const f = frame.current;
-      const R = equatorialToScene(f.st.lst, siteDef.lat);
-      celestial.matrix.set(R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, 0, 0, 0, 1);
+      // Catalog (J2000) axes to tonight's, then to the site's horizon.
+      const P = precession(f.t), toDate = new THREE.Matrix3().set(...(P as Parameters<THREE.Matrix3["set"]>));
+      const R = new THREE.Matrix3().set(...(equatorialToScene(f.st.lst, siteDef.lat) as Parameters<THREE.Matrix3["set"]>)).multiply(toDate);
+      celestial.matrix.setFromMatrix3(R);
       celestial.updateMatrixWorld(true);
-      const toScene = (v: THREE.Vector3) => new THREE.Vector3(R[0] * v.x + R[1] * v.y + R[2] * v.z, R[3] * v.x + R[4] * v.y + R[5] * v.z, R[6] * v.x + R[7] * v.y + R[8] * v.z);
-      uniforms.uPole.value.copy(toScene(new THREE.Vector3(...eqUnit(GALACTIC_POLE.ra, GALACTIC_POLE.dec))));
-      for (const l of labels) if (l.kind === "star") l.dir.copy(toScene(FIELD[l.star!].dir));
+      uniforms.uToEq.value.copy(R).transpose();
+      const toCatalog = toDate.transpose();
+      planetPositions(f.t).forEach((p, k) => {
+        const i = stars.length + k;
+        new THREE.Vector3(...eqUnit(p.ra, p.dec)).applyMatrix3(toCatalog).multiplyScalar(R_STARS).toArray(pos, i * 3);
+        col.set(starTint(p.bv, p.mag), i * 3); mag[i] = p.mag;
+      });
+      for (const a of ["position", "color", "mag"]) geo.getAttribute(a).needsUpdate = true;
+      for (const l of labels) if (l.kind === "star") l.dir.fromArray(pos, l.star! * 3).divideScalar(R_STARS).applyMatrix3(R);
       sunDir.set(...dirFromAltAz(f.st.sun.alt, f.st.sun.az));
       uniforms.uSun.value.copy(sunDir);
       uniforms.uMoon.value.set(...dirFromAltAz(f.st.moon.alt, f.st.moon.az));
@@ -347,6 +358,16 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
       }
       redraw();
     };
+    const key = (ev: KeyboardEvent) => {
+      if (ev.ctrlKey || ev.altKey || ev.metaKey) return;   // the browser's own shortcuts
+      const turn = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[ev.key], zoom = { "+": 0.9, "=": 0.9, "-": 1.1 }[ev.key];
+      if (!turn && !zoom) return;
+      ev.preventDefault();
+      if (turn) { yaw += turn[0]; pitch = Math.min(1.5, Math.max(frame.current.ov.ground ? -1.2 : -0.1, pitch + turn[1])); }
+      if (zoom) { camera.fov = Math.min(100, Math.max(25, camera.fov * zoom)); camera.updateProjectionMatrix(); }
+      redraw();
+    };
+    el.addEventListener("keydown", key);
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up);
     el.addEventListener("wheel", wheel, { passive: false });
     // Follow the container size (full-screen toggle, window resize).
@@ -365,11 +386,11 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
       ro.disconnect();
       cancelAnimationFrame(raf);
       el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up);
-      el.removeEventListener("wheel", wheel);
-      renderer.dispose(); geo.dispose(); skyGeo.dispose(); moonGeo.dispose(); curve.geometry.dispose(); domeTex.dispose();
+      el.removeEventListener("wheel", wheel); el.removeEventListener("keydown", key);
+      renderer.dispose(); renderer.forceContextLoss(); geo.dispose(); skyGeo.dispose(); moonGeo.dispose(); curve.geometry.dispose(); domeTex.dispose(); milkyWay.dispose();
       el.removeChild(renderer.domElement); el.removeChild(layer); el.removeChild(cross);
     };
-  }, [siteDef, domes]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [siteDef, domes, stars]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { api.current?.update(); }, [st, now, nelm, ov, modelMag, glow]);
 
@@ -473,7 +494,8 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
   return (
     <div>
       <div ref={box} className={full ? "fixed inset-0 z-50 bg-black" : "relative"}>
-        <div ref={ref} className={`relative w-full touch-none overflow-hidden ${full ? "h-full" : "h-64 rounded-lg"}`} aria-label={`Illustrative all-sky view at ${place.name}`} role="img" />
+        <div ref={ref} className={`relative w-full touch-none overflow-hidden ${full ? "h-full" : "h-64 rounded-lg"}`} role="application" tabIndex={0}
+          aria-label={`Illustrative all-sky view at ${place.name}. Arrow keys look around; plus and minus zoom.`} />
         {ov.ground && (
           // MapLibre forces its container to position: relative, so it fills a positioned wrapper.
           <div className={`pointer-events-none absolute inset-0 z-10 overflow-hidden ${full ? "" : "rounded-lg"}`} aria-hidden>
@@ -509,11 +531,10 @@ export default function SkyDome({ place, sites, onPickSite, initialTime, startFu
             <div className="text-star-500">{conditions}</div>
           </div>
         )}
-        <div className={`pointer-events-none absolute left-2 z-30 rounded bg-ink-950/70 px-2 py-0.5 text-[11px] text-star-300 ${full ? "bottom-24 md:bottom-20" : "bottom-2"}`}>
-          Limiting magnitude ≈ {nelm.toFixed(1)}{full && " · illustrative, not a photograph"}
-        </div>
+        {!full && <div className="pointer-events-none absolute bottom-2 left-2 z-30 rounded bg-ink-950/70 px-2 py-0.5 text-[11px] text-star-300">Limiting magnitude ≈ {nelm.toFixed(1)}</div>}
         {full && (
           <div className="absolute inset-x-2 bottom-2 z-30 mx-auto max-w-3xl rounded-xl bg-ink-950/80 p-2 backdrop-blur">
+            <div className="mb-1 text-[11px] text-star-300">Limiting magnitude ≈ {nelm.toFixed(1)} · illustrative, not a photograph</div>
             <TimeBar t={t} setT={setT} ov={ov} setOv={setOv} autoplay={{ playing, setPlaying, speed, setSpeed }} />
           </div>
         )}

@@ -1,0 +1,7 @@
+{
+  "page": "dark-sky/", "out": "web/public/home", "screen": { "width": 1280, "height": 720 }, "load": 9000,
+  "shots": [
+    {"file": "darksky.jpg", "steps": []},
+    {"file": "publicart.jpg", "page": "public-art/", "link": "#t=place", "steps": [{"wait": 3000}]}
+  ]
+}

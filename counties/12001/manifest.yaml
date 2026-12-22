@@ -119,12 +119,18 @@ trend_seed:   # The Jan 2026 EPAC figures [AC-EPAC] and what they measure (docs/
     county_black_marble_pct: 2.9    # NASA Black Marble VNP46A2, airglow removed, county boundary
     region_eog_pct: 20.5            # NOAA EOG, the whole map view
     gainesville_pct: 5              # both products, bounding box of the city limits
+# Positions checked 2026-12-21 (docs/adr/0017-reference-site-positions.md). `position` says where each came from; the app shows it.
 sites:
-  - {id: GNV-Downtown,  name: Downtown Gainesville,        lat: 29.652, lon: -82.325, seed_mag: 18.3, seed_bortle: "8-9", role: Urban core}
-  - {id: GNV-Suburban,  name: Suburban Gainesville,        lat: 29.680, lon: -82.380, seed_mag: 19.3, seed_bortle: "6",   role: Suburban}
-  - {id: PP-Overlook,   name: Paynes Prairie Overlook,     lat: 29.580, lon: -82.300, seed_mag: 20.9, seed_bortle: "4",   role: Protected asset; SQM station}
-  - {id: SF-Entrance,   name: San Felasco Hammock entrance, lat: 29.680, lon: -82.420, seed_mag: 20.4, seed_bortle: "5",  role: SQM station}
-  - {id: NB-Rural,      name: Newberry rural control,      lat: 29.646, lon: -82.606, seed_mag: 21.0, seed_bortle: "4",   role: SQM control}
+  - {id: GNV-Downtown,  name: Downtown Gainesville,        lat: 29.652, lon: -82.325, seed_mag: 18.3, seed_bortle: "8-9", role: Urban core,
+     position: "USGS place-name point for Gainesville"}
+  - {id: GNV-Suburban,  name: Suburban Gainesville,        lat: 29.680, lon: -82.380, seed_mag: 19.3, seed_bortle: "6",   role: Suburban,
+     position: "a residential street chosen to stand for the suburbs, not a named place"}
+  - {id: PP-Overlook,   name: Paynes Prairie Overlook,     lat: 29.5741, lon: -82.3350, seed_mag: 20.9, seed_bortle: "4",   role: Protected asset; SQM station,
+     position: "the US 441 observation boardwalk (floridahikes.com). The design document doesn't say which overlook it meant"}
+  - {id: SF-Entrance,   name: San Felasco Hammock entrance, lat: 29.7146, lon: -82.4609, seed_mag: 20.4, seed_bortle: "5",  role: SQM station,
+     position: "the south trailhead on Millhopper Road (floridahikes.com)"}
+  - {id: NB-Rural,      name: Newberry town center,        lat: 29.646, lon: -82.606, seed_mag: 21.0, seed_bortle: "4",   role: SQM control,
+     position: "UNCONFIRMED: the design document calls this a rural control, but the point is the center of Newberry, so its reference value may belong to somewhere darker"}
 sources:
   socrata_gnv_lights: {url: "https://data.cityofgainesville.org/resource/tk33-9jw3.geojson?$limit=50000", confidence: 0.9}
   cityworks_test:     {url: "https://gis.alachuacounty.us/arcgis/rest/services/CityWorks/AlachuaCountyAssets_for_test_site/FeatureServer/0", confidence: 0.9}

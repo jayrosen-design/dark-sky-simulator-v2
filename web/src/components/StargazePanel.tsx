@@ -2,10 +2,9 @@
 // land to buy; click anywhere on the map for a spot report with an hourly observing forecast.
 import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { useData, useModel } from "../state/model";
-import { useMcda } from "../state/mcda";
 import { useStargaze, type Place } from "../state/stargaze";
 import { bortleClass, bortleLabel, nelmFromSqm } from "../engine/bortle";
-import { meanCloudLayer, placeFacts, topSpots, USE_CASES, waterViewLayer, type PlaceFacts, type UseCase } from "../engine/spots";
+import { GROUND, meanCloudLayer, placeFacts, topSpots, USE_CASES, waterViewLayer, type PlaceFacts, type UseCase } from "../engine/spots";
 import { darknessFactor, dewRisk, goScore, seeingProxy, transparencyProxy, WX_ATTRIBUTION, type WxPoint } from "../engine/weather";
 import { nightDateOf, nightSummary, siteTimeLabel, skyState } from "../shared/sky";
 import type { EngineData } from "../engine/types";
@@ -18,13 +17,12 @@ const PUBLIC_CATS = new Set([4, 5, 6, 7, 8, 9, 10]);
 export default function StargazePanel() {
   const { e } = useData();
   const m = useModel();
-  const mc = useMcda();
   const sg = useStargaze();
 
-  useEffect(() => { mc.load(e); }, [e]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { sg.loadData(e); }, [e]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!sg.grid && !sg.gridLoading) sg.loadGrid(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const water = useMemo(() => (mc.data ? waterViewLayer(mc.data) : null), [mc.data]);
+  const water = useMemo(() => (sg.data ? waterViewLayer(sg.data) : null), [sg.data]);
   const nightDate = sg.hour ? nightDateOf(sg.hour) : null;
   const night = useMemo(() => (nightDate ? nightSummary(nightDate.y, nightDate.mo, nightDate.d, CENTER.lat, CENTER.lon) : null),
     [nightDate?.y, nightDate?.mo, nightDate?.d]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -34,8 +32,8 @@ export default function StargazePanel() {
     const inNight = night?.dusk && night.dawn ? sg.grid.times.flatMap((t, k) => (t >= night.dusk! && t <= night.dawn! ? [k] : [])) : [];
     return inNight.length ? inNight : sg.grid.times.flatMap((t, k) => (t >= Date.now() && t < Date.now() + 12 * 3600000 ? [k] : []));
   }, [sg.grid, night]);
-  const cloud = useMemo(() => (mc.data && sg.grid && sg.use !== "property" ? meanCloudLayer(mc.data, sg.grid, darkIdx) : null), [mc.data, sg.grid, darkIdx, sg.use]);
-  const spots = useMemo(() => (mc.data && water ? topSpots(mc.data, water, cloud, sg.use, 8, 10) : []), [mc.data, water, cloud, sg.use]);
+  const cloud = useMemo(() => (sg.data && sg.grid && sg.use !== "property" ? meanCloudLayer(sg.data, sg.grid, darkIdx) : null), [sg.data, sg.grid, darkIdx, sg.use]);
+  const spots = useMemo(() => (sg.data && water ? topSpots(sg.data, water, cloud, sg.use, 8, 10) : []), [sg.data, water, cloud, sg.use]);
   useEffect(() => { sg.setSpots(spots); }, [spots]); // eslint-disable-line react-hooks/exhaustive-deps
   const countyName = (f: string) => e.region_county_names[f] ?? f;
   const spotName = (s: (typeof spots)[number]) => `${countyName(s.county)} · ${USE_CASES[sg.use].label} #${s.rank}`;
@@ -47,7 +45,7 @@ export default function StargazePanel() {
     sg.setSpot({ lat: spots[0].lat, lon: spots[0].lon, name: spotName(spots[0]) }, true);
   }, [spots]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const facts = sg.spot && mc.data && water ? placeFacts(e, mc.data, water, sg.spot.lat, sg.spot.lon) : null;
+  const facts = sg.spot && sg.data && water ? placeFacts(e, sg.data, water, sg.spot.lat, sg.spot.lon) : null;
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => sg.setSpot({ lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), name: "My location" }, true));
 
   return (
@@ -75,14 +73,16 @@ export default function StargazePanel() {
             {" · "}<span className="text-glow-400">{night.darkMoonlessHours.toFixed(1)} h moonless dark</span>
           </p>
         )}
-        <p className="mt-1 text-[11px] text-star-500">Click anywhere on the map for a spot report. The map shows modeled sky brightness under the forecast cloud layer; move the time slider on the map to scrub the forecast.</p>
+        <p className="mt-1 text-[11px] text-star-500">Click anywhere on the map for a spot report (on a keyboard: arrow keys move the map, Enter reports on its center). The map shows modeled sky brightness under the forecast cloud layer; move the time slider on the map to scrub the forecast.</p>
       </Card>
 
       <Card title={`Best spots · ${USE_CASES[sg.use].label}`} right={<span className="text-[11px] text-star-500">{sg.use === "property" ? "sky · 2034 sky · price · views" : "tonight"}</span>}>
-        {!mc.data ? <p className="text-xs text-star-500">Loading regional layers…</p> : (
+        {!sg.data ? (sg.dataError
+          ? <p role="alert" className="text-xs text-star-300">The regional layers didn't load ({sg.dataError}). <button onClick={() => sg.loadData(e)} className="text-amber-400 underline">Try again</button></p>
+          : <p className="text-xs text-star-500">Loading regional layers…</p>) : (
           <ol className="space-y-1">
             {spots.map((s) => {
-              const sky = mc.data!.raw.sky[s.cell];
+              const sky = sg.data!.raw.sky[s.cell];
               const on = sg.spot && Math.abs(sg.spot.lat - s.lat) < 1e-6 && Math.abs(sg.spot.lon - s.lon) < 1e-6;
               return (
                 <li key={s.rank}>
@@ -95,10 +95,10 @@ export default function StargazePanel() {
                     <div className="text-[10px] text-star-500">
                       {sky.toFixed(2)} mag (B{bortleLabel(bortleClass(sky, m.table), m.table)})
                       {cloud && ` · ${Math.round(cloud[s.cell])}% cloud tonight`}
-                      {sg.use === "grabgo" && ` · ${mc.data!.raw.access[s.cell].toFixed(1)} km to major road`}
+                      {sg.use === "grabgo" && ` · ${sg.data!.raw.access[s.cell].toFixed(1)} km to major road`}
                       {sg.use === "camping" && ` · ${Math.round(s.f.publicLand * 100)}% public land`}
                       {(sg.use === "imaging" || sg.use === "camping") && s.f.open > 0.55 && " · open-water views"}
-                      {sg.use === "property" && ` · $${fmtInt(mc.data!.raw.sale_usd_acre[s.cell])}/acre · ${fmtInt(s.f.privateAcres)} private acres`}
+                      {sg.use === "property" && ` · $${fmtInt(sg.data!.raw.sale_usd_acre[s.cell])}/acre · ${fmtInt(s.f.privateAcres)} private acres`}
                     </div>
                   </button>
                 </li>
@@ -147,7 +147,9 @@ function SpotReport({ e, facts: f, spot, table }: { e: EngineData; facts: PlaceF
   const night = useMemo(() => (nd ? nightSummary(nd.y, nd.mo, nd.d, spot.lat, spot.lon) : null), [nd?.y, nd?.mo, nd?.d, spot.lat, spot.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   const publicLand = f.publicShare >= 0.5 || f.conservation;
   const owner = f.publicCat && PUBLIC_CATS.has(f.publicCat) ? e.land?.categories[String(f.publicCat)] : null;
-  if (f.water) return <Card title={name}><p className="text-xs text-star-300">That point is open water. Pick a spot on land (a nearby shoreline gives a low, open horizon).</p></Card>;
+  if (f.ground === GROUND.water || f.outside) return <Card title={name}><p className="text-xs text-star-300">{f.ground === GROUND.water
+    ? "That point is open water. Pick a spot on land (a nearby shoreline gives a low, open horizon)."
+    : "That point is outside the 11 counties this map covers."}</p></Card>;
   const nelm = nelmFromSqm(f.sky);
   return (
     <Card title={name} right={<span className="text-[11px] text-star-500">{e.region_county_names[f.county] ?? ""}</span>}>
@@ -163,8 +165,9 @@ function SpotReport({ e, facts: f, spot, table }: { e: EngineData; facts: PlaceF
         <Row k="Light domes" v={f.domes.map((d) => `${d.name} ${d.dir} ${d.km.toFixed(0)} km`).join(" · ")} />
         <Row k="Horizon" v={<>terrain ≤ {f.horizonDeg.toFixed(1)}°{f.waterView > 0 ? ` · open water in ${Math.round(f.waterView * 100)}% of directions within 3 km` : ""}
           <span className="text-star-500"> (trees not modeled)</span></>} />
+        {f.ground !== GROUND.dry && <Row k="Ground" v={f.ground === GROUND.wetland ? "mostly wetland: look for a road, levee or boardwalk to set up on" : "low or flood-prone: check it after rain"} />}
         <Row k="Access" v={`${f.roadKm.toFixed(1)} km to the nearest major road`} />
-        <Row k="Land" v={<>{f.parcelAcres > 0 ? `${Math.round(f.publicShare * 100)}% public${owner ? ` (${owner})` : ""}` : f.conservation ? "Conservation land" : "no parcel data"}
+        <Row k="Land" v={<>{f.conservation ? `Conservation land${owner ? ` (${owner})` : ""}` : f.easement ? `Conservation easement${publicLand && owner ? ` on public land (${owner})` : ""}` : f.parcelAcres > 0 ? `${Math.round(f.publicShare * 100)}% public${owner ? ` (${owner})` : ""}` : "no parcel data"}
           <span className={publicLand ? "text-glow-400" : "text-star-500"}>{publicLand ? " · public land: check the agency's rules for night use and camping" : " · mostly private: get the owner's permission"}</span></>} />
         <Row k="Land price" v={Number.isFinite(f.usdAcre) && f.usdAcre > 0 ? <>${fmtInt(f.usdAcre)}/acre typical vacant-land sale
           {Number.isFinite(f.usdP25) && Number.isFinite(f.usdP75) && f.usdP25 > 0 ? <span className="text-star-500"> (${fmtInt(f.usdP25)}–${fmtInt(f.usdP75)})</span> : null}
@@ -179,7 +182,7 @@ function SpotReport({ e, facts: f, spot, table }: { e: EngineData; facts: PlaceF
 }
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
-  return <tr className="border-t border-ink-700"><td className="w-24 py-0.5 pr-2 text-star-500">{k}</td><td className="py-0.5 text-star-300">{v}</td></tr>;
+  return <tr className="border-t border-ink-700"><th scope="row" className="w-24 py-0.5 pr-2 text-left font-normal text-star-500">{k}</th><td className="py-0.5 text-star-300">{v}</td></tr>;
 }
 
 // Clear-Sky-Chart-style colors: dark blue = good, white = bad.
@@ -213,7 +216,7 @@ function ForecastChart({ p, lat, lon, hour, setHour }: { p: WxPoint; lat: number
     { label: "Dew", cell: (c) => ({ bg: c.dew === "high" ? "#b4442f" : c.dew === "moderate" ? "#b58a2a" : "#18344f", title: `dew risk ${c.dew}: ${p.temp[c.i].toFixed(0)}°C, dew point ${p.dew[c.i].toFixed(0)}°C, RH ${Math.round(p.rh[c.i])}%` }) },
     { label: "Wind", cell: (c) => ({ bg: mix(p.wind[c.i] / 10), title: `${p.wind[c.i].toFixed(1)} m/s, gusts ${p.gust[c.i].toFixed(1)} m/s` }) },
     { label: "Temp °F", cell: (c) => ({ bg: "transparent", txt: String(Math.round(p.temp[c.i] * 9 / 5 + 32)), title: `${p.temp[c.i].toFixed(1)}°C` }) },
-    { label: "Go", cell: (c) => ({ bg: `hsl(${Math.round(c.go * 1.2)},55%,${c.go ? 32 : 16}%)`, txt: c.go ? String(c.go) : "", title: `go score ${c.go}/100 (clear sky × usable darkness)` }) },
+    { label: "Go", cell: (c) => ({ bg: `hsl(${Math.round(c.go * 1.2)},55%,${c.go ? 26 : 16}%)`, txt: c.go ? String(c.go) : "", title: `go score ${c.go}/100 (clear sky × usable darkness)` }) },
   ];
   return (
     <div className="mt-2">
@@ -223,7 +226,7 @@ function ForecastChart({ p, lat, lon, hour, setHour }: { p: WxPoint; lat: number
       </div>
       {best && <p className="mb-1 text-[11px] text-glow-400">Best window: {siteTimeLabel(cols[best[0]].t)} → {siteTimeLabel(cols[best[1]].t + 3600000)} (go ≥ 60)</p>}
       <div className="overflow-x-auto pb-1">
-        <table className="border-separate border-spacing-[1px] text-[9px]">
+        <table className="border-separate border-spacing-[1px] text-[11px]">
           <thead>
             <tr>
               <th className="sticky left-0 bg-ink-900 pr-1 text-left font-normal text-star-500">site time</th>
@@ -237,7 +240,7 @@ function ForecastChart({ p, lat, lon, hour, setHour }: { p: WxPoint; lat: number
           <tbody>
             {rows.map((r) => (
               <tr key={r.label}>
-                <td className="sticky left-0 whitespace-nowrap bg-ink-900 pr-1 text-star-500">{r.label}</td>
+                <th scope="row" className="sticky left-0 whitespace-nowrap bg-ink-900 pr-1 text-left font-normal text-star-500">{r.label}</th>
                 {cols.map((c) => {
                   const v = r.cell(c);
                   const sel = hour !== null && Math.abs(hour - c.t) < 1800000;

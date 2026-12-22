@@ -103,7 +103,7 @@ export function artEstimate(fac: Facility, value: number | null, isNew: boolean,
 /** "private": a private owner's parcel; "none": no parcel under the point (streets, water); "other": in Alachua County,
  * not on a public parcel with a building (could be a park, a street or private land: only public buildings are loaded). */
 export interface LandOwner { cls: FacClass | "private" | "none" | "other"; owner: string | null; facilityId: string | null }
-export const LAND_LABEL: Record<LandOwner["cls"], string> = { ...CLASS_LABEL, private: "Private owner", none: "No parcel (street or water)",
+export const LAND_LABEL: Record<LandOwner["cls"], string> = { ...CLASS_LABEL, private: "Private or unidentified owner", none: "No parcel (street or water)",
   other: "Not on a public building parcel" };
 
 const byId = new WeakMap<FacilitiesPkg, Map<string, Facility>>();
@@ -122,9 +122,10 @@ export function landOwnerOfWork(pkg: FacilitiesPkg, workId: string): LandOwner |
     const f = t[1] ? index(pkg).get(String(t[1])) : undefined;
     return f ? { cls: f.cls, owner: f.owner, facilityId: f.id } : { cls: "other", owner: null, facilityId: null };
   }
-  const [, cls, owner, , , parcel] = t;
-  if (!owner) return { cls: "none", owner: null, facilityId: null };
-  return { cls: (cls as FacClass | null) ?? "private", owner: String(owner), facilityId: parcel && index(pkg).has(String(parcel)) ? String(parcel) : null };
+  const [, cls, owner, use, , parcel] = t;
+  // The package never names a private owner: a parcel without a public class has a use code and nothing else.
+  if (!cls) return { cls: use ? "private" : "none", owner: null, facilityId: null };
+  return { cls: cls as FacClass, owner: String(owner), facilityId: parcel && index(pkg).has(String(parcel)) ? String(parcel) : null };
 }
 
 /** Catalog works on the chosen kind of land: "public" (any public class), one class, "private", "other" or "none". */

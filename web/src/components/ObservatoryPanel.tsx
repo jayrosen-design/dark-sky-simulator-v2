@@ -3,6 +3,8 @@ import { useData } from "../state/model";
 import { useStore } from "../state/store";
 import { useMcda, type RefRow } from "../state/mcda";
 import { CRITERIA, defaultWeights, landEstimate, type Candidate, type LandEstimate, type ScoreLine } from "../engine/mcda";
+import { stability, STEP, TOP, type Stability } from "../engine/sensitivity";
+import { sitingGeoJSON, sitingScorecard, type SitingInput } from "../engine/sitingExport";
 import type { EngineData } from "../engine/types";
 import { Card, fmtInt, fmtPct, fmtUsd, Seg, Slider } from "./ui";
 
@@ -85,6 +87,47 @@ function LandBlock({ e, l }: { e: EngineData; l: LandEstimate }) {
   );
 }
 
+const range = (s: { lo: number; hi: number }) => (s.lo === s.hi ? `${s.lo}` : `${s.lo}–${s.hi}`);
+
+/** B-04 in words, with the B-05 downloads beside it. */
+function StabilityCard({ e, st, names, input }: { e: EngineData; st: Stability | null; names: Record<string, string>; input: () => SitingInput | null }) {
+  const label = (k: string) => (e.seed.mcda.weights[k]?.label ?? k).toLowerCase();
+  const save = async (kind: "geojson" | "pdf") => {
+    const x = input();
+    if (!x) return;
+    if (kind === "pdf") { (await sitingScorecard(x)).save("observatory-shortlist-scorecard.pdf"); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(sitingGeoJSON(x), null, 1)], { type: "application/geo+json" }));
+    a.download = "observatory-shortlist.geojson";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const btn = "rounded-md bg-ink-700 px-2 py-1 text-xs hover:bg-ink-600 disabled:opacity-50";
+  return (
+    <Card title="Does the shortlist hold up? (B-04)">
+      {!st ? <p className="text-xs text-star-500">Testing other weights…</p> : !st.cases ? <p className="text-xs text-star-300">Give at least two criteria a weight to test the ranking.</p> : <>
+        <p className="text-xs text-star-300">
+          Each weight was moved up and down by {STEP * 100}% of its share, one at a time, with the others rebalanced: {st.cases} tests.{" "}
+          <b className="text-star-100">{st.sites.filter((s) => s.topN === st.cases).length} of the current top {TOP}</b> stayed in the top {TOP} every time
+          {st.sites.some((s) => s.rank > TOP && s.topN > 0) ? `, and ${st.sites.filter((s) => s.rank > TOP && s.topN > 0).length} lower-ranked site${st.sites.filter((s) => s.rank > TOP && s.topN > 0).length === 1 ? "" : "s"} moved into it at least once` : ""}.
+        </p>
+        <ul className="mt-1 text-xs text-star-300">
+          {st.benchmarks.map((b) => <li key={b.id}>{names[b.id]}: {b.lo > st.sites.length ? `scores below all ${st.sites.length} shortlisted sites in every test` : `would rank ${range(b)} against the shortlist`}.</li>)}
+        </ul>
+        <p className="mt-1 text-[11px] text-star-500">
+          Counts over these tests, not probabilities: nothing here says which weights are right. Sites whose scores differ in the third decimal are effectively tied.
+          {st.untested.length ? ` Not tested: ${st.untested.map(label).join(", ")} (weight 0%).` : ""}
+        </p>
+      </>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button className={btn} disabled={!st} onClick={() => save("geojson")}>Site outlines (GeoJSON)</button>
+        <button className={btn} disabled={!st} onClick={() => save("pdf")}>One-page scorecard (PDF)</button>
+      </div>
+      <p className="mt-1 text-[11px] text-star-500">Both files carry the weights, data dates and caveats. A high score is a reason to visit and measure a site, not to acquire it.</p>
+    </Card>
+  );
+}
+
 export default function ObservatoryPanel() {
   const { e } = useData();
   const mc = useMcda();
@@ -99,6 +142,16 @@ export default function ObservatoryPanel() {
   useEffect(() => { mc.load(e); }, [e]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mc.norm) mc.recompute(e, weights); }, [mc.norm, weights, e]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Re-run the weight tests once the sliders settle.
+  const [st, setSt] = useState<Stability | null>(null);
+  useEffect(() => {
+    setSt(null);
+    if (!mc.data || !mc.norm || !mc.score) return;
+    const { data, norm } = mc;
+    const t = setTimeout(() => setSt(stability(e, data, norm, weights, mc.candidates, mc.refs)), 250);
+    return () => clearTimeout(t);
+  }, [mc.candidates]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const estimate = (cells: number[], best: number) =>
     mc.data && e.land ? landEstimate(e, mc.data, cells, best, acres, mc.parcels) : null;
   /** Reference sites are single points: use the 3 x 3 cells around them. */
@@ -111,8 +164,14 @@ export default function ObservatoryPanel() {
     return out;
   };
 
+  const exportInput = (): SitingInput | null => (!mc.data || !st ? null : {
+    e, grid: mc.data.grid, weights, candidates: mc.candidates, stability: st, exclusions: exclusionText(e),
+    land: mc.candidates.map((c) => estimate(c.cellList, c.best)),
+    refs: mc.refs.map((r) => { const s = e.sites.find((x) => x.id === r.id)!; return { ...r, lon: s.lon, lat: s.lat }; }),
+  });
+
   const labels = e.seed.mcda.weights;
-  const row = (key: string | number, title: string, score: number, mag24: number, mag34: number, lines: ScoreLine[], land: LandEstimate | null, extra?: string) => (
+  const row = (key: string | number, title: string, score: number, mag24: number, mag34: number, lines: ScoreLine[], land: LandEstimate | null, extra?: string, easement = 0) => (
     <li key={key} className="border-t border-ink-700 py-1">
       <button className="flex w-full items-center justify-between gap-2 text-left text-xs" onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
         <span>{title}{extra && <span className="ml-1 text-star-500">{extra}</span>}</span>
@@ -122,6 +181,7 @@ export default function ObservatoryPanel() {
       {open === key && <>
         <Scorecard lines={lines} />
         {land && <LandBlock e={e} l={land} />}
+        {easement > 0 && <p className="mt-1 text-[11px] text-amber-400">{easement} of this site's cells are private land under a conservation easement. They score as protected land, but an easement usually limits new buildings: read its terms first.</p>}
       </>}
     </li>
   );
@@ -151,10 +211,12 @@ export default function ObservatoryPanel() {
         <ul>{mc.refs.map((r: RefRow) => row(r.id, r.name, r.score, r.mag2024, r.mag2034, r.scorecard, mc.data ? estimate(around(r.cell), r.cell) : null, `${r.pct.toFixed(0)}th pct`))}</ul>
       </Card>
 
+      <StabilityCard e={e} st={st} names={Object.fromEntries(mc.refs.map((r) => [r.id, r.name]))} input={exportInput} />
+
       <Card title={`Top ${e.seed.mcda.top_sites.value} candidate sites (B-01, B-02)`} right={<span className="text-[11px] text-star-500">score · mag 2024 → 2034 · land</span>}>
         {mc.loading || !mc.score ? <p className="text-xs text-star-500">Loading criteria rasters…</p> : (
-          <ol>{mc.candidates.map((c: Candidate) => row(c.rank, `#${c.rank} ${c.lat.toFixed(3)}, ${c.lon.toFixed(3)}`, c.score, c.mag2024, c.mag2034, c.scorecard,
-            estimate(c.cellList, c.best), `${e.region_county_names[c.county] ?? c.county} · ${c.cells} cells`))}</ol>
+          <ol>{mc.candidates.map((c: Candidate, i) => row(c.rank, `#${c.rank} ${c.lat.toFixed(3)}, ${c.lon.toFixed(3)}`, c.score, c.mag2024, c.mag2034, c.scorecard,
+            estimate(c.cellList, c.best), `${e.region_county_names[c.county] ?? c.county} · ${c.cells} cells${st?.cases && st.sites[i] ? ` · ranks ${range(st.sites[i])}, top ${TOP} in ${st.sites[i].topN}/${st.cases}` : ""}${c.easementBest ? " · best cell on a private easement" : ""}`, c.easementCells))}</ol>
         )}
         <p className="mt-2 text-[11px] text-star-500">
           Sites are ≥ {e.seed.mcda.site_min_cells.value} contiguous ~1 km cells among the best-scoring cells.

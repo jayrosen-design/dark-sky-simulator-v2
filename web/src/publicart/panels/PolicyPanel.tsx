@@ -1,19 +1,18 @@
 // Policy: Chapter 5.5 as adopted in 1989 versus the Trust's discussion draft, run on an illustrative capital program.
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, fmtUsd, Seg, Slider, Stat, Toggle } from "../../shared/ui";
-import { ALL_CATEGORIES } from "../engine/ledger";
+import { ALL_CATEGORIES, CATEGORY_LABEL, ledger } from "../engine/ledger";
 import type { Model } from "../model";
 import { usePaps } from "../state";
+import SixPriorities, { OneProjectCard } from "./SixPriorities";
 
-const CAT_LABEL: Record<string, string> = { building_new: "New city buildings", building_major_renovation: "Major renovations", park_public_space: "Parks & public spaces",
-  transportation: "Transportation", utility: "Utility (GRU)", stormwater: "Stormwater", it_equipment: "IT & equipment", land: "Land", repair_maintenance: "Repair & maintenance", other: "Other" };
 const axisUsd = (v: number) => (Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
 
 export default function PolicyPanel({ m }: { m: Model }) {
   const { policy: P, setPolicy, highlightField } = usePaps();
   const seed = m.data.meta.seed, draft = P.code === "draft";
-  const L = m.led, B = m.led89;
-  const rows = L.fys.map((fy) => ({ fy: `FY${String(fy).slice(2)}`, "1989 code": Math.round(B.years.find((y) => y.fy === fy)?.alloc ?? 0), "Trust draft": Math.round(m.led.years.find((y) => y.fy === fy)?.alloc ?? 0) }));
+  const L = m.led, B = m.led89, D = draft ? L : ledger(m.data.cip.projects, { ...P, code: "draft" }, seed, m.data.cpi.monthly);   // shown beside the 1989 code whichever is chosen
+  const rows = L.fys.map((fy) => ({ fy: `FY${String(fy).slice(2)}`, "1989 code": Math.round(B.years.find((y) => y.fy === fy)?.alloc ?? 0), "Trust draft": Math.round(D.years.find((y) => y.fy === fy)?.alloc ?? 0) }));
   const ledDraft = draft ? L : null;
   const cip = m.data.cip;
   return (
@@ -24,8 +23,8 @@ export default function PolicyPanel({ m }: { m: Model }) {
         <p className="mt-2 text-[11px] text-star-500">The draft is a discussion handout for the Art in Public Places Trust, not adopted law; staff and the City Attorney would draft the
           ordinance. Both versions keep allocations that are not used on site in the trust fund for art at other public places (the 1989 code already allows it).</p>
         <div className={draft ? "" : "pointer-events-none opacity-40"}>
-          <Slider label="Single-project cap" value={P.capDraft} min={100000} max={500000} step={25000} unit="" onChange={(capDraft) => setPolicy({ capDraft })}
-            hint={`${fmtUsd(P.capDraft)} (draft: $300,000; 1989: $100,000, about $265,000 in 2024 dollars per the handout)`} />
+          <Slider label="Single-project cap" value={P.capDraft} min={100000} max={500000} step={25000} format={fmtUsd} onChange={(capDraft) => setPolicy({ capDraft })}
+            hint="Draft: $300,000. 1989: $100,000, about $265,000 in 2024 dollars per the handout" />
           <Toggle label="Index the cap to CPI-U from Oct 1, 2027" checked={P.indexCpi} onChange={(indexCpi) => setPolicy({ indexCpi })} hint="Rounded to the nearest $5,000; CPI-U from BLS, projected after the last month" />
           <Slider label="CPI-U growth after the last BLS month" value={Math.round(P.cpiForward * 1000) / 10} min={0} max={6} step={0.1} unit="%/yr" onChange={(v) => setPolicy({ cpiForward: v / 100 })} />
           <Slider label="Conservation reserve share" value={Math.round(P.reserveShare * 100)} min={0} max={30} step={1} unit="%" onChange={(v) => setPolicy({ reserveShare: v / 100 })}
@@ -36,12 +35,14 @@ export default function PolicyPanel({ m }: { m: Model }) {
             options={[{ value: "segregate", label: "Own sub-accounts" }, { value: "exclude", label: "Excluded (source can't pay for art)" }]} />
         </div>
       </Card>
+      <OneProjectCard m={m} />
+      <SixPriorities />
       <Card title="Which projects owe the 1%">
         <div className="grid grid-cols-2 text-xs">
           {ALL_CATEGORIES.map((c) => (
             <label key={c} className="flex items-center gap-1 py-0.5">
               <input type="checkbox" className="accent-amber-400" checked={P.categories.includes(c)}
-                onChange={(ev) => setPolicy({ categories: ev.target.checked ? [...P.categories, c] : P.categories.filter((x) => x !== c) })} />{CAT_LABEL[c] ?? c}
+                onChange={(ev) => setPolicy({ categories: ev.target.checked ? [...P.categories, c] : P.categories.filter((x) => x !== c) })} />{CATEGORY_LABEL[c] ?? c}
             </label>
           ))}
         </div>
@@ -52,7 +53,7 @@ export default function PolicyPanel({ m }: { m: Model }) {
       <Card title="Capital captured for public art">
         <div className="grid grid-cols-2 gap-2">
           <Stat id="kpi.capital" highlight={highlightField === "kpi.capital"} label={draft ? "Trust draft" : "1989 code"} value={fmtUsd(L.totals.alloc)} sub={`${P.horizon}-yr total`} />
-          <Stat label={draft ? "vs 1989 code" : "Trust draft would give"} value={draft ? `${L.totals.alloc >= B.totals.alloc ? "+" : ""}${fmtUsd(L.totals.alloc - B.totals.alloc)}` : "switch above"} sub={`1989 total ${fmtUsd(B.totals.alloc)}`} />
+          <Stat label={draft ? "vs 1989 code" : "Trust draft would give"} value={draft ? `${L.totals.alloc >= B.totals.alloc ? "+" : ""}${fmtUsd(L.totals.alloc - B.totals.alloc)}` : fmtUsd(D.totals.alloc)} sub={`1989 total ${fmtUsd(B.totals.alloc)}`} />
           <Stat label="Lost to the cap" value={fmtUsd(L.totals.capped)} sub="1% above the cap, not collected" />
           <Stat label="Conservation reserve" value={fmtUsd(L.totals.reserveIn)} sub={draft ? `${Math.round(P.reserveShare * 100)}% of unrestricted` : "no reserve in 1989 code"} />
           <Stat label="Art on site" value={fmtUsd(L.totals.onsite)} />

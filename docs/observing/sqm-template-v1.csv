@@ -1,0 +1,2 @@
+template_version,station,instrument_model,instrument_id,utc,local_time,lat,lon,location_precision_m,location_public,reading,units,pointing,cloud,local_light,reuse,notes
+1,Example field A,SQM-L,EXAMPLE-0001,2026-12-11T07:30:00Z,02:30,29.4000,-82.5900,10,1km,21.30,mag/arcsec2,zenith,clear,none,summary,"Made-up example, delete this row"

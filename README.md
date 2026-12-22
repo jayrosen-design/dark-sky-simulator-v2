@@ -6,15 +6,31 @@ Static, phone-friendly demo of the Dark Sky Simulator for Alachua and Levy count
 multiplier heuristics with a Garstang single-scattering skyglow model computed offline, real public data,
 seed economics with provenance, an observatory site-selection engine, and a browser-generated legislative brief.
 
-**Every skyglow number is an uncalibrated planning projection.** No sky-quality meter data is used, utility
+**Every skyglow number is an uncalibrated planning projection.** No sky-quality meter data is used to set it (34 public readings are only a check), utility
 streetlight counts are modeled, and Bortle classes are labels on a computed magnitude (PRD 0A.5). The app says
 so on every screen.
 
+## How accurate is it?
+
+The app's **Accuracy** tab ([#t=accuracy](https://dark-sky-simulator-v2.vercel.app/dark-sky/#t=accuracy)) explains this in
+full and reads every figure from the data package. In short, for the current package:
+
+| Check | Result | What it means |
+| --- | --- | --- |
+| Fit to 10 reference sites | 0.38 mag typical miss (RMSE) | Not a test: one brightness scale was tuned to these sites. It is not any one site's margin of error |
+| 34 public sky-meter readings, never used in the fit (2013–2024) | model a median 0.30 mag darker | Real skies were about 1.3 times brighter than modeled, so the app probably flatters the sky |
+| The same readings, one vote for each of their 14 places | model a median 0.44 mag darker | 14 of the 34 come from one place, so they are not 34 independent checks |
+| Growth forecast, scored on 2024 data it never saw | 21.1% typical error, against 21.7% for "no change" | Barely better for a typical place and no better on total light; some skill at ranking places (correlation 0.35) |
+
+A larger magnitude is a darker sky, so a positive change means darker. VIIRS records roughly 500–900 nm and misses the blue
+peak of white LEDs. No site has a margin of error until sky-quality meters are installed. Every reading and residual is in
+[docs/sanity_check.md](docs/sanity_check.md); `tests/test_docs_numbers.py` fails if this table and the data package disagree.
+
 ## A tour of the app
 
-Live at [dark-sky-simulator-v2.vercel.app/dark-sky/](https://dark-sky-simulator-v2.vercel.app/dark-sky/). Screenshots are from
-the 2026-10-19 build (VIIRS mode) at 1440 × 860 unless noted; they are a snapshot, so retake them after visible changes.
-The left panel has seven tabs (Scenario, Sites, Costs, Observatory, Stargaze, AI, Brief); the map on the right follows
+Live at [dark-sky-simulator-v2.vercel.app/dark-sky/](https://dark-sky-simulator-v2.vercel.app/dark-sky/). Screenshots are a
+snapshot of the 2026-12-22 build at 1440 × 860 unless noted. After a visible change, `npm run build` in `web/`, then `node tools/screenshots/shots.mjs` retakes them.
+The left panel has ten tabs (Scenario, Sites, Costs, Observatory, Stargaze, AI, Accuracy, Brief, Levy, UF); the map on the right follows
 the tab, and its layer buttons switch what it shows. How it is built: [Technical architecture](#technical-architecture).
 
 ### Lighting scenarios and the map
@@ -31,16 +47,20 @@ planning projections.
 
 **One-click ordinance and the *Change* layer.** The *Groveland-style ordinance* preset makes every selected fixture
 (public and private, Alachua + Levy) fully shielded (U0), caps color temperature at 3000 K and dims to 50% from 22:00
-to 06:30. *Change* shows where the sky gets darker (blue) or brighter (red): Paynes Prairie goes from 20.98 to 21.62
-mag/arcsec². The **Budget** card on the map prices the public part (here $26.6M capital, $1.43M a year saved, 18.6-year
+to 06:30. It is a simplified example: [Groveland's own rules](docs/policy-5.3.7/README.md) differ on hours, color and amount. *Change* shows where the sky gets darker (blue) or brighter (red), on one fixed scale so that scenarios can be compared: Paynes Prairie goes from 20.72 to 21.52
+mag/arcsec². The **Budget** card on the map prices the public part (here $26.6M capital, $1.39M a year saved, 19.2-year
 payback) on the Scenario, Sites, Costs and Brief tabs.
 
 ![Dark-sky overlay zones around the observatories](docs/screenshots/03-overlay-zones.jpg)
 
 **Dark-sky overlay zones.** Rings around Rosemary Hill Observatory and Chiefland Astronomy Village apply stricter
 rules to every fixture inside them, public or private: an LZ0 core (U0, narrow-band amber, motion-only) and an LZ1
-buffer (U0, ≤ 2700 K). Shown: the *Flagstaff LZ1 overlay* preset (3-mile core, 5-mile buffer), about $0.79M in public
+buffer (U0, ≤ 2700 K). Shown: the *Flagstaff LZ1 overlay* preset (3-mile core, 5-mile buffer), about $0.87M in public
 retrofits.
+
+**Save and compare.** Name the current settings, then change them and save again: a table puts the sky at four sites, the public cost and the
+payback of every saved scenario side by side. The list stays in your browser; copy a scenario's link to send it
+([ADR 0028](docs/adr/0028-saved-scenarios-without-a-server.md)). The Public Art app has the same thing on its Brief tab.
 
 ![Growth, viewing time and spectral view](docs/screenshots/04-growth-time-spectral.jpg)
 
@@ -80,10 +100,10 @@ DarkSky Park tier, and an all-sky view of the selected site.
 
 <p><img src="docs/screenshots/09a-all-sky-downtown.jpg" width="49%" alt="All-sky view, downtown Gainesville"> <img src="docs/screenshots/09b-all-sky-rosemary-hill.jpg" width="49%" alt="All-sky view, Rosemary Hill Observatory"></p>
 
-**Full-screen all-sky view**, the same moonless evening (November 9, 2026, 21:00): downtown Gainesville (18.43
-mag/arcsec², Bortle 7, naked-eye limit about 4.3, with Ocala's light dome on the horizon) and Rosemary Hill Observatory
-(21.69, Bortle 3, limit about 6.5). Stars, Milky Way, Sun and Moon are placed for any date and time; *Play* runs the
-night, and toggles add terrain and lights, a sky-glow indicator and a false-color luminance map. Illustrative, not a
+**Full-screen all-sky view**, the same moonless evening (November 9, 2026, 21:00): downtown Gainesville (18.19
+mag/arcsec², Bortle 8, naked-eye limit about 4.1, with Ocala's light dome on the horizon) and Rosemary Hill Observatory
+(21.63, Bortle 4, limit about 6.4). Every naked-eye star, the planets, Milky Way, Sun and Moon are placed for any date and time
+([ADR 0024](docs/adr/0024-real-stars-and-planets.md)); *Play* runs the night, and toggles add terrain and lights, a sky-glow indicator and a false-color luminance map. Illustrative, not a
 photograph.
 
 ### Costs
@@ -102,9 +122,12 @@ basis; lines without a loaded tariff are flagged.
 of criteria whose weights you set (current sky, 10-year development, clarity, distance from cities, land availability,
 elevation, road access, drive time from UF, land cost). The top 20 sites of at least four contiguous cells are listed and mapped, with
 Rosemary Hill and Chiefland as reference rows. Hovering a candidate shows its score, 2024 → 2034 sky, land estimate and
-strengths; here #1, in Levy County beside the Chiefland Astronomy Village (about $605K of land for an 80-acre site,
-58 minutes from campus). Cells that are mostly water or wetland, near the coast, below 5 m, projected to flood by 2080,
-mostly in FEMA's 100-year floodplain or over ~90 minutes from UF are excluded ([ADR 0014](docs/adr/0014-siting-water-wetland-exclusion.md)).
+strengths. #1 is in Levy County, about 6 km west of Chiefland (about $720K of land for an 80-acre site,
+59 minutes from campus). Cells that are mostly water or wetland, near the coast, below 5 m, projected to flood by 2080,
+more than a quarter in FEMA's 100-year floodplain or over ~90 minutes from UF are excluded ([ADR 0014](docs/adr/0014-siting-water-wetland-exclusion.md)).
+Below the reference sites, *Does the shortlist hold up?* moves each weight by ±20% and reports how far each site's rank
+moves; the first five score within 0.01 of each other, so treat them as a group. The shortlist downloads as site outlines (GeoJSON) and a one-page scorecard (PDF).
+#1's best cell is private land under a conservation easement, which the app flags ([ADR 0016](docs/adr/0016-siting-sensitivity-export-easements.md)).
 
 ![Land prices overlay](docs/screenshots/12-land-prices.jpg)
 
@@ -163,16 +186,38 @@ amount, because lit areas fell 3.7% in 2012–18 and rose 20.6% in 2018–24.
 inventories). The legislative brief summarizes the scenario and downloads as a PDF that opens with "These outputs are
 planning projections, not observed outcomes", with every figure linked back to the scenario field it came from.
 
+![Accuracy tab](docs/screenshots/23-accuracy.jpg)
+
+**Accuracy tab.** What is measured, inferred and assumed, how the model compares with its reference sites and with
+public meter readings, and how the forecast did against "no change".
+
 ![About and data](docs/screenshots/21-about.jpg)
 
 **About & data.** How the model works, where the light comes from, and the fixture inventory by county and owner with
 its confidence.
 
+### Two guided pages
+
+![Levy tab](docs/screenshots/24-levy.jpg)
+
+**Levy tab.** Three lighting options for Levy County side by side: no change, shield lights as they are replaced, or protect the
+two observing sites. Each shows lights changed, public cost, savings, payback and the sky at five places, with a low and a high
+case, what nobody has confirmed, and a PDF. It is a draft for County staff to correct, not a budget; the light count
+is a desk estimate. Sources, a one-page sheet and a short walkthrough: [docs/levy](docs/levy/README.md). A matching sheet for
+Alachua County's advisory committee is in [docs/alachua](docs/alachua/README.md). A one-page list of what a County lighting code would have to decide is in
+[docs/policy-5.3.7](docs/policy-5.3.7/README.md).
+
+![UF tab](docs/screenshots/25-uf.jpg)
+
+**UF tab.** For astronomers: what the model says about Rosemary Hill and Chiefland next to the reference values and public meter
+readings, what not to rely on, and a [draft observing protocol](docs/observing/uf-pilot-protocol.md) that would test it.
+
 ### On a phone
 
 <img src="docs/screenshots/22-phone.jpg" width="300" alt="The app on a phone">
 
-The same app on a 390 px phone screen (shown at 2×): map on top, panels below.
+The same app on a 390 px phone screen (shown at 2×): map on top, panels below. The keyboard, screen-reader and phone audit, with what was
+not tested: [docs/accessibility.md](docs/accessibility.md).
 
 ## Quick start
 
@@ -182,7 +227,9 @@ python -m uv venv --python 3.12 .venv
 python -m uv pip install --python .venv -e ".[dev,ml,viirs]"
 .venv/Scripts/python -m pipeline.ingest_all      # pull public sources into data_raw/ (cached)
 .venv/Scripts/python -m pipeline.build           # precompute web/public/dark-sky/data/ and docs/sanity_check.md
-.venv/Scripts/python -m pytest                   # 79 tests (53 Dark Sky, 5 WildSight, 21 Public Art; 1 skips until florida_budgets.yaml exists)
+.venv/Scripts/python -m pytest                   # all three apps' pipelines and studies
+.venv/Scripts/python -m pipeline.baseline        # freeze or check docs/baseline/ (data hashes, one scenario and its brief)
+.venv/Scripts/python -m pipeline.onboard 12069   # draft package and preview for a new county; never touches the app (docs/onboarding-a-county.md)
 
 # Web client
 cd web
@@ -225,11 +272,14 @@ the step detector was then rebuilt ([ADR 0012](docs/adr/0012-step-test-and-ai-ta
 | A | A-08 PDF opens with the planning-projection sentence and confidence | Brief tab | `test_A_08_*` |
 | B | B-01 top-20 sites from ≥ 4 contiguous cells, live weights | Observatory tab | `test_B_01_*` |
 | B | B-02 per-site scorecard (raw, score, weight, contribution) | Observatory tab | `test_B_02_*` |
+| B | B-04 rank stability under ±20% on each weight (v3.0, built early) | Observatory tab | `test_B_04_*` |
+| B | B-05 shortlist as GeoJSON and a one-page PDF scorecard (v3.0, built early; no DOCX memo yet) | Observatory tab | `test_B_05_*` |
 | B | B-06 RHO and CAV always scored as reference rows | Observatory tab | `test_B_06_*` |
 | B | simplified B-03: 2034 magnitude from the growth trend | Observatory tab | – |
 | – | How the AI works: change events, cell inspector, forecast back-test (added on request) | AI tab | `changes.test.ts`, `test_ml.py` |
 | C | C-01 every PDF figure hyperlinks to its scenario field | Brief tab / PDF | `test_C_01_*` |
 | C | C-04 defensibility panel | Brief tab | `test_C_04_*` |
+| – | What the sky values rest on, model-wide and per site (added on request) | Accuracy, Sites and Brief tabs, PDF | `accuracy.test.ts` |
 
 **Build mode** (button at the bottom of the map): a SimCity-style tray with 17 DarkSky-compliant fixture types in
 six categories (street, decorative & pedestrian, commercial & parking, residential, sports & stadium,
@@ -247,7 +297,8 @@ hovering a candidate shows its score, sky, land and location.
 star party, deep-sky imaging, buy property) for ranked spots; a live cloud forecast (or a labeled simulation) and a
 "dark & clear" layer on the map with an hour slider; click anywhere for a spot report (sky, light domes, horizon,
 access, ownership, land price, tonight's darkness and Moon, an hourly Clear-Sky-Chart-style forecast with
-transparency/seeing proxies and dew risk), a sky view at that spot, saved spots and directions ([ADR 0008](docs/adr/0008-stargaze-mode.md)).
+transparency/seeing proxies and dew risk), a sky view at that spot, saved spots and directions ([ADR 0008](docs/adr/0008-stargaze-mode.md)). It covers all land in the 11 counties
+([ADR 0019](docs/adr/0019-stargaze-covers-all-land.md)).
 **3D** (button on the map): terrain, extruded buildings and the light sources as poles with glowing, color-coded
 heads and light pools: mapped streetlights where they stand, modeled ones spread along the roads of their cell,
 sports towers at real venues; equipped cards recolor their share. In the Sites sky view, **Terrain & lights** puts the
@@ -260,28 +311,35 @@ Also shipped: the A-06 tariff and rate date on every money line, the Groveland-s
 v3.0, but the preset drives the AI Days headline), five-band spectral view with scotopic mode, a VIIRS vs visual
 readout showing DNB blue-blindness, Levy dark-sky overlay rings (LZ0/LZ1 per [LEVY-OVERLAY]), a 10-year growth
 toggle, shareable scenario URLs, PNG map export, and a Three.js all-sky view driven by the computed zenith value
-(full-screen mode with a site picker; stars, Milky Way, Sun and Moon placed for any date and site time, with
+(full-screen mode with a site picker; stars, planets, Milky Way, Sun and Moon placed for any date and site time, with
 twilight and moonlight added (Krisciunas & Schaefer 1991); compass, altitude-ring, light-dome and star-name overlays;
 autoplay in full screen).
 
-Headline projections (VIIRS mode, build of 2026-10-19, uncalibrated; zenith mag/arcsec², higher is darker):
+Headline projections (VIIRS mode, build of 2026-12-22, uncalibrated; zenith mag/arcsec², higher is darker):
 
 | Scenario (Alachua + Levy unless noted) | Paynes Prairie | RHO | CAV | Public CAPEX | Payback |
 | --- | --- | --- | --- | --- | --- |
-| Today (model, late night) | 20.98 | 21.69 | 21.86 | – | – |
-| All public fixtures U0 + 3000K | 21.20 | 21.77 | 21.89 | $17.2M | 7.4 yr |
-| Groveland-style, public only | 21.30 | 21.80 | 21.89 | $26.6M | 18.6 yr |
-| Groveland-style, public + private | 21.62 | 21.88 | 21.94 | $26.6M (public) | 18.6 yr |
-| Groveland-style, public + private, all 8 counties | 21.65 | 21.91 | 21.96 | $98.9M (public) | 17.0 yr |
-| Levy overlays (LZ0 2 mi, LZ1 5 mi) around RHO and CAV | 20.98 | 21.77 | 21.88 | $0.75M | 13.6 yr |
-| Marion public fixtures U0 + 3000K (alone) | 20.98 | 21.70 | 21.86 | $30.8M | 9.2 yr |
-| Today, evening (20:30–22:30) | 20.56 | 21.58 | 21.79 | – | – |
-| Evening, all sports fixtures → LED 3000K with visors, 8 counties | 20.76 | 21.65 | 21.83 | $75.8M | – |
+| Today (model, late night) | 20.72 | 21.63 | 21.83 | – | – |
+| All public fixtures U0 + 3000K | 20.98 | 21.73 | 21.87 | $17.2M | 7.4 yr |
+| Groveland-style, public only | 21.11 | 21.77 | 21.88 | $26.6M | 19.2 yr |
+| Groveland-style, public + private | 21.52 | 21.87 | 21.94 | $26.6M (public) | 19.2 yr |
+| Groveland-style, public + private, all 8 counties | 21.55 | 21.90 | 21.96 | $98.9M (public) | 17.1 yr |
+| Levy overlays (LZ0 2 mi, LZ1 5 mi) around RHO and CAV | 20.72 | 21.75 | 21.87 | $0.83M | 13.5 yr |
+| Marion public fixtures U0 + 3000K (alone) | 20.72 | 21.63 | 21.84 | $30.8M | 9.2 yr |
+| Today, evening (20:30–22:30) | 20.22 | 21.50 | 21.74 | – | – |
+| Evening, all sports fixtures → LED 3000K with visors, 8 counties | 20.45 | 21.57 | 21.79 | $75.8M | – |
 
-Cross-checks against the corpus: the public-only retrofit gives Paynes Prairie +0.22 mag (the Gainesville
+These replace the 2026-10-19 figures (Paynes Prairie 20.98 → 21.62), which the October 2026 talk quoted. Four reference
+points were in the wrong place, and moving them changed the one brightness scale behind every value
+([ADR 0017](docs/adr/0017-reference-site-positions.md)). A later correction to how the model handles the Earth's curve moved them again,
+by 0.03 mag at most ([ADR 0025](docs/adr/0025-earth-curve.md)), and turning off ballfields outside the eight counties late at night by 0.01
+([ADR 0029](docs/adr/0029-outside-ballfields-coast-resampling.md)).
+
+Cross-checks against the corpus: the public-only retrofit gives Paynes Prairie +0.27 mag (the Gainesville
 assessment [GNV-ASSESS] predicted +0.2 to +0.4), and the Levy public retrofit CAPEX of $1.88M matches
 [ECON-RETRO]'s median. The Groveland payback is long because dimming needs a $202 smart node on every public
-fixture, and Clay/CFEC deemed tariffs earn nothing from dimming.
+fixture, and only GRU's rate rewards dimming: Clay and CFEC charge a flat price per light, and Duke bills unmetered
+lights as if they burn at full power from dusk to dawn.
 
 ## How it works
 
@@ -294,13 +352,13 @@ engine/ (pure physics) ◄──────────────────
 
 - **engine/**: Garstang single-scattering integral (Rayleigh + Henyey-Greenstein aerosol, slant extinction,
   Earth curvature, summer/winter turbidity), separate direct-uplight (θ⁴) and ground-reflected kernels fitted
-  within 7.4% of the numeric curve, five-band spectral factors from the seed SPD table, Bortle mapping, MCDA
+  within 3.5% of the numeric curve, five-band spectral factors from the seed SPD table, Bortle mapping, MCDA
   normalizations. No I/O, no county imports (enforced by `test_engine_imports_nothing_county_specific`).
 - **ingest/**: connectors for Census TIGERweb (block groups, places, county subdivisions, roads), Gainesville
   Socrata, OSM Overpass, FDOT RCI (layer discovery), Alachua Cityworks, USGS 3DEP, FNAI conservation lands,
   Globe at Night, and Earth Engine VNP46A2.
-- **pipeline/build.py**: places fixture stocks, splits them into 38 components (group × county outside the
-  overlays, 6 rings each around RHO and CAV, and external sources), convolves each with both kernels, and writes
+- **pipeline/build.py**: places fixture stocks, splits them into 51 components (group × county outside the
+  overlays, six rings each around RHO and CAV with sports lights kept apart, and external sources), convolves each with both kernels, and writes
   per-unit basis layers. The browser multiplies each layer by the scenario's effective flux, so any control
   combination renders in about 55 ms (measured in the dev build).
 - **web/**: Vite + React 18 + TypeScript + Tailwind, MapLibre GL on OpenFreeMap tiles, Zustand, Recharts, jsPDF,
@@ -313,17 +371,17 @@ in proportion to Census housing density), using the PRD 6.5 counts by owner for 
 have no public inventory anywhere, so their public counts come from rates derived from Alachua and Levy (0.464
 fixtures per urban home, 0.148 per rural home, confidence 0.2). Private light, and light from outside the eight
 counties, follows 2024 VIIRS radiance (Census 2020 housing in seed mode, used when the VIIRS cache is absent). One
-global flux scale is fitted to the ten corpus site magnitudes (RMSE 0.46 mag; 0.52 in seed mode); that is a sanity
-fit, not calibration. Against 53 public Globe at Night **SQM** readings never used in any fit, the median
-model − observed residual is +0.52 mag (±0.45; seed mode +0.48): the model reads somewhat dark. For the 11 readings
-taken after midnight it is +0.21 mag. See
+global flux scale is fitted to the ten corpus site magnitudes (RMSE 0.38 mag; 0.41 in seed mode); that is a sanity
+fit, not calibration. Against 34 public Globe at Night **SQM** readings never used in any fit, the median
+model − observed residual is +0.30 mag (±0.37): the model reads somewhat dark. For the 11 readings
+taken after midnight it is +0.22 mag. The 34 come from 14 places; with one vote per place the median is +0.44 mag. Another 19 were made in daylight, twilight or moonlight, or can't be right, and are left out ([ADR 0020](docs/adr/0020-screen-public-readings.md)). See
 [docs/sanity_check.md](docs/sanity_check.md).
 
 ## Technical architecture
 
 Two halves: an offline Python pipeline turns public data into a static data package, and a browser app recombines
 that package for any scenario without a server. The diagrams follow the code in `ingest/`, `engine/`, `pipeline/`,
-`ml/` and `web/src/`; each section ends with the math it uses, with the values of this build (2026-10-19). Symbols are
+`ml/` and `web/src/`; each section ends with the math it uses, with the values of this build (2026-12-22). Symbols are
 defined under each block; *x* is a map cell, *t* a year.
 
 ### 1. System overview
@@ -363,6 +421,10 @@ flowchart LR
 Everything heavy (scattering integrals, convolutions, satellite processing, model training) runs once offline. The
 browser only loads the package and does weighted sums, so a phone can explore any scenario instantly.
 
+The streets under the map come from an outside service (OpenFreeMap). All three apps draw their own layers as soon as its style
+arrives, without waiting for its tiles, and switch to a plain dark background if the style never comes, so a slow or blocked
+connection costs the streets, not the results.
+
 ### 2. Build pipeline (`python -m pipeline.build`)
 
 ```mermaid
@@ -387,7 +449,7 @@ flowchart TD
   MAPS --> GROW --> MB["build_module_b<br/>sky, 2034 sky, growth, clarity, distance to cores,<br/>land, elevation, road access"]
   LP["pipeline.land<br/>DOR parcels and qualified sales"] --> MB
   MAPS --> SAN["sanity check<br/>Globe at Night SQM, never fitted"]
-  MAPS --> OUT[("engine.json, baseline_a15, basis_a30,<br/>growth_a30, mcda_b, viirs_a15, viirs_trend_a15")]
+  MAPS --> OUT[("engine.json, baseline_a15, baseline_evening_a15, basis_a30,<br/>growth_a30, mcda_b, viirs_a15, viirs_trend_a15")]
   MB --> OUT
   SAN --> OUT
 ```
@@ -430,7 +492,7 @@ points for sports; *Φ* is a stock's effective flux (section 3) and *K*<sub>t</s
 \alpha^{*} = \arg\min_{\alpha}\ \sqrt{\frac{1}{10}\sum_{i=1}^{10}\Big( m\big(\alpha\,\textstyle\sum_{c,t}\Phi_{c,t}\,B_{c,t}(x_i)\big) - m_i^{\text{corpus}} \Big)^2}
 ```
 
-searched over 4,000 log-spaced values between 10<sup>−3</sup> and 10<sup>2</sup> (α\* = 0.460, RMSE 0.46 mag). Growth
+searched over 4,000 log-spaced values between 10<sup>−3</sup> and 10<sup>2</sup> (α\* = 0.575, RMSE 0.38 mag). Growth
 multiplies the emissions before they scatter, so the exported growth factor is a ratio of convolved fields:
 
 ```math
@@ -466,15 +528,15 @@ I_{\text{dir}}(\theta) = \frac{0.554\,\theta^{4}}{2\pi}, \qquad I_{\text{refl}}(
 ```
 
 The zenith luminance at an observer a horizontal distance *D* from 1 lm of source is a single-scattering integral up the
-vertical line of sight (altitude *h* from 5 m to 40 km):
+vertical line of sight (altitude *h* from 0.1 m to 40 km):
 
 ```math
-K_t(D) = \int_{h_{\min}}^{h_{\max}} \frac{I_t(\theta)\, e^{-\tau(h)\, r/h'}}{r^{2}}
+K_t(D) = \int_{h_{\min}}^{h_{\max}} \frac{I_t(\theta)\, e^{-\tau_s(h)}}{r^{2}}
 \Big[\beta_R\, e^{-h/H_R}\, P_R(\psi) + \beta_M\, e^{-h/H_M}\, P_{HG}(\psi)\Big]\, e^{-\tau(h)}\ dh
 ```
 
 ```math
-h' = h + \frac{D^{2}}{2R_{\oplus}}, \quad r = \sqrt{D^{2} + h'^{2}}, \quad \cos\theta = \frac{h'}{r}, \quad \cos\psi = -\cos\theta
+\delta = \frac{D^{2}}{2R_{\oplus}}, \quad r = \sqrt{D^{2} + (h + \delta)^{2}}, \quad \cos\theta = \frac{h - \delta}{r}, \quad \cos\psi = -\frac{h + \delta}{r}
 ```
 
 ```math
@@ -483,10 +545,11 @@ P_R(\psi) = \frac{3}{16\pi}\big(1 + \cos^{2}\psi\big), \qquad
 P_{HG}(\psi) = \frac{1 - g^{2}}{4\pi\,\big(1 + g^{2} - 2g\cos\psi\big)^{3/2}}
 ```
 
-The first factor is the light reaching altitude *h* along the slant path (inverse square, extinction along the air mass
-*r/h′*), the bracket is molecular (Rayleigh) plus aerosol (Henyey-Greenstein) scattering, and the last factor is
-extinction on the way down to the observer. *h′* drops the source below the observer's horizon for Earth's curvature
-(*R*<sub>⊕</sub> = 6,371 km). Rayleigh: *τ*<sub>R</sub> = 0.097 at 555 nm, *H*<sub>R</sub> = 8 km,
+The first factor is the light reaching altitude *h* along the slant path (inverse square, and extinction *τ*<sub>s</sub> added up along
+the straight path over a round Earth), the bracket is molecular (Rayleigh) plus aerosol (Henyey-Greenstein) scattering, and the last factor is
+extinction on the way down to the observer. *δ* is the Earth's curve (*R*<sub>⊕</sub> = 6,371 km): the lamp
+sits *δ* below the observer's level, and its own horizon tilts away, so it lights the air as if that air were *δ* lower. Air below the
+lamp's horizon is in the Earth's shadow and gets nothing. Rayleigh: *τ*<sub>R</sub> = 0.097 at 555 nm, *H*<sub>R</sub> = 8 km,
 *β*<sub>R</sub> = *τ*<sub>R</sub>/*H*<sub>R</sub>. Aerosol: *β*<sub>M</sub> = (*T* − 1) *τ*<sub>R</sub>/*H*<sub>M</sub>
 with Linke turbidity *T* = 3.5 (summer) and 2.5 (winter), *H*<sub>M</sub> = 1.5 km, asymmetry *g* = 0.80; optical depth
 scales as *λ*<sup>−4</sup> (Rayleigh) and *λ*<sup>−1.3</sup> (aerosol). The integral is averaged over the two seasons
@@ -496,7 +559,7 @@ and fitted, by least squares on 120 log-spaced distances from 0.05 to 100 km, to
 \ln K_t(D) \approx c_0 + c_1 \ln D + c_2 (\ln D)^{2} + c_3 (\ln D)^{3} + c_4 D, \qquad K_t(D > 100\ \text{km}) = 0
 ```
 
-(largest error 7.4% for the direct term, 5.3% for the reflected term). Lamp spectra enter through a factor per photopic
+(largest error 3.5% for the direct term, 3.1% for the reflected term). Lamp spectra enter through a factor per photopic
 lumen, from each lamp type's power fractions *p*<sub>b</sub> in five bands (415, 480, 555, 590, 680 nm):
 
 ```math
@@ -599,8 +662,8 @@ B = \sum_{\text{tariffs}} \sigma \big(\Delta E_{\text{retrofit}} + \delta\, \Del
 ```
 
 *η* is the lamp type's efficacy (lm/W), *N*<sub>nodes</sub> the dimmed fixtures (each needs a control node), *σ* a
-stock's share on each tariff, *r* the tariff's $/kWh, *δ* = 1 only if the tariff pays for dimming (flat-rate "deemed"
-tariffs value the retrofit at the generic rate and dimming at $0), and *M*<sub>avoided</sub> the maintenance no longer
+stock's share on each tariff, *r* the tariff's $/kWh, *δ* = 1 only if the tariff pays for dimming (GRU; flat-rate "deemed"
+tariffs value the retrofit at the generic rate and dimming at $0, and Duke bills unmetered lights dusk to dawn), and *M*<sub>avoided</sub> the maintenance no longer
 spent on replaced sodium and metal-halide lamps.
 
 ### 5. Observatory siting and Stargaze
@@ -612,13 +675,14 @@ flowchart LR
   N --> WLC --> CL["cluster the best cells<br/>at least 4 contiguous"] --> TOP["top 20 sites<br/>plus RHO and CAV reference rows"]
   LPJ[("land_parcels.json<br/>2025 DOR roll, 1,205 sales")] --> LE["land estimate per site"]
   TOP --> LE
-  MB --> SP["spot ranking by use case<br/>engine/spots.ts"]
+  SB[("stargaze_b layers<br/>the same grid, all land")] --> SP["spot ranking by use case<br/>engine/spots.ts"]
   OM["Open-Meteo hourly forecast<br/>fetched live"] --> WX["cloud, transparency and seeing proxies,<br/>dew, wind, engine/weather.ts"]
   WX --> SP --> REP["spot report and hourly forecast"]
 ```
 
 Site ranking is a transparent weighted sum, not machine learning; its development-trajectory criterion and its
-2034 sky column come from the growth forecast below.
+2034 sky column come from the growth forecast below. `engine/sensitivity.ts` re-scores the shortlist with each weight's
+share moved by ±20% and the others rescaled to sum to 1 ([ADR 0016](docs/adr/0016-siting-sensitivity-export-easements.md)).
 
 **The math.** Every criterion is scaled to 0–1 per ~1 km cell and combined with the weights *w* you set:
 
@@ -649,7 +713,7 @@ interquartile range of up to the 15 nearest qualified vacant-land sales within 2
 \text{cost} = \tilde v \cdot A, \qquad \text{range} = \big[v_{25}\, A,\ v_{75}\, A\big], \qquad A = 80\ \text{acres by default}
 ```
 
-Stargaze ranks cells with the same layers plus the forecast, as a weighted mean of factors whose weights depend on the
+Stargaze ranks cells from its own copy of the layers, which covers all land ([ADR 0019](docs/adr/0019-stargaze-covers-all-land.md)), plus the forecast, as a weighted mean of factors whose weights depend on the
 use case (grab & go: dark 0.40, clear 0.35, access 0.25):
 
 ```math
@@ -773,7 +837,10 @@ F_{\text{crit}} = Q_{1 - \alpha}\!\left( F^{*} \ \middle|\ z_t \overset{\text{ii
 \text{step} = 100\,\big(e^{\hat d} - 1\big)\%\ \text{in year } \hat k
 ```
 
-The expected number of chance flags is *α N*<sub>lit</sub> = 0.001 × 28,986 ≈ 29. Each lit cell's noise is
+If each year's noise were independent, chance would flag *α N*<sub>lit</sub> = 0.001 × 28,986 ≈ 29 cells. It isn't: part of one
+year's deviation returns the next (correlation +0.26; independent years would give −0.16), and simulating that raises the count
+to about 370 of the 1,493 flagged, an upper estimate because slow real change also carries over
+([ADR 0018](docs/adr/0018-monthly-change-experiment.md)). Each lit cell's noise is
 *σ̂* = √(RSS<sub>1</sub>/(*n* − 2)) (median 9.7%), and the detection rates in the AI tab are the shares flagged among
 20,000 simulated series with that noise and a step of the given size in 2019. Flagged cells are grouped into 8-connected
 events of one direction, ranked by the radiance they gained or lost:
@@ -801,7 +868,8 @@ flowchart TD
   BT -- "then refit the same way on the latest window" --> FC
 ```
 
-In this build the model matches "no change" on total brightness (21.2% median error each) because lit areas fell
+In this build the model is barely better than "no change" for a typical cell (21.1% median error against 21.7%), and in 16 tests with
+other years it was no better on total light ([ADR 0023](docs/adr/0023-growth-forecast-benchmark.md)). Lit areas fell
 3.7% in 2012–18 and rose 20.6% in 2018–24, a reversal nothing in the earlier years predicted. It does rank where
 growth concentrates (correlation 0.35), the part that matters when comparing candidate sites.
 
@@ -830,13 +898,14 @@ inputs sampled per tree. The back-test and its scores:
 ```
 
 ```math
-\text{MdAPE} = \mathrm{median}_{L_{2024} > 0.5} \left| \frac{\hat L_{2024}}{L_{2024}} - 1 \right|, \qquad
+\text{MdAPE} = \mathrm{median} \left| \frac{\hat L_{2024}}{\max(L_{2024}, 0.05)} - 1 \right|, \qquad
 \text{RMSE}_{\ln} = \sqrt{\overline{\big(\ln \hat L_{2024} - \ln L_{2024}\big)^{2}}}, \qquad
 \rho = \mathrm{corr}\big(\hat F(\mathbf{s}_{2018}),\ r_{2018 \to 2024}\big)
 ```
 
 The baselines replace the model's rate with 0 ("no change") or with each cell's own *r*<sub>2012→2018</sub>. Results in
-this build: MdAPE 21.2% (no change 21.2%, own trend 25.4%), RMSE<sub>ln</sub> 0.449 (0.467), *ρ* = 0.35. The spatial check
+this build: MdAPE 21.1% (no change 21.7%, own trend 25.5%), RMSE<sub>ln</sub> 0.443 (0.467), *ρ* = 0.35. The model's rates are
+limited to −1…+6% a year first, as on the map. The spatial check
 assigns 16 × 16-cell blocks at random to five folds and predicts each fold from a model that never saw it:
 
 ```math
@@ -860,7 +929,7 @@ Without the VIIRS cache, the rate falls back to Census housing growth by county 
 ```mermaid
 flowchart TD
   subgraph PY["pytest"]
-    T1["synthetic data: steady trends are not steps,<br/>false alarms near 1 in 1,000,<br/>a region-wide jump is not a local event"]
+    T1["synthetic data: steady trends are not steps,<br/>false alarms near 1 in 1,000 when years are independent,<br/>a region-wide jump is not a local event"]
     T2["leakage: a back-test that saw 2018–2024<br/>would fail the test"]
     T3["the full VIIRS-mode build<br/>on a synthetic radiance cache"]
   end
@@ -870,7 +939,7 @@ flowchart TD
   end
   subgraph OBS["Against observations"]
     T6["10 corpus sites<br/>set the one global scale"]
-    T7["53 Globe at Night SQM readings<br/>never fitted"]
+    T7["34 Globe at Night SQM readings<br/>never fitted"]
     T8["NOAA EOG monthly composites<br/>one-off cross-check of the 2021–24 rise"]
   end
   PY ~~~ VT ~~~ OBS
@@ -884,13 +953,14 @@ m_{\text{SQM}} = 5\Big(4.316 - \log_{10}\big(10^{(7.93 - \text{NELM})/5} - 1\big
 \tilde e = \mathrm{median}(e), \qquad \text{MAD} = \mathrm{median}\big|\,e - \tilde e\,\big|
 ```
 
-For the 53 meter readings, *ẽ* = +0.52 mag and MAD = 0.45 mag (positive: the model is darker than observed).
+For the 34 meter readings, *ẽ* = +0.30 mag and MAD = 0.37 mag (positive: the model is darker than observed). Readings
+within about 1 km count as one place; the median of the 14 place medians is +0.44 mag.
 
 ## Data reality check (2026-09-26)
 
 | Source (PRD 7) | Status |
 | --- | --- |
-| VIIRS VNP46A2 via Earth Engine | pulled 2026-10-19: 2012–2024 annual medians on both grids, 180+ clear nights per pixel per year; airglow background removed ([ADR 0011](docs/adr/0011-viirs-first-run.md)) |
+| VIIRS VNP46A2 via Earth Engine | pulled 2026-10-19: 2012–2024 annual medians on both grids, 180+ clear nights a year for most pixels; airglow background removed ([ADR 0011](docs/adr/0011-viirs-first-run.md)) |
 | FDOT RCI Feature 341, District 2 | **no longer published** at the PRD endpoint; the statewide lighting points cover District 5 only. The FDOT count is spread along TIGER state roads (confidence 0.3) |
 | Gainesville Socrata `tk33-9jw3` | 267 points |
 | Alachua Cityworks test layer | endpoint timed out on every attempt |
@@ -902,6 +972,7 @@ For the 53 meter readings, *ẽ* = +0.52 mag and MAD = 0.45 mag (positive: the m
 | DarkSky Approved luminaires | searchable list only, no prices or data feed; cards are generic types that link to it |
 | AWS Terrain Tiles (3D terrain, live in the browser) | Terrarium DEM tiles (USGS 3DEP and other public DEMs), no key |
 | OpenFreeMap / OpenMapTiles buildings and roads (3D, live) | building heights (`render_height`); roads carry modeled lamp positions |
+| Yale Bright Star Catalogue; NASA Deep Star Maps 2020 | 8,932 stars and the Milky Way for the night-sky view ([ADR 0024](docs/adr/0024-real-stars-and-planets.md)) |
 | Open-Meteo forecast + air quality (Stargaze, live in the browser) | hourly cloud (0.2° grid), humidity, dew point, wind, 250 hPa wind, aerosol optical depth; CC BY 4.0, free for non-commercial use |
 | Census | TIGERweb 2020 counts (the ACS API now needs a key, so the private stock uses the Alachua structure blend, 1.379 fixtures per housing unit) |
 | 3DEP, FNAI, Globe at Night | pulled |
@@ -919,7 +990,7 @@ See [docs/adr/](docs/adr/). In short:
 5. Lighter Python stack: NumPy/SciPy/Shapely/tifffile instead of GeoPandas/rasterio/rio-pmtiles/tippecanoe. ([ADR 0005](docs/adr/0005-python-stack.md))
 6. Land and facility pricing from the DOR tax roll and recorded sales; land-cost criterion at weight 0 by default. ([ADR 0006](docs/adr/0006-land-pricing.md))
 7. Build mode catalog, sports lighting source, and evening viewing time (not PRD requirements; added on request). ([ADR 0007](docs/adr/0007-build-mode-catalog-sports.md))
-8. Stargaze mode with live Open-Meteo weather (not a PRD requirement; added on request). ([ADR 0008](docs/adr/0008-stargaze-mode.md))
+8. Stargaze mode with live Open-Meteo weather (not a PRD requirement; added on request). It has its own layers for all land, apart from the observatory shortlist. ([ADR 0008](docs/adr/0008-stargaze-mode.md), [ADR 0019](docs/adr/0019-stargaze-covers-all-land.md))
 9. 3D terrain, light-source structures, Sites ground view and sky-glow indicators (added on request). ([ADR 0009](docs/adr/0009-3d-terrain-lights-skyglow.md))
 10. WildSight Planner, a separate app on the same platform (added on request): see [wildsight/README.md](wildsight/README.md).
 11. Public Art Policy Simulator, a third app on the same platform (added on request): see [publicart/README.md](publicart/README.md).
@@ -927,19 +998,41 @@ See [docs/adr/](docs/adr/). In short:
 13. VIIRS first run: no double scaling, a per-year airglow background removed, and a growth back-test scored against "no change". ([ADR 0011](docs/adr/0011-viirs-first-run.md))
 14. Change events from a step-versus-trend test calibrated by simulation, and an AI tab that explains both models (added on request). ([ADR 0012](docs/adr/0012-step-test-and-ai-tab.md))
 15. The County's +19% [AC-EPAC] measured a 212 × 131 km map view, not the county; the app quotes calibrated county radiance (+2.9% to +6.1%, 2013–2024). ([ADR 0013](docs/adr/0013-alachua-trend-figure.md))
-16. Observatory siting excludes cells more than half open water or wetland (NLCD 2021), a 5 km coastal strip, ground below 5 m (storm surge), projected 2080 floods (WRI Aqueduct), cells mostly in FEMA's 100-year floodplain, and cells more than about 90 minutes' drive from UF; drive time is also a new criterion (weight 0.15). Most of the earlier top 20 sat in Big Bend marsh or far from campus. ([ADR 0014](docs/adr/0014-siting-water-wetland-exclusion.md))
+16. Observatory siting excludes cells more than half open water or wetland (NLCD 2021), a 5 km coastal strip, ground below 5 m (storm surge), projected 2080 floods (WRI Aqueduct), cells more than a quarter in FEMA's 100-year floodplain, and cells more than about 90 minutes' drive from UF; drive time is also a new criterion (weight 0.15). Most of the earlier top 20 sat in Big Bend marsh or far from campus. ([ADR 0014](docs/adr/0014-siting-water-wetland-exclusion.md))
 17. The all-sky view's light domes come from the mapped light (VIIRS 2024 upward radiance, scaled by the scenario's change in each cell, plus Jacksonville, Tampa and Tallahassee as point sources) through a single-scattering estimate, instead of Gaussians toward five listed towns; the zenith stays the model's value. ([ADR 0015](docs/adr/0015-light-domes-from-mapped-light.md))
+18. Weight sensitivity (B-04) and shortlist export (B-05) shipped ahead of v3.0; private land under a conservation easement is flagged, and how to score it is an open decision. ([ADR 0016](docs/adr/0016-siting-sensitivity-export-easements.md))
+19. Four of the ten PRD 6.5 coordinates were wrong and have been corrected; the reference magnitudes are unchanged. ([ADR 0017](docs/adr/0017-reference-site-positions.md))
+20. Single scattering only, although it misses much of the light from distant lamps: a check puts five of the ten sites 0.17–0.25 mag off because of it. Kept as is until a second code or meters confirm it. ([ADR 0022](docs/adr/0022-multiple-scattering-check.md))
 
 Not built (v2.0 stretch): the YOLOv8 luminaire detector on Mapillary imagery for US 441.
 
 ## Open items that need Jay (PRD 0B, plus new ones)
 
+- Decide how the siting score treats private land under a conservation easement; it moves the #1 site ([ADR 0016](docs/adr/0016-siting-sensitivity-export-easements.md)).
 - The step test finds large new lighting but, at about 10% year-to-year noise, misses most retrofits; detecting those needs monthly data or utility work-order records ([ADR 0012](docs/adr/0012-step-test-and-ai-tab.md)).
-- Confirm RHO's county and verify every approximate coordinate in 6.5 (they drive the sanity fit).
-- Census API key (free) would restore the ACS structure-type split for the private stock.
-- Ask FDOT District 2 where Feature 341 now lives, and Alachua County GIS about the Cityworks endpoint.
+- Reference sites: confirm which Paynes Prairie overlook the 20.9 belongs to, where the "Newberry rural control" and
+  "US 19 corridor" values were meant to be, and where any of the ten values came from; none traces to a published
+  reading ([ADR 0017](docs/adr/0017-reference-site-positions.md)). RHO is in Levy County.
+- Data gaps, how much each one matters, and the requests drafted but not sent: [docs/data-gaps.md](docs/data-gaps.md). A Census key is probably not needed.
 - Levy owner split for the 2,850 unincorporated fixtures (tariffs currently split equally).
-- Choose the host path (jayrosen.design/dark-sky/v2 or GitHub Pages). The build is static with relative paths; `.github/workflows/pages.yml` deploys `web/dist` once this folder is a GitHub repository.
+- Confirm the public address. The site runs on Vercel at dark-sky-simulator-v2.vercel.app, which the QR codes and links point to; jayrosen.design/dark-sky/v2
+  was the other idea. The build is static with relative paths, so it can move, but a move needs redirects. Options: [docs/hosting-options.md](docs/hosting-options.md).
+- [ADR 0029](docs/adr/0029-outside-ballfields-coast-resampling.md), the latest correction to the sky model, also waits for review.
+- Three decisions are written as proposals and wait for review: onboarding a county ([ADR 0026](docs/adr/0026-county-onboarding.md)), a digital twin
+  ([ADR 0027](docs/adr/0027-digital-twin.md)) and saved scenarios without a server ([ADR 0028](docs/adr/0028-saved-scenarios-without-a-server.md)).
+- Decide whether to delete the `ai-days-2026` branch (see [Branches](#branches)).
+
+## Branches
+
+- **`main` is what the public sees.** Every push to it is deployed (Vercel, and `.github/workflows/pages.yml`, which runs the web tests and the build first).
+  Keep it working at all times.
+- **One branch and one pull request per story**, named after its ticket (for example `jay-27-reference-sites`). Before merging, run both test suites and
+  the build, put the output in the pull request, and check that the other two apps still open, because they share `web/src/shared`.
+- **Merge into `main` only through that pull request.** No force pushes and no rewriting of `main`'s history.
+- **Data packages** (`web/public/*/data`) are committed with the code that made them, in the same pull request.
+- **Delete a story branch after it is merged.** Tag a commit instead when a version has to stay findable.
+- **`ai-days-2026`** is the October 2026 talk's branch. After the talk every push went to both it and `main`, so on 2026-12-20 both were at `7eca71a` and
+  nothing is on it alone. New work shouldn't go there. It stays until Jay decides; a tag on `7eca71a` would keep the talk's version without a second branch.
 
 ## Layout
 
@@ -952,14 +1045,21 @@ They share the mapping core, astronomy and UI (`web/src/shared`) and the backend
 ```
 engine/    pure physics (Garstang kernel, spectral, Bortle, MCDA, flux)
 ingest/    public-data connectors, shared by the apps (cache to data_raw/, git-ignored)
-pipeline/  ingest_all, build, VIIRS mode, sanity check, encoders
+pipeline/  ingest_all, build, VIIRS mode, sanity check, encoders, county onboarding
 ml/        VIIRS trend + step-change detector, LightGBM growth model
 seed/      PRD Section 6 constants with provenance
 counties/  12001 and 12075 data packages, region + grids
+onboarding/ draft packages for counties not in the app, made by pipeline.onboard (12093 Okeechobee so far)
 web/       homepage and React clients; web/public/<app>/data are the data packages, web/src/shared the shared platform
 wildsight/ WildSight Planner pipeline, config, tests and docs (its web app is web/src/wildsight)
 publicart/ Public Art Policy Simulator pipeline, registry, capital program, assumptions, tests and docs (web/src/publicart)
 tests/     pytest (engine, contracts, ML, VIIRS-mode build)
-docs/      ADRs, sanity check, demo script, v3.0 funding one-pager
-analysis/  one-off analyses: epac_reconstruction (what the County's +19% measured, ADR 0013)
+docs/      ADRs, sanity check, accuracy baseline, demo script, accessibility audit, v3.0 funding one-pager, data gaps, hosting options, and the Levy (levy/),
+           Alachua (alachua/), Policy 5.3.7 (policy-5.3.7/) and observing (observing/) material; brief.css styles the one-page sheets
+analysis/  one-off analyses: epac_reconstruction (what the County's +19% measured, ADR 0013), monthly_change (what monthly data could find, ADR 0018),
+           calibration (a test for a local correction, fixed before any field data, and why the model reads dark, ADR 0021),
+           multiple_scattering (how much light single scattering misses, ADR 0022), growth_benchmark (16 tests of the forecast, ADR 0023)
+tools/     print_pdf.sh prints the one-page HTML sheets to PDF; presentations builds a slide deck with recorded clips; screenshots retakes
+           the pictures above; perf times loading and sliders; sky and public_art_models make the star data and the 3D art models;
+           browser.mjs is the hidden browser they share
 ```

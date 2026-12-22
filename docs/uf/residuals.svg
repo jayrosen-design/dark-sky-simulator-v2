@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"><title id="t">Model minus meter for 34 public sky-meter readings: median +0.30 mag/arcsec², so the model is usually darker than the meter</title><rect width="860" height="560" fill="#fff"/>
+<text x="24.0" y="32.0" font-size="19" fill="#191919" text-anchor="start" font-weight="600">How far the model is from public sky-meter readings</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">34 readings at 14 places, 2013 to 2024. None was used to fit the model. A larger magnitude is a darker sky.</text>
+<circle cx="30" cy="77" r="5" fill="#257de0"/>
+<text x="42.0" y="81.5" font-size="13" fill="#666666" text-anchor="start">after midnight (11); the model describes 1 to 4 am</text>
+<circle cx="368" cy="77" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"/>
+<text x="380.0" y="81.5" font-size="13" fill="#666666" text-anchor="start">before midnight (23)</text>
+<line x1="86.0" y1="440.0" x2="700.0" y2="440.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="76.0" y="444.5" font-size="13" fill="#666666" text-anchor="end">-2</text>
+<line x1="86.0" y1="372.8" x2="700.0" y2="372.8" stroke="#e7e7e7" stroke-width="1"/>
+<text x="76.0" y="377.3" font-size="13" fill="#666666" text-anchor="end">-1</text>
+<line x1="86.0" y1="305.6" x2="700.0" y2="305.6" stroke="#c2c2c2" stroke-width="1"/>
+<text x="76.0" y="310.1" font-size="13" fill="#666666" text-anchor="end">0</text>
+<line x1="86.0" y1="238.4" x2="700.0" y2="238.4" stroke="#e7e7e7" stroke-width="1"/>
+<text x="76.0" y="242.9" font-size="13" fill="#666666" text-anchor="end">+1</text>
+<line x1="86.0" y1="171.2" x2="700.0" y2="171.2" stroke="#e7e7e7" stroke-width="1"/>
+<text x="76.0" y="175.7" font-size="13" fill="#666666" text-anchor="end">+2</text>
+<line x1="86.0" y1="104.0" x2="700.0" y2="104.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="76.0" y="108.5" font-size="13" fill="#666666" text-anchor="end">+3</text>
+<line x1="167.9" y1="440.0" x2="167.9" y2="445.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="167.9" y="461.0" font-size="13" fill="#666666" text-anchor="middle">19</text>
+<line x1="331.6" y1="440.0" x2="331.6" y2="445.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="331.6" y="461.0" font-size="13" fill="#666666" text-anchor="middle">20</text>
+<line x1="495.3" y1="440.0" x2="495.3" y2="445.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="495.3" y="461.0" font-size="13" fill="#666666" text-anchor="middle">21</text>
+<line x1="659.1" y1="440.0" x2="659.1" y2="445.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="659.1" y="461.0" font-size="13" fill="#666666" text-anchor="middle">22</text>
+<line x1="86.0" y1="285.4" x2="700.0" y2="285.4" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<circle cx="140.0" cy="343.2" r="7" fill="#fff"/>
+<circle cx="140.0" cy="343.2" r="5" fill="#257de0"><title>2020-03-19 00:39: meter 19.39, model 18.83, difference -0.56 mag/arcsec²</title></circle>
+<circle cx="140.0" cy="327.1" r="7" fill="#fff"/>
+<circle cx="140.0" cy="327.1" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2020-03-14 22:15: meter 19.15, model 18.83, difference -0.32 mag/arcsec²</title></circle>
+<circle cx="336.5" cy="141.6" r="7" fill="#fff"/>
+<circle cx="336.5" cy="141.6" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-11-19 22:01: meter 17.59, model 20.03, difference +2.44 mag/arcsec²</title></circle>
+<circle cx="338.1" cy="197.4" r="7" fill="#fff"/>
+<circle cx="338.1" cy="197.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-11-18 22:32: meter 18.43, model 20.04, difference +1.61 mag/arcsec²</title></circle>
+<circle cx="338.1" cy="111.4" r="7" fill="#fff"/>
+<circle cx="338.1" cy="111.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2024-08-06 22:00: meter 17.15, model 20.04, difference +2.89 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="422.5" r="7" fill="#fff"/>
+<circle cx="400.4" cy="422.5" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-10-15 22:02: meter 22.16, model 20.42, difference -1.74 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="404.4" r="7" fill="#fff"/>
+<circle cx="400.4" cy="404.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-10-15 22:02: meter 21.89, model 20.42, difference -1.47 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="329.8" r="7" fill="#fff"/>
+<circle cx="400.4" cy="329.8" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-09-25 23:17: meter 20.78, model 20.42, difference -0.36 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="318.4" r="7" fill="#fff"/>
+<circle cx="400.4" cy="318.4" r="5" fill="#257de0"><title>2017-10-21 01:52: meter 20.61, model 20.42, difference -0.19 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="293.5" r="7" fill="#fff"/>
+<circle cx="400.4" cy="293.5" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-08-27 23:30: meter 20.24, model 20.42, difference +0.18 mag/arcsec²</title></circle>
+<circle cx="410.4" cy="286.1" r="7" fill="#fff"/>
+<circle cx="410.4" cy="286.1" r="5" fill="#257de0"><title>2014-08-23 03:18: meter 20.13, model 20.42, difference +0.29 mag/arcsec²</title></circle>
+<circle cx="395.4" cy="284.8" r="7" fill="#fff"/>
+<circle cx="395.4" cy="284.8" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-08-27 23:29: meter 20.11, model 20.42, difference +0.31 mag/arcsec²</title></circle>
+<circle cx="405.4" cy="277.4" r="7" fill="#fff"/>
+<circle cx="405.4" cy="277.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-07-29 22:50: meter 20.00, model 20.42, difference +0.42 mag/arcsec²</title></circle>
+<circle cx="415.4" cy="277.4" r="7" fill="#fff"/>
+<circle cx="415.4" cy="277.4" r="5" fill="#257de0"><title>2014-08-23 03:15: meter 20.00, model 20.42, difference +0.42 mag/arcsec²</title></circle>
+<circle cx="390.4" cy="275.4" r="7" fill="#fff"/>
+<circle cx="390.4" cy="275.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-07-19 23:05: meter 19.97, model 20.42, difference +0.45 mag/arcsec²</title></circle>
+<circle cx="400.4" cy="257.2" r="7" fill="#fff"/>
+<circle cx="400.4" cy="257.2" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-07-29 22:49: meter 19.70, model 20.42, difference +0.72 mag/arcsec²</title></circle>
+<circle cx="410.4" cy="253.9" r="7" fill="#fff"/>
+<circle cx="410.4" cy="253.9" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2014-07-19 23:04: meter 19.65, model 20.42, difference +0.77 mag/arcsec²</title></circle>
+<circle cx="412.0" cy="311.0" r="7" fill="#fff"/>
+<circle cx="412.0" cy="311.0" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-09-25 23:15: meter 20.51, model 20.43, difference -0.08 mag/arcsec²</title></circle>
+<circle cx="402.0" cy="239.1" r="7" fill="#fff"/>
+<circle cx="402.0" cy="239.1" r="5" fill="#257de0"><title>2014-07-01 00:20: meter 19.44, model 20.43, difference +0.99 mag/arcsec²</title></circle>
+<circle cx="482.2" cy="287.5" r="7" fill="#fff"/>
+<circle cx="482.2" cy="287.5" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2019-05-25 22:00: meter 20.65, model 20.92, difference +0.27 mag/arcsec²</title></circle>
+<circle cx="560.8" cy="258.6" r="7" fill="#fff"/>
+<circle cx="560.8" cy="258.6" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2015-11-13 19:48: meter 20.70, model 21.40, difference +0.70 mag/arcsec²</title></circle>
+<circle cx="567.4" cy="242.4" r="7" fill="#fff"/>
+<circle cx="567.4" cy="242.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2015-02-10 22:10: meter 20.50, model 21.44, difference +0.94 mag/arcsec²</title></circle>
+<circle cx="590.3" cy="241.1" r="7" fill="#fff"/>
+<circle cx="590.3" cy="241.1" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-10-20 22:29: meter 20.62, model 21.58, difference +0.96 mag/arcsec²</title></circle>
+<circle cx="600.1" cy="273.3" r="7" fill="#fff"/>
+<circle cx="600.1" cy="273.3" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-04-22 23:17: meter 21.16, model 21.64, difference +0.48 mag/arcsec²</title></circle>
+<circle cx="600.1" cy="261.2" r="7" fill="#fff"/>
+<circle cx="600.1" cy="261.2" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2017-04-22 23:16: meter 20.98, model 21.64, difference +0.66 mag/arcsec²</title></circle>
+<circle cx="631.2" cy="307.6" r="7" fill="#fff"/>
+<circle cx="631.2" cy="307.6" r="5" fill="#257de0"><title>2013-09-03 02:08: meter 21.86, model 21.83, difference -0.03 mag/arcsec²</title></circle>
+<circle cx="641.2" cy="303.6" r="7" fill="#fff"/>
+<circle cx="641.2" cy="303.6" r="5" fill="#257de0"><title>2013-09-08 03:25: meter 21.80, model 21.83, difference +0.03 mag/arcsec²</title></circle>
+<circle cx="631.2" cy="288.8" r="7" fill="#fff"/>
+<circle cx="631.2" cy="288.8" r="5" fill="#257de0"><title>2013-09-04 00:51: meter 21.58, model 21.83, difference +0.25 mag/arcsec²</title></circle>
+<circle cx="641.2" cy="282.8" r="7" fill="#fff"/>
+<circle cx="641.2" cy="282.8" r="5" fill="#257de0"><title>2013-09-03 02:06: meter 21.49, model 21.83, difference +0.34 mag/arcsec²</title></circle>
+<circle cx="654.4" cy="304.3" r="7" fill="#fff"/>
+<circle cx="654.4" cy="304.3" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2015-02-20 20:44: meter 21.86, model 21.88, difference +0.02 mag/arcsec²</title></circle>
+<circle cx="652.5" cy="290.8" r="7" fill="#fff"/>
+<circle cx="652.5" cy="290.8" r="5" fill="#257de0"><title>2013-11-03 00:40: meter 21.74, model 21.96, difference +0.22 mag/arcsec²</title></circle>
+<circle cx="652.5" cy="156.4" r="7" fill="#fff"/>
+<circle cx="652.5" cy="156.4" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2013-11-29 21:43: meter 19.74, model 21.96, difference +2.22 mag/arcsec²</title></circle>
+<circle cx="664.2" cy="294.8" r="7" fill="#fff"/>
+<circle cx="664.2" cy="294.8" r="4.5" fill="#fff" stroke="#257de0" stroke-width="2"><title>2013-10-28 22:28: meter 21.81, model 21.97, difference +0.16 mag/arcsec²</title></circle>
+<circle cx="674.2" cy="290.8" r="7" fill="#fff"/>
+<circle cx="674.2" cy="290.8" r="5" fill="#257de0"><title>2014-07-30 00:10: meter 21.75, model 21.97, difference +0.22 mag/arcsec²</title></circle>
+<text x="710.0" y="282.4" font-size="13" fill="#191919" text-anchor="start" font-weight="600">median +0.30</text>
+<text x="710.0" y="298.4" font-size="12" fill="#666666" text-anchor="start">(+0.44 with one</text>
+<text x="710.0" y="313.4" font-size="12" fill="#666666" text-anchor="start">vote per place)</text>
+<text x="710.0" y="175.7" font-size="12" fill="#666666" text-anchor="start">↑ model too dark</text>
+<text x="710.0" y="377.3" font-size="12" fill="#666666" text-anchor="start">↓ model too bright</text>
+<text x="416.0" y="427.0" font-size="12" fill="#666666" text-anchor="start">14 of the readings, in this column, are from one place</text>
+<text x="393.0" y="486.0" font-size="14" fill="#191919" text-anchor="middle">Modeled sky brightness overhead (mag/arcsec²)</text>
+<text x="86.0" y="486.0" font-size="12" fill="#666666" text-anchor="start">← brighter sky</text>
+<text x="700.0" y="486.0" font-size="12" fill="#666666" text-anchor="end">darker sky →</text>
+<text x="28.0" y="272.0" font-size="14" fill="#191919" text-anchor="middle" transform="rotate(-90 28 272)">Model minus meter (mag/arcsec²)</text>
+<text x="24.0" y="528.0" font-size="12" fill="#666666" text-anchor="start">Points that would cover each other are spread sideways. Uncalibrated planning projection, not a calibration.</text>
+<text x="24.0" y="546.0" font-size="12" fill="#666666" text-anchor="start">Source: docs/sanity_check.md (Globe at Night meter readings, screened by ADR 0020).</text>
+</svg>

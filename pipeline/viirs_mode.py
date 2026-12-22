@@ -72,7 +72,7 @@ def change_events(grid: Grid, arr: np.ndarray, tr: dict, towns: list[tuple[str, 
     return out[:top], {"rises": sum(e["pct"] > 0 for e in out), "drops": sum(e["pct"] < 0 for e in out)}
 
 
-def growth_rates(stack_rg: dict[int, np.ndarray], cov: dict[str, np.ndarray], valid: np.ndarray, clip=(-0.01, 0.06)):
+def growth_rates(stack_rg: dict[int, np.ndarray], cov: dict[str, np.ndarray], valid: np.ndarray, clip=growth.CLIP):
     """LightGBM growth rate per region cell plus back-test metrics; falls back to Theil-Sen if too few lit cells."""
     lit = valid & (stack_rg[2018] > 0.5)
     arr = np.stack([stack_rg[y] for y in YEARS])

@@ -25,6 +25,8 @@ export interface PolicyParams {
 export const DEFAULT_CATEGORIES = ["building_new", "building_major_renovation", "park_public_space"];
 export const ALL_CATEGORIES = ["building_new", "building_major_renovation", "park_public_space", "transportation", "utility", "stormwater",
   "it_equipment", "land", "repair_maintenance", "other"];
+export const CATEGORY_LABEL: Record<string, string> = { building_new: "New city buildings", building_major_renovation: "Major renovations", park_public_space: "Parks & public spaces",
+  transportation: "Transportation", utility: "Utility (GRU)", stormwater: "Stormwater", it_equipment: "IT & equipment", land: "Land", repair_maintenance: "Repair & maintenance", other: "Other" };
 
 export function defaultPolicy(seed: Seed, code: Code = "draft"): PolicyParams {
   return { code, capDraft: seed.policy.cap_draft.value, indexCpi: true, cpiForward: seed.policy.cpi_forward_rate.value,

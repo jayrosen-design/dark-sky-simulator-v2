@@ -1,6 +1,6 @@
 # ADR 0008: Stargaze mode (everyday observing, weather, dark-sky property)
 
-Status: accepted (v2.0) · 2026-09-26
+Status: accepted (v2.0) · 2026-09-26 · which cells it covers changed by [ADR 0019](0019-stargaze-covers-all-land.md)
 
 ## Context
 The simulator served planners (lighting scenarios) and the observatory siting study. Amateur astronomers,

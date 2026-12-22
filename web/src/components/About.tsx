@@ -1,22 +1,29 @@
+import { useEffect, useRef } from "react";
 import { useData } from "../state/model";
 import { fmtInt } from "./ui";
 
 // 0A.5: what v2.0 must say honestly.
-export default function About({ onClose }: { onClose: () => void }) {
+export default function About({ onClose, onAccuracy }: { onClose: () => void; onAccuracy: () => void }) {
   const { e } = useData();
   const t = e.trend_seed["12001"];
   const inv = e.inventory.by_group;
+  // A native modal dialog: Escape closes it, Tab stays inside it, and closing returns to the button that opened it.
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (!ref.current?.open) ref.current?.showModal(); }, []);
+  const close = () => ref.current?.close();
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal="true" aria-label="About this simulator" onClick={onClose}>
-      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-ink-700 bg-ink-900 p-4 text-sm sm:rounded-2xl" onClick={(ev) => ev.stopPropagation()}>
+    <dialog ref={ref} onClose={onClose} onClick={(ev) => { if (ev.target === ref.current) close(); }} aria-label="About this simulator"
+      className="mx-auto mb-0 mt-auto w-full max-w-2xl bg-transparent p-0 text-star-100 backdrop:bg-black/60 sm:my-auto">
+      <div className="max-h-[90dvh] overflow-y-auto rounded-t-2xl border border-ink-700 bg-ink-900 p-4 text-sm sm:rounded-2xl">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-semibold">About Dark Sky Simulator v2.0</h2>
-          <button onClick={onClose} className="rounded px-2 text-star-300 hover:bg-ink-800" aria-label="Close">✕</button>
+          <button onClick={close} className="rounded px-2 text-star-300 hover:bg-ink-800" aria-label="Close">✕</button>
         </div>
         <div className="space-y-3 text-star-300">
           <p className="rounded-lg border border-amber-400/50 bg-amber-400/10 p-2 text-amber-400">
             Skyglow values are <b>uncalibrated projections</b> from modeled light sources and literature coefficients. Streetlight counts for utilities are
-            <b> modeled estimates</b>. Bortle labels are bands on a computed magnitude. No sky-quality meter data has been used.
+            <b> modeled estimates</b>. Bortle labels are bands on a computed magnitude. Nothing is tuned to a sky-meter reading; public ones are only a check.{" "}
+            <button className="underline" onClick={onAccuracy}>How accurate is it?</button>
           </p>
           <section>
             <h3 className="font-semibold text-star-100">How it works</h3>
@@ -58,11 +65,12 @@ export default function About({ onClose }: { onClose: () => void }) {
               locally fit VIIRS LED correction, and ILLUMINA Tier 2 runs. See the PRD/TRD Sections 5–8.</p>
           </section>
           <p className="text-xs text-star-500">Data package {e.version}, built {e.built}. Basemap © OpenMapTiles © OpenStreetMap contributors (OpenFreeMap). Census TIGER/Line, FNAI Florida Conservation Lands, USGS 3DEP.
+            Stars: Yale Bright Star Catalogue. Milky Way: NASA/Goddard Scientific Visualization Studio, from ESA/Gaia/DPAC data. Planets: JPL approximate positions.
             v1: doi.org/10.5281/zenodo.17252185 · Jay Rosen, University of Florida.
             Also on this mapping platform: <a className="text-glow-400 underline" href="../wildsight/">WildSight Planner</a> (roadside wildlife-detection planning) and
             the <a className="text-glow-400 underline" href="../public-art/">Public Art Policy Simulator</a> (Chapter 5.5 Art in Public Places planning). <a className="text-glow-400 underline" href="../">All apps</a>.</p>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

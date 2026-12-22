@@ -23,6 +23,9 @@ anchors:
   # v2.0 follows Section 3 (score 1 within 3 km) and declines linearly to 0 at 15 km. See docs/adr/0004.
   access_km:          {full: 3, zero: 15, form: plateau_linear, provenance: "3 Module B; decline distance is design"}
   land_classes:       {public_conservation: 1.0, agricultural: 0.6, residential_pud: 0.1, provenance: "6.6"}
+  # Private land under a conservation easement. 1.0 = the PRD reading (3 Module B lists easements as protected land, which
+  # limits sprawl nearby). Easements usually restrict new buildings, so the app flags them; docs/adr/0016 compares 0.6.
+  private_easement:   {score: 1.0, provenance: "3 Module B; open decision, docs/adr/0016"}
   # Land acquisition cost score: public land scores 1 (transfer/lease, no market purchase); private land is scored on the
   # nearby market price, log-linear from best to worst $/acre (design anchors).
   land_cost_usd_acre: {best: 2000, worst: 40000, form: log_inverse, provenance: "design"}

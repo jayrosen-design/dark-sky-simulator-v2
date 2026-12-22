@@ -35,7 +35,8 @@ export default function EconomicsPanel() {
                   <XAxis dataKey="year" stroke="#a79f88" fontSize={10} />
                   <YAxis stroke="#a79f88" fontSize={10} tickFormatter={(v) => fmtUsd(v)} width={56} />
                   <Tooltip formatter={(v) => fmtUsd(Number(v))} labelFormatter={(l) => `Year ${l}`} contentStyle={{ background: "#0a0f1c", border: "1px solid #2a3a60" }} />
-                  <ReferenceLine y={0} stroke="#f6b44b" />
+                  {/* extendDomain: always show break-even, or a program that never pays back looks as if it does */}
+                  <ReferenceLine y={0} stroke="#f6b44b" ifOverflow="extendDomain" />
                   <Area dataKey="net" stroke="#7cc4ff" fill="#7cc4ff33" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -63,14 +64,14 @@ export default function EconomicsPanel() {
       <Card title="By tariff" right={<span className="text-[11px] text-star-500">A-06 tariff + rate date</span>}>
         {r.byTariff.length === 0 ? <p className="text-xs text-star-500">No tariffed fixtures affected.</p> : (
           <table className="w-full text-xs">
-            <thead className="text-left text-star-500"><tr><th className="font-normal">Tariff</th><th className="font-normal">Rate basis</th><th className="text-right font-normal">kWh/yr</th><th className="text-right font-normal">$/yr</th></tr></thead>
+            <thead className="text-left text-star-500"><tr><th className="font-normal">Tariff</th><th className="pl-2 font-normal">Rate basis</th><th className="pl-2 text-right font-normal">kWh/yr</th><th className="pl-2 text-right font-normal">$/yr</th></tr></thead>
             <tbody>
               {r.byTariff.map((t) => (
                 <tr key={t.tariff} className="border-t border-ink-700 align-top">
                   <td className="py-1">{t.tariff}</td>
-                  <td className="py-1 text-star-300">{t.rateDate}{t.flags.map((f) => <div key={f} className="text-amber-400">⚑ {f}</div>)}</td>
-                  <td className="py-1 text-right tabular-nums">{fmtInt(t.kwhSaved)}</td>
-                  <td className="py-1 text-right tabular-nums">{fmtUsd(t.usdSaved)}</td>
+                  <td className="py-1 pl-2 text-star-300">{t.rateDate}{t.flags.map((f) => <div key={f} className="text-amber-400">⚑ {f}</div>)}</td>
+                  <td className="py-1 pl-2 text-right tabular-nums">{fmtInt(t.kwhSaved)}</td>
+                  <td className="py-1 pl-2 text-right tabular-nums">{fmtUsd(t.usdSaved)}</td>
                 </tr>
               ))}
             </tbody>

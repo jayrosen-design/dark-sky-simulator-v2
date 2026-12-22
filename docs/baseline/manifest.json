@@ -1,0 +1,794 @@
+{
+ "frozen": "2026-12-22",
+ "status": "draft: built from uncommitted changes, so the commit alone does not reproduce it",
+ "commit": "7eca71a9156c1e32e4951e758b1a453a33141706",
+ "uncommitted": [
+  ".gitignore",
+  "Dark_Sky_Simulator_v2_v3_PRD_TRD.md",
+  "README.md",
+  "counties/12001/manifest.yaml",
+  "counties/12075/manifest.yaml",
+  "docs/adr/0008-stargaze-mode.md",
+  "docs/adr/0011-viirs-first-run.md",
+  "docs/adr/0012-step-test-and-ai-tab.md",
+  "docs/adr/0014-siting-water-wetland-exclusion.md",
+  "docs/ai-days-2026/README.md",
+  "docs/demo_script.md",
+  "docs/sanity_check.md",
+  "docs/screenshots/01-overview.jpg",
+  "docs/screenshots/02-ordinance-change.jpg",
+  "docs/screenshots/03-overlay-zones.jpg",
+  "docs/screenshots/04-growth-time-spectral.jpg",
+  "docs/screenshots/05-streetlights.jpg",
+  "docs/screenshots/06-build-mode.jpg",
+  "docs/screenshots/07-3d-view.jpg",
+  "docs/screenshots/08-sites.jpg",
+  "docs/screenshots/09a-all-sky-downtown.jpg",
+  "docs/screenshots/09b-all-sky-rosemary-hill.jpg",
+  "docs/screenshots/10-costs.jpg",
+  "docs/screenshots/11-observatory.jpg",
+  "docs/screenshots/12-land-prices.jpg",
+  "docs/screenshots/13-stargaze.jpg",
+  "docs/screenshots/14-stargaze-report.jpg",
+  "docs/screenshots/15-viirs.jpg",
+  "docs/screenshots/16-trend.jpg",
+  "docs/screenshots/17-ai-overview.jpg",
+  "docs/screenshots/18-ai-change-events.jpg",
+  "docs/screenshots/19-ai-forecast.jpg",
+  "docs/screenshots/20-brief.jpg",
+  "docs/screenshots/21-about.jpg",
+  "docs/screenshots/22-phone.jpg",
+  "docs/v3_funding_onepager.md",
+  "engine/garstang.py",
+  "ingest/landscape.py",
+  "ingest/usaspending.py",
+  "ml/growth.py",
+  "ml/trends.py",
+  "pipeline/build.py",
+  "pipeline/encode.py",
+  "pipeline/sanity.py",
+  "pipeline/viirs_mode.py",
+  "publicart/README.md",
+  "publicart/build.py",
+  "publicart/calls.yaml",
+  "publicart/cip.yaml",
+  "publicart/docs/adr/0001-public-art-policy-simulator.md",
+  "publicart/docs/adr/0003-arts-funding-index.md",
+  "publicart/docs/adr/0004-florida-catalog.md",
+  "publicart/docs/adr/0005-public-buildings.md",
+  "publicart/facilities.py",
+  "publicart/florida.py",
+  "publicart/registry.yaml",
+  "publicart/seed.yaml",
+  "publicart/tests/test_build.py",
+  "publicart/tests/test_facilities.py",
+  "publicart/tests/test_florida.py",
+  "publicart/tests/test_grants.py",
+  "seed/econ_defaults.yaml",
+  "seed/mcda_defaults.yaml",
+  "tests/test_data_contracts.py",
+  "tests/test_engine.py",
+  "web/dark-sky/index.html",
+  "web/index.html",
+  "web/src/App.tsx",
+  "web/src/components/About.tsx",
+  "web/src/components/AiPanel.tsx",
+  "web/src/components/BriefPanel.tsx",
+  "web/src/components/BuildTray.tsx",
+  "web/src/components/CostHud.tsx",
+  "web/src/components/EconomicsPanel.tsx",
+  "web/src/components/FixtureIcon.tsx",
+  "web/src/components/MapView.tsx",
+  "web/src/components/ObservatoryPanel.tsx",
+  "web/src/components/ScenarioPanel.tsx",
+  "web/src/components/SitesPanel.tsx",
+  "web/src/components/SkyDome.tsx",
+  "web/src/components/StargazePanel.tsx",
+  "web/src/data/load.ts",
+  "web/src/engine/brief.ts",
+  "web/src/engine/colors.ts",
+  "web/src/engine/econ.ts",
+  "web/src/engine/field.ts",
+  "web/src/engine/mcda.ts",
+  "web/src/engine/spots.ts",
+  "web/src/engine/types.ts",
+  "web/src/index.css",
+  "web/src/publicart/App.tsx",
+  "web/src/publicart/KpiHud.tsx",
+  "web/src/publicart/MapView.tsx",
+  "web/src/publicart/TimeBar.tsx",
+  "web/src/publicart/engine/catalog.ts",
+  "web/src/publicart/engine/conservation.ts",
+  "web/src/publicart/engine/economics.ts",
+  "web/src/publicart/engine/equity.ts",
+  "web/src/publicart/engine/facilities.ts",
+  "web/src/publicart/engine/ledger.ts",
+  "web/src/publicart/map/ArtLayer.ts",
+  "web/src/publicart/map/meshes.ts",
+  "web/src/publicart/model.ts",
+  "web/src/publicart/panels/ActivityPanel.tsx",
+  "web/src/publicart/panels/ArtCard.tsx",
+  "web/src/publicart/panels/BriefPanel.tsx",
+  "web/src/publicart/panels/ConservationPanel.tsx",
+  "web/src/publicart/panels/EconomicsPanel.tsx",
+  "web/src/publicart/panels/EquityPanel.tsx",
+  "web/src/publicart/panels/FloridaCatalog.tsx",
+  "web/src/publicart/panels/PlacePanel.tsx",
+  "web/src/publicart/panels/PolicyPanel.tsx",
+  "web/src/publicart/panels/StaffPanel.tsx",
+  "web/src/publicart/state.ts",
+  "web/src/publicart/test/catalog.test.ts",
+  "web/src/publicart/test/facilities.test.ts",
+  "web/src/publicart/test/models.test.ts",
+  "web/src/publicart/types.ts",
+  "web/src/shared/map/CameraPad.tsx",
+  "web/src/shared/map/maplibre.ts",
+  "web/src/shared/map/navigation.ts",
+  "web/src/shared/map/terrain3d.ts",
+  "web/src/shared/pdf.ts",
+  "web/src/shared/share.ts",
+  "web/src/shared/sky.ts",
+  "web/src/shared/ui.tsx",
+  "web/src/state/model.ts",
+  "web/src/state/stargaze.ts",
+  "web/src/state/store.ts",
+  "web/src/state/viirs.ts",
+  "web/src/test/changes.test.ts",
+  "web/src/test/fixtures.ts",
+  "web/src/test/requirements.test.ts",
+  "web/src/test/sky.test.ts",
+  "web/src/test/stargaze.test.ts",
+  "web/src/wildsight/MapView.tsx",
+  "web/src/wildsight/TrafficPanel.tsx",
+  "web/vite.config.ts",
+  "analysis/calibration/",
+  "analysis/growth_benchmark/",
+  "analysis/monthly_change/",
+  "analysis/multiple_scattering/",
+  "docs/accessibility.md",
+  "docs/adr/0016-siting-sensitivity-export-easements.md",
+  "docs/adr/0017-reference-site-positions.md",
+  "docs/adr/0018-monthly-change-experiment.md",
+  "docs/adr/0019-stargaze-covers-all-land.md",
+  "docs/adr/0020-screen-public-readings.md",
+  "docs/adr/0021-calibration-benchmark.md",
+  "docs/adr/0022-multiple-scattering-check.md",
+  "docs/adr/0023-growth-forecast-benchmark.md",
+  "docs/adr/0024-real-stars-and-planets.md",
+  "docs/adr/0025-earth-curve.md",
+  "docs/adr/0026-county-onboarding.md",
+  "docs/adr/0027-digital-twin.md",
+  "docs/adr/0028-saved-scenarios-without-a-server.md",
+  "docs/adr/0029-outside-ballfields-coast-resampling.md",
+  "docs/alachua/",
+  "docs/brief.css",
+  "docs/data-gaps.md",
+  "docs/hosting-options.md",
+  "docs/levy/",
+  "docs/methods/",
+  "docs/observing/",
+  "docs/onboarding-a-county.md",
+  "docs/policy-5.3.7/",
+  "docs/release/",
+  "docs/screenshots/23-accuracy.jpg",
+  "docs/screenshots/24-levy.jpg",
+  "docs/screenshots/25-uf.jpg",
+  "docs/uf/",
+  "engine/night.py",
+  "ingest/light_inventory.py",
+  "ingest/sqm.py",
+  "onboarding/",
+  "pipeline/baseline.py",
+  "pipeline/onboard.py",
+  "publicart/counts.yaml",
+  "publicart/docs/adr/0006-spending-model-and-january-demos.md",
+  "publicart/docs/adr/0007-walking-model-counts.md",
+  "publicart/docs/adr/0008-gltf-models.md",
+  "publicart/docs/conservation-evidence.md",
+  "publicart/docs/january-2027/",
+  "publicart/docs/modernizing-deck-notes.md",
+  "publicart/docs/one-pager.html",
+  "publicart/docs/one-pager.pdf",
+  "publicart/docs/state-law-reading-note.md",
+  "publicart/florida_budgets.yaml",
+  "tests/test_calibration.py",
+  "tests/test_docs_numbers.py",
+  "tests/test_growth_benchmark.py",
+  "tests/test_light_inventory.py",
+  "tests/test_monthly_change.py",
+  "tests/test_multiple_scattering.py",
+  "tests/test_onboard.py",
+  "tests/test_reference_sites.py",
+  "tests/test_sqm_import.py",
+  "tools/",
+  "web/public-art/trust-demo.html",
+  "web/src/components/AccuracyPanel.tsx",
+  "web/src/components/LevyPanel.tsx",
+  "web/src/components/UfPanel.tsx",
+  "web/src/engine/evidence.ts",
+  "web/src/engine/levy.ts",
+  "web/src/engine/sensitivity.ts",
+  "web/src/engine/sitingExport.ts",
+  "web/src/publicart/engine/county.ts",
+  "web/src/publicart/engine/proposals.ts",
+  "web/src/publicart/engine/streatery.ts",
+  "web/src/publicart/map/light.ts",
+  "web/src/publicart/map/models.ts",
+  "web/src/publicart/map/sight.ts",
+  "web/src/publicart/panels/CountyPanel.tsx",
+  "web/src/publicart/panels/SixPriorities.tsx",
+  "web/src/publicart/panels/StreateryPanel.tsx",
+  "web/src/publicart/test/demos.test.ts",
+  "web/src/publicart/test/economics.test.ts",
+  "web/src/publicart/test/models3d.test.ts",
+  "web/src/publicart/test/panels.test.ts",
+  "web/src/publicart/test/proposals.test.ts",
+  "web/src/publicart/test/saved.test.ts",
+  "web/src/publicart/test/sight.test.ts",
+  "web/src/publicart/test/talks.test.ts",
+  "web/src/shared/SavedScenarios.tsx",
+  "web/src/shared/map/raster.ts",
+  "web/src/shared/scenarios.ts",
+  "web/src/shared/skydata/",
+  "web/src/shared/stars.ts",
+  "web/src/shared/test/navigation.test.ts",
+  "web/src/shared/test/planets.test.ts",
+  "web/src/shared/test/raster.test.ts",
+  "web/src/shared/test/scenarios.test.ts",
+  "web/src/shared/test/ui.test.ts",
+  "web/src/test/accuracy.test.ts",
+  "web/src/test/baseline.test.ts",
+  "web/src/test/briefs.test.ts",
+  "web/src/test/levy.test.ts",
+  "web/src/test/link.test.ts",
+  "web/src/test/loading.test.ts",
+  "web/src/test/model.test.ts",
+  "web/src/test/saved.test.ts",
+  "web/src/test/siting.test.ts"
+ ],
+ "build": {
+  "version": "2.0.0",
+  "mode": "viirs",
+  "built": "2026-12-22",
+  "mode_note": "VIIRS radiance places private light"
+ },
+ "data_status": {
+  "viirs": {
+   "loaded": true,
+   "note": ""
+  },
+  "fdot_rci341": {
+   "status": "layer_not_published"
+  },
+  "cityworks": {
+   "loaded": false,
+   "error": "POST https://gis.alachuacounty.us/arcgis/rest/services/CityWorks/AlachuaCountyAssets_for_test_site/FeatureServer/0/query failed after 3 attempts: HTTPSConnectionPool(host='gis.alachuacounty.us', port=443): Read timed out. (read timeout=120)"
+  },
+  "calibration": {
+   "sqm_stations": 0,
+   "rmse_mag": null,
+   "tier2": null
+  }
+ },
+ "grids": {
+  "a15": {
+   "west": -83.4,
+   "south": 28.9,
+   "east": -81.4,
+   "north": 30.25,
+   "res_deg": 0.004166666666666667,
+   "nx": 480,
+   "ny": 324,
+   "dx_km": 0.40340065973168593,
+   "dy_km": 0.4638333333333333
+  },
+  "a30": {
+   "west": -83.4,
+   "south": 28.9,
+   "east": -81.4,
+   "north": 30.25,
+   "res_deg": 0.008333333333333333,
+   "nx": 240,
+   "ny": 162,
+   "dx_km": 0.8068013194633719,
+   "dy_km": 0.9276666666666666
+  },
+  "region": {
+   "west": -84.6,
+   "south": 28.2,
+   "east": -81.19999999999999,
+   "north": 31.0,
+   "res_deg": 0.008333333333333333,
+   "nx": 408,
+   "ny": 336,
+   "dx_km": 0.8066014629376748,
+   "dy_km": 0.9276666666666666
+  },
+  "b": {
+   "west": -83.81666666666666,
+   "south": 28.983333333333334,
+   "east": -82.05,
+   "north": 30.650000000000002,
+   "res_deg": 0.008333333333333333,
+   "nx": 212,
+   "ny": 200,
+   "dx_km": 0.8048629444403157,
+   "dy_km": 0.9276666666666666
+  }
+ },
+ "python": "3.12.14",
+ "packages": {
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "shapely": "2.1.2",
+  "lightgbm": "4.7.0",
+  "tifffile": "2026.9.20"
+ },
+ "seed": {
+  "seed/bortle_scale.csv": "e1c92719ca3ed7138255bdd421668bdf9997c7db1820877b573c28c7a405b757",
+  "seed/certification_tier.csv": "c7f1a049a2d7964bec2c6807ac366020a655a2264027968f9579815f5fee0465",
+  "seed/econ_defaults.yaml": "ee5c21c330e81f851b9aa8f6e8f49eea242794b5e1712012847af133efd799d6",
+  "seed/engine_defaults.yaml": "cdae2a80e30325424a7be0304c97383774f7fc84f1380716a1a7c01b2aa75c06",
+  "seed/fixture_catalog.yaml": "6dedaf1e3fb05d612d9a4b4de97acb6313f35b51dd77a2dfaa6afb496fb4c106",
+  "seed/mcda_defaults.yaml": "ec37934cf285769c685cd975204f7ef8208db624e7c5d203e14f1153ac5afd29",
+  "seed/overlay_rules.yaml": "4971997b777292af67a0ce28e6be29aed428a4cdc8b3c8fe51f72a28ab2a88a8",
+  "seed/presets.yaml": "82e408759408653e75bb1fa7e5228eaf4d04133d20cc0e038a5fb3f664570d55",
+  "seed/spd_class.csv": "56b63daa000169d434fbb509563cff39a95964d886db4dbbe9110417ee07451f",
+  "counties/12001/manifest.yaml": "6e6f7fc71f29f2f1967ccbd4b848727a19a09676422a23d6a115bc74fa4a4988",
+  "counties/12007/manifest.yaml": "6a0806b32cd5e168e4ef4a0809560d07e5f39faa8192c14eefe40c8152113bbb",
+  "counties/12019/manifest.yaml": "23c45c28f2be73db540deb10926dd22855fb175971bfa2c01b5479aa5937745c",
+  "counties/12041/manifest.yaml": "d7e03e421f6209903e1e965565cbd2fbfdc29474bc03d1b2ab5757ded37f69b3",
+  "counties/12075/manifest.yaml": "e6af5b5a1584922a3378217b0100796f19e6c0696e080b7d30e9ff57aa61ce0e",
+  "counties/12083/manifest.yaml": "cb2dd22b0d35348cef211db5887ae935eb2f4f63b6fb532ad891f4af19816136",
+  "counties/12107/manifest.yaml": "31c36982e1e5affe22a22dc3b13e095e3bfcfd294ba9d1192dd133f4c21327bb",
+  "counties/12125/manifest.yaml": "9f0c08728f27bdd4f869575b74422184de3337c76d7606736e1aa30d7c2e7b13",
+  "counties/region/manifest.yaml": "072d671bd07a3a2a3c4f7abaf114349cb9b153983903ff5e9a69c26fa31d04a9"
+ },
+ "inputs": {
+  "aqueduct2080_408x336.npz": {
+   "fetched": "2026-10-20",
+   "bytes": 25130,
+   "sha256": "de2261841ac9e3396858f709cde25438f287ca4367753b98af57df04142e4c88"
+  },
+  "census_block_groups.json": {
+   "fetched": "2026-09-26",
+   "bytes": 511464,
+   "sha256": "bedad2036a86287bdf7a106c09b94795cd8876f953d13cdfb3d423f145a42116"
+  },
+  "census_counties.json": {
+   "fetched": "2026-09-26",
+   "bytes": 108856,
+   "sha256": "df659d6c8a2f5865a1628bb031ed4a4dd5cd7b0ec82dc8aed0b0c7ae4774d9ce"
+  },
+  "census_county_subdivisions.json": {
+   "fetched": "2026-09-26",
+   "bytes": 221274,
+   "sha256": "459eb4155e02ef820084d9f48df1715bf3a1cce024f5873e52559c31eb319b31"
+  },
+  "census_major_roads.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1273323,
+   "sha256": "a5f0c41da1b117b8427634e241f8d4d89a603e7945df2957961b4c3ca06260f1"
+  },
+  "census_places.json": {
+   "fetched": "2026-09-26",
+   "bytes": 648594,
+   "sha256": "bccbdd54bea07738319a176e82c961cccc2f0c5cb25eb0394f83706454ddc1dc"
+  },
+  "dem_3dep_408x336.npy": {
+   "fetched": "2026-09-26",
+   "bytes": 548480,
+   "sha256": "7417d994b8f06a660190465a51c2e86ae47a4ba52f0a38a218ae46c38999c37d"
+  },
+  "fema_sfha_408x336/t_120_150.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "b7ff8e8db6d5eba3e415ddf7af0b30de38c7079a89d55e0682cd7f3ec2e1983b"
+  },
+  "fema_sfha_408x336/t_120_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "a97b3bf0919aca7b60726f6d407d99c8a1eda7bf715f0d45ddff5f0da83f35f3"
+  },
+  "fema_sfha_408x336/t_120_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "e559933bcd4de0c2614b7a34fdcfa2a43780dc26f3803480d1b4b8133af54871"
+  },
+  "fema_sfha_408x336/t_120_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "3149daa75ef158c2d4ae86cb33109c7d38eda320950692c30d77057bb0f7f93e"
+  },
+  "fema_sfha_408x336/t_120_270.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "d35c0c9dca505e60df60c333503b647f33a6aab1906700e6d3d6d80c4fcede05"
+  },
+  "fema_sfha_408x336/t_120_300.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "d1a06c0f1095811c76a46a17a9a925647b3ea96af9f6b6a2a8ed2abd1265539d"
+  },
+  "fema_sfha_408x336/t_150_150.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "62d314b654cc35c6bf8cc1c619aa01fbee5b65c6b2ebe68e4f8c1799b9c3e38e"
+  },
+  "fema_sfha_408x336/t_150_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "40e3e117d118187106aee5d860a8b3a2c49950c4d6b124b5d7bf0b6c30dc0bdc"
+  },
+  "fema_sfha_408x336/t_150_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "1323f3ed446e2cda712e8edefa64bebd6cab42fc5cc3ee9b5c2dd19384f87a07"
+  },
+  "fema_sfha_408x336/t_150_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "523781ae534bf9342ebc1cf5b7a867eaa810b3e87746277409168f3813b04222"
+  },
+  "fema_sfha_408x336/t_150_270.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "35c69ac45030f68ccbdfe0e68073224cd1ee8667e44edd1d700931a2999e16fb"
+  },
+  "fema_sfha_408x336/t_150_300.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "df22a5acc9a39c2e3e7b41abd6701f07bd265181047617bc9e66fd9f29de99d7"
+  },
+  "fema_sfha_408x336/t_180_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "322fa44d0212e48b3378a06f10d912d39f2a43644695edb9b79b1ac25575cbcd"
+  },
+  "fema_sfha_408x336/t_180_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "a5173c8276dbc9da7bc5349cc9ac7e738f3c347600922a6b7df8410e804198f3"
+  },
+  "fema_sfha_408x336/t_180_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "a663451dcea532760d60c86e6386eeb658c131b799f2470e0ce710c7f5e6b655"
+  },
+  "fema_sfha_408x336/t_180_270.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "06ac0b8315aad673a219090628ef25a53c511871df08a7127a6dce0d70901544"
+  },
+  "fema_sfha_408x336/t_180_300.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "c1f17faf060e590a671fbe750fec1abddb12eed0edac63761cc9a772d3ba9366"
+  },
+  "fema_sfha_408x336/t_210_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "685c3fc1172e6f4648f9311abf5285dfa30c71414aa9fb7a442d08c234f7e171"
+  },
+  "fema_sfha_408x336/t_210_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "bb44b553fb1c389b433669249d750ef24fc8c810918ba92c7031df282ba71446"
+  },
+  "fema_sfha_408x336/t_30_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "4701905eb83e81f11ce85bb65e4c85ae7f6b826c7734d16ceb77be1203b41090"
+  },
+  "fema_sfha_408x336/t_30_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "cb25609d677d542ace62a8d4ee81eb5658c985c91d2a6b9b51d7055f73128fb8"
+  },
+  "fema_sfha_408x336/t_60_150.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "dca2e23401d0d7f905e92fc8baeccb55811f94cbfb365f7440f6c723804c4633"
+  },
+  "fema_sfha_408x336/t_60_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "4a6df747da4167abcb81b4f3fa809aa10697196ed61da1bf3ef25bfe2fb7c283"
+  },
+  "fema_sfha_408x336/t_60_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "73d1b9ec2e560891f4a35540dabe76088ebb18b098e51ea32e2d56538dbc335f"
+  },
+  "fema_sfha_408x336/t_60_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "93cdbb79997931a43a03c3e0c1b177086b14d4e797fc75397a8abcff6188e165"
+  },
+  "fema_sfha_408x336/t_90_150.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "562965d13e99070920a92fc07cb8a8f297985bdb4c099c2302deae35048ba372"
+  },
+  "fema_sfha_408x336/t_90_180.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "301158623b9d7d1992ba4052b44acb8298a62ae1655a5722bac3aab8d8b6babd"
+  },
+  "fema_sfha_408x336/t_90_210.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "d317e7c861026d06c7cdc300dce274fd50241df3927791c7059a070eb7c1eaa0"
+  },
+  "fema_sfha_408x336/t_90_240.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "2874fd822846ac534aa1955d1213bc6e2e7a54c84d074a860f875e5891d0c9b1"
+  },
+  "fema_sfha_408x336/t_90_270.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "a8863a2394e4b7f457b8813033db89326012d17df927b20d2617f5767ebb3ead"
+  },
+  "fema_sfha_408x336/t_90_300.npy": {
+   "fetched": "2026-10-20",
+   "bytes": 3728,
+   "sha256": "7906082b2102bae4389bdf160acfd3161cf8a36cb41e6565e0fc60a5aee48f4c"
+  },
+  "fnai_conservation_lands.json": {
+   "fetched": "2026-09-26",
+   "bytes": 2010825,
+   "sha256": "8845a2a78aebe7e2b99e28be4ad68e33134658433f2e5ddf0c283f97f03f0eaa"
+  },
+  "globe_at_night_m83.400_28.900_m81.400_30.250.json": {
+   "fetched": "2026-09-26",
+   "bytes": 56956,
+   "sha256": "67d7ed4b7fffedc383ddc525a0b01d8ca8e06520b0c199fb01ec3934d9a2c3a2"
+  },
+  "ingest_report.json": {
+   "fetched": "2026-10-19",
+   "bytes": 797,
+   "sha256": "7b0d2de2a5783ea4706b03462c8b7a0c071b33413986631d1f0fe05f0007f33b"
+  },
+  "inv_cityworks.json": {
+   "fetched": "2026-09-26",
+   "bytes": 268,
+   "sha256": "f86f5f7aea56ce603ceb753fe057f798f11c38492bc96856986dd7c56a5165e4"
+  },
+  "inv_fdot_rci341.json": {
+   "fetched": "2026-09-26",
+   "bytes": 661,
+   "sha256": "07655173bd8244d36d8b7e8aaaf43d7f5d6ec8805d7a869841b896bd9d13a63e"
+  },
+  "inv_osm_m83.400_28.900_m81.400_30.250.json": {
+   "fetched": "2026-09-26",
+   "bytes": 154198,
+   "sha256": "e9254b44d7947d1384cf0b2a6ea877f040e66cad995c3b332369706adbc13114"
+  },
+  "inv_socrata_gnv.json": {
+   "fetched": "2026-09-26",
+   "bytes": 63893,
+   "sha256": "aac259470eba9a15182c4a5d32f3cdde441e21e5604518d315f541177362de40"
+  },
+  "nlcd2021_408x336.npz": {
+   "fetched": "2026-10-20",
+   "bytes": 424512,
+   "sha256": "ebfc73bd2a33c76d84631c7c1066ff588ad339025913621fad424638b41a9a89"
+  },
+  "osm_roads_m83.400_28.900_m81.400_30.250.json": {
+   "fetched": "2026-09-26",
+   "bytes": 19307649,
+   "sha256": "aa6c7ff8f175dd40c86dc39e53c4f5c929ab5c53cf677e501da07a1a665dbb95"
+  },
+  "osm_sports_m83.400_28.900_m81.400_30.250.json": {
+   "fetched": "2026-09-26",
+   "bytes": 239074,
+   "sha256": "92d6d9a2c8acd7af59257f794118ae51801ad8020284795a9493d2fcd63336c8"
+  },
+  "parcels_co11.json": {
+   "fetched": "2026-09-26",
+   "bytes": 2261611,
+   "sha256": "eeebdc45946c0b7bc14e173573473431bae2a6eec60ca68923812df7dfa955b7"
+  },
+  "parcels_co14.json": {
+   "fetched": "2026-09-26",
+   "bytes": 489826,
+   "sha256": "282174d260afe1a235a20c3bc8039953f1df29829609ea7e036cee32e15b8743"
+  },
+  "parcels_co22.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1603022,
+   "sha256": "d4be6169e1cfde0888c4dddfea2a7e1ef3524ef1dd24105f89b412f1ce336386"
+  },
+  "parcels_co25.json": {
+   "fetched": "2026-09-26",
+   "bytes": 579721,
+   "sha256": "e7860806d64ea207ae81ae881ebedcb7a938b45390e35710a6a1b9c6ab636db9"
+  },
+  "parcels_co31.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1046931,
+   "sha256": "4e979abd5b90c81d4009a3652f933273d3ca895aefab888d204ea1e6ae6e4b58"
+  },
+  "parcels_co34.json": {
+   "fetched": "2026-09-26",
+   "bytes": 707115,
+   "sha256": "18e4dbb91ee1e63d95aae2b6640f81832d8e96dfefbbdc025f56c14a12cbf141"
+  },
+  "parcels_co44.json": {
+   "fetched": "2026-09-26",
+   "bytes": 558920,
+   "sha256": "a2307e6939063f31d004c36a9a4e6ed164ab5b63161d8012a572eff31da466ee"
+  },
+  "parcels_co48.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1609208,
+   "sha256": "49f5e633aac7f87881aaed05c3c2fc3da6027dfa9898cf3481652d64b213d4f0"
+  },
+  "parcels_co50.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1064197,
+   "sha256": "eedb6acc97e2ee4106c4ca14f1b99f59069c9f416503c989181dba8b4c784086"
+  },
+  "parcels_co71.json": {
+   "fetched": "2026-09-26",
+   "bytes": 1978722,
+   "sha256": "644b2064a75947f35d1f91a65ba4bfecf1828221bbdd04b9d95a7ab9261c2646"
+  },
+  "parcels_co73.json": {
+   "fetched": "2026-09-26",
+   "bytes": 427148,
+   "sha256": "7036d896d801ef44cab3b3db1a5913322ea9e0d3cafa1c70da8281043dd255e3"
+  },
+  "viirs_408x336_2012.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 605215,
+   "sha256": "4f856b9b1bbc8908a4e2ad8aa5a2418bb21a09c1082cdd76d28277e71ac5411f"
+  },
+  "viirs_408x336_2013.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 606611,
+   "sha256": "85270aa069119ff9d1e461149a39680973facdfd94d951423bc9e314b08e4ce2"
+  },
+  "viirs_408x336_2014.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 604859,
+   "sha256": "39b247773cdd159b0334cc807e7b6adf9d84f0013e2617499f52aa944b540a5f"
+  },
+  "viirs_408x336_2015.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 605142,
+   "sha256": "0ebc7fb8bf3b4b565717533769a3be4d0ff8ee6cdc51907a3292657fb7d9b87f"
+  },
+  "viirs_408x336_2016.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 605000,
+   "sha256": "9e9346403d8ab41759aa4dc9ba9282214329435fef9ae2f5cbec71f641399bc5"
+  },
+  "viirs_408x336_2017.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 606616,
+   "sha256": "e8fd6e8fd5872effb643dbd621895491f0bc22815324ede13ae35ba2296aa752"
+  },
+  "viirs_408x336_2018.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 606366,
+   "sha256": "4fef4a361cdb687906f270c60ac05a2815b21dd44ed7e46aac8d9ce129b9be57"
+  },
+  "viirs_408x336_2019.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 612198,
+   "sha256": "e389a86bf166cba94ec90357b55c66a96091975c2a6886b693b6faa83257b483"
+  },
+  "viirs_408x336_2020.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 612864,
+   "sha256": "2c848bab66577c93fcf3ced4c74ba2984658964e75c492968150492bc24f5996"
+  },
+  "viirs_408x336_2021.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 611796,
+   "sha256": "d0759bf690d3114b4ae8a0b14d6a23b2d4b2388711c1d5f95a41ac87e372b2d2"
+  },
+  "viirs_408x336_2022.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 606757,
+   "sha256": "dae310b9ea41806adfce01228925f8ef8cdbbd842d2ab6d47f369571763b901e"
+  },
+  "viirs_408x336_2023.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 607607,
+   "sha256": "cde441419386b019298d021e8d8500b5d2c9fe79c3f7028d981e0345117d513e"
+  },
+  "viirs_408x336_2024.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 604579,
+   "sha256": "04a2b6a90796bcf41684bfa72b9117987513898792815384ae9794ff3aff9214"
+  },
+  "viirs_480x324_2012.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 680931,
+   "sha256": "790e1f0daad5e50472e6dc1797dd81d0b0ea7ee4f9d4bbed618a1b31b25a2712"
+  },
+  "viirs_480x324_2013.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 681526,
+   "sha256": "c7580317fa664d550db10bab47b7f50599fbd0c1ee99c919e7733ffaa19517f1"
+  },
+  "viirs_480x324_2014.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 678728,
+   "sha256": "61921a7d5838db43c56164d639779810aa77ad751cac31fca101396619733e80"
+  },
+  "viirs_480x324_2015.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 677778,
+   "sha256": "88699916b03d5438ea941ad7181a3b40daa54142a549f57e205abcd41fd4fdff"
+  },
+  "viirs_480x324_2016.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 681666,
+   "sha256": "bdbb4054727ab67052b2654d3d0bed45b5f2d14e3a923d91cfa8749e7c6ba655"
+  },
+  "viirs_480x324_2017.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 683320,
+   "sha256": "88cabd734cc6f09d1aac732db051cdda4f82713b530f7f4d19ce375268cbf073"
+  },
+  "viirs_480x324_2018.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 681290,
+   "sha256": "5caaefdaaaa797958dff506bc1390826807750f3f69985123426c3d44e8ffd30"
+  },
+  "viirs_480x324_2019.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 685444,
+   "sha256": "734c9f08a566674e6eabd95cc51dbe31e897699e5d67ee17fe160c23051b856e"
+  },
+  "viirs_480x324_2020.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 686123,
+   "sha256": "9819890fdd78847bada7be41a26efd36d2287666d6234d72d0adb09cdaca81c8"
+  },
+  "viirs_480x324_2021.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 686397,
+   "sha256": "b1da8318be5c035fe10fe5bd04c08c0d6ccc796c128403c8474a6d8a5857402f"
+  },
+  "viirs_480x324_2022.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 682339,
+   "sha256": "ccc40ae1398720479c692d273e7a5027586bb2cc627659d79be7ce01a03db382"
+  },
+  "viirs_480x324_2023.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 681121,
+   "sha256": "5e4be4ee50991a387648528d8d9eb5e9caa7fc7ce888c30810736f71c367b411"
+  },
+  "viirs_480x324_2024.npz": {
+   "fetched": "2026-10-19",
+   "bytes": 679143,
+   "sha256": "b7625288b23692aa1a46654b6eeaf6dad380211a967d1bf38c2a1b0c0a29f26a"
+  }
+ },
+ "package": {
+  "baseline_a15.bin": "59718bc5f9d8631f6328303158df98006fdf00da6cecd2a8b1c1569176c5831b",
+  "baseline_evening_a15.bin": "e72ffe9e93038ba5260482dc1a981fe334ca34dcac622b802b4240ebdf6da14b",
+  "basis_a30.bin": "3ade7936f00c8141920e626e21246b0d8f8f3b307a402b4686694cffee91c8fd",
+  "counties.geojson": "600f286df63360d3080aab2bebc548bae918b507b0d76f537b2d3d0965311927",
+  "county_a15.bin": "6dade399d70941f22713335b424b6c49a6a89d2061ededed7af842c44bbca6f1",
+  "engine.json": "06ab649669feb67bc7119c44ca83732c3bc897996c371ec461728274e3c31aab",
+  "fixtures_cat_a15.bin": "460148438798e8ccb8af8829103361771b3e0af91ab8ab97e11da59a996f656a",
+  "fixtures_surveyed.geojson": "9d2386774f9b82b94dfae7da86da5b4c35d37bf962d8808308932400384ff87b",
+  "growth_a30.bin": "d3077d91296ad27d73fccc58ea080866f2a04caececaa48c7bab5be056363bc3",
+  "land_parcels.json": "8afc0870cc990ce4523c651bd2ec696031a276a7936f289bf0646446619effa6",
+  "mcda_b.bin": "3d269bd2e9c4774486707d983f2927b0cd2ef318c5fe3b61389d2110585133b4",
+  "mcda_b_county.bin": "04658cd269cfe3ccccc192d77f670b5589546a1ff6370e9fc7c75e08e9e7aa54",
+  "sports_venues.geojson": "e8c202edf0c23d1c08f4c8569beba56d10d38c76816c38ddd78f2c0281fea2f4",
+  "stargaze_b.bin": "66e4b620c1c9cc6d2792a41a0a74cb4807f6364e104ad1e677c712bd5d9893c8",
+  "stargaze_b_codes.bin": "78f0d08acb469b3e0fae31dd9da502a5d90c07d131022405309f6a30dbb1b260",
+  "towns.geojson": "19b6aea3004b47a7013db30e781c89f5e2a07425d960c378d7d08dc3d0bfa79a",
+  "viirs_a15.bin": "2bfc19d8f9d9d676949748cf4d424b9923a18508020f48a1f010911191d76d94",
+  "viirs_trend_a15.bin": "40f8d15da343c6ddcfa32957b3fb6512849d90af2dc423f66e0cc935e4363a64"
+ }
+}

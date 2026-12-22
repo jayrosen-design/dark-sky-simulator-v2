@@ -790,7 +790,7 @@ Every connector in `dss-ingest` maps to one row below. URLs marked (corpus) were
 | Reference | URL | Use |
 | --- | --- | --- |
 | ILLUMINA v2 (Aubé et al.) skyglow model | https://github.com/aubema/illumina | Tier 2 engine |
-| Garstang 1986/1989 and Cinzano et al. 2000 | https://doi.org/10.1086/131745 ; https://doi.org/10.1046/j.1365-8711.2000.03562.x | Tier 1 kernel |
+| Garstang 1986/1989 and Cinzano et al. 2000 | https://doi.org/10.1086/131768 ; https://doi.org/10.1046/j.1365-8711.2000.03562.x | Tier 1 kernel |
 | Sánchez de Miguel et al. 2021, hidden blue in VIIRS | https://doi.org/10.3390/rs13163311 | `viirs_cf` factors |
 | Kyba et al. 2023, citizen-science sky brightening 9.6%/yr | https://doi.org/10.1126/science.abq7781 | Trend prior |
 | IES TM-15-11 (BUG ratings) and RP-8 (roadway lighting) | https://store.ies.org/ | `shielding_class` definitions, design levels |

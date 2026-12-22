@@ -19,7 +19,9 @@ params:
 tariffs:
   # A-06: every money output carries the tariff and rate date used.
   GRU:     {type: energy, usd_per_kwh: 0.09,    dimming_savings: true,  rate_date: "assumption (no tariff sheet loaded)", provenance: corpus, ref: "6.4 GRU commercial ~$0.09/kWh assumption"}
-  Duke:    {type: energy, usd_per_kwh: 0.07541, dimming_savings: true,  rate_date: "LS-1 variable, per [ECON-DIM]", provenance: corpus, ref: "6.4 [ECON-DIM]"}
+  Duke:    {type: energy, usd_per_kwh: 0.07541, dimming_savings: false, rate_date: "LS-1 variable, per [ECON-DIM]", provenance: corpus, ref: "6.4 [ECON-DIM]; no credit for dimming: FPSC order PSC-2023-0353-TRF-EI bills only metered accounts for actual use, in an 18-month pilot"}
+  # LS-1 checked 2026-12-21: the 2026 factors add up to about $0.080/kWh (sheet 6.280 effective 2026-09-01 plus riders; one rider was still
+  # a proposal), and they change again in January 2027. Left at the study's value until someone reads the current sheet.
   Clay:    {type: deemed, usd_per_fixture_month_small: 7.10, usd_per_fixture_month_large: 10.35, dimming_savings: false, rate_date: "Schedule L, per [ECON-DIM]", provenance: corpus, ref: "6.4; deemed-kWh fixtures return $0 dimming savings (flagged)"}
   CFEC:    {type: deemed_daily, usd_per_day_tiers: [0.343, 0.554, 0.781], dimming_savings: false, rate_date: "outdoor lighting daily rate, per [ECON-DIM]", provenance: corpus, ref: "6.4"}
   generic: {type: energy, usd_per_kwh: 0.10,    dimming_savings: true,  rate_date: "generic fallback", provenance: corpus, ref: "6.4 generic $0.10/kWh"}

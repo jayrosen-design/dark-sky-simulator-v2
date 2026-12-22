@@ -1,0 +1,3 @@
+row_id,owner,jurisdiction,count,lamp_type,watts,kelvin,shielding,billing_class,usd_per_light_month,metered,controls,location_type,lat,lon,place,last_changed,as_of,source,may_publish,notes
+EXAMPLE-1,Example Electric Cooperative,Unincorporated Levy County,40,HPS,150,,partly,Outdoor light flat rate,12.50,no,dusk to dawn,area,,,"Example Road, 2 miles",2014,2026-12-01,billing list,totals only,"Made-up example: one row can be a group of lights. last_changed is the year or month these lamps were installed or last replaced. Delete it"
+EXAMPLE-2,unknown,Chiefland,1,LED,unknown,4000,full,unknown,unknown,unknown,unknown,surveyed,29.47500,-82.86000,Pole 123,2025-06,2026-12-01,site visit,yes,"Made-up example: one light with a known position. Unknown is a fine answer. Delete it"

@@ -1,7 +1,7 @@
 // Module A economics (PRD 3 outputs table, seed 6.4). Public fixtures carry CAPEX, energy and O&M; private
 // fixtures replaced with a catalog card are costed separately as owner-borne cost (no corpus value for a generic
 // private retrofit, so those are counted but not costed). A-06: every money figure carries its tariff and rate date.
-import type { EngineData, SpdCode } from "./types";
+import type { EngineData, SpdCode, TariffDef } from "./types";
 import { catalogCard, slotOf, type CohortState, type StockState } from "./scenario";
 
 export interface TariffLine {
@@ -89,13 +89,19 @@ export function economics(e: EngineData, affected: StockState[]): EconResult {
     nodes += dimmedShare * n;
     kBase += kb; kScn += ks; kRetro += kb - kFix;
     for (const [name, share] of Object.entries(st.stock.tariff)) {
-      const t = T[name];
-      const line = lines.get(name) ?? { tariff: name, rateDate: t.rate_date, kwhSaved: 0, usdSaved: 0, flags: [] };
+      const t: TariffDef | undefined = T[name];
+      const line = lines.get(name) ?? { tariff: name, rateDate: t?.rate_date ?? "no rate on file", kwhSaved: 0, usdSaved: 0, flags: [] };
       const retro = (kb - kFix) * share;
       const dim = (kFix - ks) * share;
       line.kwhSaved += retro + dim;
-      if (t.type === "energy") {
+      if (!t) {
+        // Unknown owner or rate (JAY-28): the energy is saved, but nobody can say whose bill falls, so it is worth $0 here.
+        const f = "no rate on file: bill saving counted as $0";
+        if (!line.flags.includes(f)) line.flags.push(f);
+      } else if (t.type === "energy") {
         line.usdSaved += (retro + (t.dimming_savings ? dim : 0)) * (t.usd_per_kwh ?? 0);
+        const f = "unmetered lights are billed dusk to dawn: dimming returns $0";
+        if (!t.dimming_savings && dim > 0 && !line.flags.includes(f)) line.flags.push(f);
       } else {
         // Deemed tariffs bill a flat charge per fixture; the LED rate class is not loaded, so the retrofit
         // saving is valued at the generic $/kWh and dimming earns $0 (PRD 3 Energy savings row).

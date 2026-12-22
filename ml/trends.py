@@ -122,6 +122,33 @@ def residual_noise(stack: np.ndarray, lit: np.ndarray, common: np.ndarray | None
     return np.sqrt(np.sum((m1 @ y) ** 2, axis=0) / (n - 2))
 
 
+def carry_over(stack: np.ndarray, lit: np.ndarray, common: np.ndarray | None) -> float:
+    """How much of one year's deviation from a cell's line returns the next year (median lag-1 correlation of the residuals).
+    Independent years give about -0.16 with 13 values, not 0, because the line has been fitted."""
+    return _lag1(np.log(np.maximum(stack[:, lit], FLOOR)) - (0 if common is None else np.asarray(common)[:, None]))
+
+
+def _lag1(y: np.ndarray) -> float:
+    r = _designs(y.shape[0], 3)[0] @ y
+    return float(np.median((r[1:] * r[:-1]).sum(axis=0) / (r**2).sum(axis=0)))
+
+
+def false_rate_with_memory(noise: np.ndarray, carry: float, n: int = 13, sims: int = 100_000, **kw) -> float:
+    """Share of cells without a step that the detector flags when noise carries over from year to year as measured
+    (`critical_f` assumes it doesn't). First-order autoregressive noise, with the real mix of noise levels. The measured
+    carry-over includes real gradual change, so this is an upper estimate."""
+    rng = np.random.default_rng(2)
+    z = rng.standard_normal((n, sims))
+    m1, lags = _designs(n, 3)[0], np.abs(np.subtract.outer(np.arange(n), np.arange(n)))
+    lo, hi = 0.0, 0.99
+    for _ in range(12):                                     # the carry-over grows with phi, so bisect
+        phi = (lo + hi) / 2
+        y = np.linalg.cholesky(phi**lags) @ z
+        lo, hi = (phi, hi) if _lag1(y) < carry else (lo, phi)
+    y *= rng.choice(noise, sims) / np.median(np.sqrt(((m1 @ y) ** 2).sum(axis=0) / (n - 2)))
+    return float((step_change(np.arange(n), 20 * np.exp(y)[:, None, :], **kw)[0] != 0).mean())
+
+
 def detection_rates(noise: float, n: int = 13, steps=(-0.3, 0.5), at: int = 7, sims: int = 20_000, **kw) -> dict:
     """Share of simulated pixels (a straight line plus Gaussian noise of this size, with or without a step at index
     `at`) that the detector flags: the false-alarm rate and its power for each step size."""
@@ -147,5 +174,8 @@ def trend_rasters(years, stack):
     noise = residual_noise(stack, lit, common)
     meta["noise_pct"] = {q: round(float(np.percentile(noise, p)) * 100, 1) for q, p in (("p25", 25), ("median", 50), ("p75", 75))}
     meta["detection_at_median_noise"] = detection_rates(float(np.median(noise)), len(years))
+    carry = carry_over(stack, lit, common)
+    meta["carry_over"] = round(carry, 2)
+    meta["expected_false_with_memory"] = round(false_rate_with_memory(noise, carry, len(years)) * meta["n_lit"])
     return {"slope": theil_sen_log_slope(years, stack), "pct_change": pct_change(stack),
             "step_year": sy, "step_pct": sp, "step_f": f, "step_meta": meta}

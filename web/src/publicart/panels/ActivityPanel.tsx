@@ -52,11 +52,11 @@ export default function ActivityPanel({ m, agents, setAgents }: { m: Model; agen
         </ul>
       </Card>
       <Card title="Walking and biking model">
-        <p className="text-xs text-star-300">People on foot or bike per day are a proxy from nearby destinations, transit service, rail-trails and residents, with one fit to the City's
-          {` ${pm.n_counters}`} 2025 bike/ped counters (fit R² {pm.r2_log} on a log scale; leave-one-out error: typically ×{pm.loo_median_factor}, worst ×{pm.loo_max_factor}).
-          Treat the walking numbers as rough.</p>
-        <table className="mt-1 w-full text-[11px]"><thead className="text-star-500"><tr><th className="text-left font-normal">Counter</th><th className="text-right font-normal">Counted</th><th className="text-right font-normal">Model</th></tr></thead>
-          <tbody>{pm.counter_vs_model.map(([s, c, mo]) => <tr key={s} className="border-t border-ink-700"><td className="pr-1 text-star-300">{s}</td><td className="text-right tabular-nums">{fmtInt(c)}</td><td className="text-right tabular-nums">{fmtInt(mo)}</td></tr>)}</tbody>
+        <p className="text-xs text-star-300">Trails use the nearest count. Streets use an estimate from nearby destinations, buses and residents, scaled to the {pm.error.all.n} places
+          with a count (City 2025, FDOT 2020 to 2022). To test it, each place was predicted from the others: on {pm.error.trail.n} trails it was typically off by a factor of {pm.error.trail.typical.toFixed(1)},
+          and on {pm.error.street.n} streets by a factor of {pm.error.street.typical.toFixed(1)} (worst {pm.error.street.worst.toFixed(1)}). With so few street counts, use street numbers to compare places, not as a head count.</p>
+        <table className="mt-1 w-full text-[11px]"><thead className="text-star-500"><tr><th className="text-left font-normal">Place</th><th className="text-right font-normal">Counted a day</th><th className="text-right font-normal">Predicted without it</th></tr></thead>
+          <tbody>{pm.places.map(([s, by, c, mo, trail]) => <tr key={s} className="border-t border-ink-700"><td className="pr-1 text-star-300">{s}<span className="text-star-500"> · {trail ? "trail" : "street"} · {by}</span></td><td className="text-right tabular-nums">{fmtInt(c)}</td><td className="text-right tabular-nums">{fmtInt(mo)}</td></tr>)}</tbody>
         </table>
       </Card>
     </div>

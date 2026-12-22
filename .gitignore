@@ -11,3 +11,8 @@ web/coverage/
 .vercel/
 # EPAC screenshot analysis: slide images and figures show Google Maps imagery, not ours to republish
 analysis/epac_reconstruction/**/*.png
+# raw sky-meter readings: may hold private observing locations (docs/observing/)
+data_private/
+# presentation tool: its environment and what it builds
+tools/presentations/.venv/
+tools/presentations/out/

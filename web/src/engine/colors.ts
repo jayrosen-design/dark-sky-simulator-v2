@@ -27,7 +27,19 @@ export function skyColor(mag: number): RGB {
 
 export const SKY_LEGEND = SKY_STOPS.map(([m, c]) => ({ mag: m, css: `rgb(${c.join(",")})` }));
 
-// Diverging for change: blue = darker (improvement), red = brighter.
+// The Change map: blue = darker (improvement), orange = brighter, paler = more. The stops are fixed, so two scenarios
+// can be compared by eye, and uneven, so a 0.1 mag change and a 1.5 mag one both show.
+export const CHANGE_MAG = [0, 0.1, 0.3, 0.6, 1, 1.5];
+export const CHANGE_REL = [0, 0.1, 0.25, 0.4, 0.6, 0.75];   // share of the artificial light, for the color bands
+const DARKER = [[36, 60, 130, 0], [36, 66, 146, 120], [44, 108, 200, 190], [70, 165, 235, 215], [140, 215, 250, 225], [225, 245, 255, 235]];
+const BRIGHTER = [[120, 46, 40, 0], [136, 52, 42, 120], [214, 84, 50, 190], [250, 140, 80, 215], [255, 195, 130, 225], [255, 238, 205, 235]];
+export function changeColor(d: number, stops: number[]): [number, number, number, number] {
+  const c = d >= 0 ? DARKER : BRIGHTER, a = Math.min(Math.abs(d), stops[stops.length - 1]);
+  const k = Math.max(1, stops.findIndex((s) => a <= s)), t = (a - stops[k - 1]) / (stops[k] - stops[k - 1]);
+  return c[k].map((v, j) => c[k - 1][j] + (v - c[k - 1][j]) * t) as [number, number, number, number];
+}
+
+// Diverging, for the 13-year satellite trend: blue = less light, red = more.
 export function deltaColor(d: number, max: number): [number, number, number, number] {
   const t = Math.max(-1, Math.min(1, d / max));
   const a = Math.min(1, Math.abs(t) * 1.6) * 220;

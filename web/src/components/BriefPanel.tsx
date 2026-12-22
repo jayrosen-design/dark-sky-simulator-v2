@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { useModel } from "../state/model";
-import { shareUrl } from "../state/store";
+import { shareUrl, useStore } from "../state/store";
 import { A08_SENTENCE, briefFigures, describeParams, exportBrief } from "../engine/brief";
 import { Card, fmtInt } from "./ui";
 
 /** C-04: evidence quality before the number. */
 export function Defensibility() {
   const m = useModel();
+  const setTab = useStore((s) => s.setTab);
   const inv = m.e.inventory;
   const ds = m.e.data_status;
   const row = (k: string, v: string, bad = false) => (
-    <tr className="border-t border-ink-700"><td className="py-1 pr-2 text-star-300">{k}</td><td className={bad ? "text-amber-400" : ""}>{v}</td></tr>
+    <tr className="border-t border-ink-700"><th scope="row" className="py-1 pr-2 text-left font-normal text-star-300">{k}</th><td className={bad ? "text-amber-400" : ""}>{v}</td></tr>
   );
   return (
-    <Card title="Defensibility (C-04)">
+    <Card title="Defensibility (C-04)" right={<button className="text-[11px] text-amber-400" onClick={() => setTab("accuracy")}>Accuracy page</button>}>
       <table className="w-full text-xs">
         <tbody>
           {row("Inventory confidence", `${m.allAcct.confidence.toFixed(2)} (fixture-weighted; ${fmtInt(inv.surveyed_points)} surveyed points, rest modeled)`, true)}
@@ -22,7 +23,7 @@ export function Defensibility() {
           {row("SQM stations used", "none", true)}
           {row("Seed-site sanity fit", `RMSE ${m.e.anchor.rmse_mag.toFixed(2)} mag over ${m.e.anchor.n_sites} corpus values (one global scale; not calibration)`)}
           {row("Globe at Night SQM check", m.e.sanity.globe_at_night.n_sqm && m.e.sanity.globe_at_night.median_residual_sqm !== null
-            ? `${m.e.sanity.globe_at_night.n_sqm} public SQM readings: model − observed median ${m.e.sanity.globe_at_night.median_residual_sqm >= 0 ? "+" : ""}${m.e.sanity.globe_at_night.median_residual_sqm.toFixed(2)} mag, spread ±${m.e.sanity.globe_at_night.mad_sqm!.toFixed(2)} (not fitted; docs/sanity_check.md)`
+            ? `${m.e.sanity.globe_at_night.n_sqm} public SQM readings from ${m.e.sanity.globe_at_night.sqm_places} places: model − observed median ${m.e.sanity.globe_at_night.median_residual_sqm >= 0 ? "+" : ""}${m.e.sanity.globe_at_night.median_residual_sqm.toFixed(2)} mag, spread ±${m.e.sanity.globe_at_night.mad_sqm!.toFixed(2)} (not fitted; docs/sanity_check.md)`
             : "no SQM readings inside the grid")}
           {row("VIIRS 2012–2024", ds.viirs.loaded ? "loaded" : "not loaded (Earth Engine credentials needed)", !ds.viirs.loaded)}
           {row("FDOT RCI 341 (D2)", ds.fdot_rci341.status === "ok" ? "loaded" : "not published at PRD endpoint; modeled on state roads", ds.fdot_rci341.status !== "ok")}
@@ -40,7 +41,7 @@ export function Defensibility() {
             ))}
           </tbody>
         </table>
-        <p className="mt-1 text-star-500">Corpus values: Clear Dark Sky / IDA figures in PRD 6.5 (approximate coordinates, to be verified). Not measurements taken for this project.</p>
+        <p className="mt-1 text-star-500">Corpus values: figures in PRD 6.5, attributed there to Clear Dark Sky and IDA. No published reading was found behind any of them, and none was measured for this project.</p>
       </details>
     </Card>
   );

@@ -5,7 +5,7 @@ Status: accepted · 2026-10-19
 ## Context
 Jay set up a personal Google Cloud project (`dark-sky-simulator`, Earth Engine noncommercial Community tier) and
 signed in, so the VIIRS path ran on real NASA Black Marble VNP46A2 data for the first time: 13 annual medians
-(2012-2024) on both grids, about 25 s per year and grid, every pixel with 180+ clear nights a year. Three problems
+(2012-2024) on both grids, about 25 s per year and grid, most pixels with 180+ clear nights a year (corrected 2026-12-22: 6–29% of lit cells fall below that, down to 27). Three problems
 showed up that the synthetic test data could not reveal.
 
 1. **Double scaling.** The catalog lists a 0.1 scale for `DNB_BRDF_Corrected_NTL`, but Earth Engine serves the band

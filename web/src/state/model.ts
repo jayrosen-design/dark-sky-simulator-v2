@@ -1,6 +1,6 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 import type { EngineData, Mode } from "../engine/types";
-import { account, affectedStates, baselineState, countyStates, evaluateComponents, siteMetrics, stockViirs, viewWindow, type ScenarioParams } from "../engine/scenario";
+import { account, affectedStates, baselineState, countyStates, evaluateComponents, siteMetrics, stockViirs, viewWindow, type ComponentResult, type ScenarioParams } from "../engine/scenario";
 import { combine, sampleGrid, skyFields } from "../engine/field";
 import { economics } from "../engine/econ";
 import { bortleTable } from "../engine/bortle";
@@ -8,7 +8,8 @@ import { useStore } from "./store";
 
 export interface DataPackage {
   e: EngineData;
-  base15: Float32Array;
+  base15: Float32Array;            // today late at night
+  evening15: Float32Array | null;  // today in the evening, with ballfields lit
   basis: Float32Array[] | null; // lazy
   growth30: Float32Array | null;
   fixCat15: Float32Array[] | null; // modeled fixtures per 15" cell: street, commercial, residential, sports
@@ -21,6 +22,16 @@ export const useData = () => {
   if (!d) throw new Error("data not loaded");
   return d;
 };
+
+/** Today's artificial light for a mode and viewing window. No scenario changes it, so it is worked out once. */
+const baseFields = new WeakMap<Float32Array[], Map<string, Float32Array>>();
+function baseField(e: EngineData, basis: Float32Array[], key: string, results: () => ComponentResult[]) {
+  const m = baseFields.get(basis) ?? new Map<string, Float32Array>();
+  baseFields.set(basis, m);
+  let f = m.get(key);
+  if (!f) m.set(key, f = combine(e, basis, results(), "baseFlux"));
+  return f;
+}
 
 /** Everything the panels, map and brief show for one scenario. Pure, so tests can call it directly. */
 export function computeModel(d: DataPackage, params: ScenarioParams, mode: Mode) {
@@ -35,15 +46,13 @@ export function computeModel(d: DataPackage, params: ScenarioParams, mode: Mode)
   const sites = siteMetrics(e, resultsV, growthAt);
 
   let fields = null;
-  if (d.basis) {
+  if (d.basis && d.evening15) {
     const scn = combine(e, d.basis, results, "flux");
-    const bas = combine(e, d.basis, results, "baseFlux");
+    const w = params.view_window;
+    const bas = baseField(e, d.basis, `${mode} ${w}`, () => results);
     const vScn = mode === "V" ? scn : combine(e, d.basis, resultsV, "flux");
-    const vBas = mode === "V" ? bas : combine(e, d.basis, resultsV, "baseFlux");
-    // The 15" baseline map is the late-night sky; in the evening window, scale it by evening/late baseline light.
-    const lateBas = params.view_window === "late" ? null
-      : combine(e, d.basis, evaluateComponents(e, { ...params, view_window: "late" }, "V"), "baseFlux");
-    fields = skyFields(e, d.base15, scn, bas, growthOn ? d.growth30 : null, years, vScn, vBas, lateBas);
+    const vBas = baseField(e, d.basis, `V ${w}`, () => resultsV);
+    fields = skyFields(e, w === "late" ? d.base15 : d.evening15, scn, bas, growthOn ? d.growth30 : null, years, vScn, vBas);
   }
 
   const affected = affectedStates(resultsV);
@@ -63,9 +72,13 @@ export function computeModel(d: DataPackage, params: ScenarioParams, mode: Mode)
 
 export type Model = ReturnType<typeof computeModel>;
 
+// The map, the budget and the open tab all read the model for the same scenario: one run serves them all.
+let latest: { d: DataPackage; params: ScenarioParams; mode: Mode; m: Model } | null = null;
+export function sharedModel(d: DataPackage, params: ScenarioParams, mode: Mode): Model {
+  if (latest?.d !== d || latest.params !== params || latest.mode !== mode) latest = { d, params, mode, m: computeModel(d, params, mode) };
+  return latest.m;
+}
+
 export function useModel(): Model {
-  const d = useData();
-  const params = useStore((s) => s.params);
-  const mode = useStore((s) => s.mode);
-  return useMemo(() => computeModel(d, params, mode), [d, params, mode]);
+  return sharedModel(useData(), useStore((s) => s.params), useStore((s) => s.mode));
 }

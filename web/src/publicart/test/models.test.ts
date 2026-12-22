@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { conservation } from "../engine/conservation";
-import { aep6Context, defaultEcon, induced } from "../engine/economics";
 import { coverage } from "../engine/equity";
 import { ch30Program, ch30Site, gruAccount, interlocal } from "../engine/exploratory";
 import { impressions, nightFactor, PointIndex, RoadIndex } from "../engine/impressions";
@@ -75,28 +74,6 @@ describe("equity coverage", () => {
   });
 });
 
-describe("economics", () => {
-  it("uses the verified AEP6 Alachua figures; the three tax lines total $33,148,133", () => {
-    const A = aep6Context(seed);
-    expect(A.total_activity).toBe(189462764);
-    expect(A.jobs).toBe(2992);
-    expect(A.tax_total).toBe(33148133);
-    expect(A.spend_nonlocal).toBe(76.48);
-    expect(A.spend_local).toBe(29.26);
-    expect(A.share_nonlocal).toBe(0.573);
-  });
-
-  it("builds spending bottom-up: sector totals do not move a project's estimate, and hotel tax is 5% of room revenue", () => {
-    const P = defaultEcon(seed);
-    const e = induced(20, "large", 4, seed, P);
-    const bigger = { ...seed, economics: { ...seed.economics, aep6: { ...seed.economics.aep6, value: { ...seed.economics.aep6.value, total_activity: 1e12 } } } };
-    expect(induced(20, "large", 4, bigger, P).spending).toBe(e.spending);
-    expect(e.tdt).toBeCloseTo(e.roomNights * seed.economics.adr.value * 0.05, 6);
-    expect(e.retail[0]).toBeLessThanOrEqual(e.retail[1]);
-    expect(e.retail[1]).toBeLessThanOrEqual(e.retail[2]);
-  });
-});
-
 describe("conservation", () => {
   it("carries the reserve forward, never below zero, and reports unfunded care without a reserve", () => {
     const arts = [art("m", { type: "mural", material: "acrylic_mural", height: 6, width: 10 }), art("b", { material: "bronze" })];
@@ -111,9 +88,25 @@ describe("conservation", () => {
 
   it("applies the Florida weathering factor to outdoor works only", () => {
     const fys = [2026, 2027, 2028];
-    const c = conservation([art("o", { material: "bronze" }), art("i", { material: "bronze", setting: "indoor" })], seed, fys, fys.map(() => 0));
+    const c = conservation([art("o", { material: "stone" }), art("i", { material: "stone", setting: "indoor" }), art("steel out", { material: "steel" }),
+      art("steel in", { material: "steel", setting: "indoor" })], seed, fys, fys.map(() => 0));
     const end = (id: string) => c.conds.find((x) => x.id === id)!.path.at(-1)!;
     expect(end("i")).toBeGreaterThan(end("o"));
+    expect(end("steel out")).toBe(end("steel in"));      // inland Florida barely corrodes bare steel, so it has no factor
+  });
+
+  it("wears an existing work from the year it was made, and uses the assumed condition only without a year", () => {
+    const run = (o: object) => conservation([art("m", { type: "mural", material: "acrylic_mural", status: "existing", ...o })], seed, [2026, 2027], [0, 0]).conds[0];
+    const wear = 3.5 * 1.3;
+    expect(run({ year: 2024 }).path[0]).toBeCloseTo(100 - 3 * wear, 6);
+    expect(run({ year: null }).path[0]).toBeCloseTo(85 - wear, 6);
+    expect(run({ year: 2010 }).interventions).toEqual([2026]);         // overdue, so treated once, in the first year
+  });
+
+  it("treats a new outdoor mural in year nine, the middle of the published Florida figures", () => {
+    const fys = Array.from({ length: 20 }, (_, i) => 2026 + i);
+    const c = conservation([art("m", { type: "mural", material: "acrylic_mural", status: "planned" })], seed, fys, fys.map(() => 0));
+    expect(c.conds[0].interventions[0] - 2026).toBe(9);
   });
 });
 

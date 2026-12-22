@@ -3,7 +3,9 @@
 // C-01: every figure is a hyperlink to the app state and scenario field it came from.
 import type { Model } from "../state/model";
 import { formatSky } from "./bortle";
+import { modelEvidence, siteEvidenceLine } from "./evidence";
 import { pdfWriter } from "../shared/pdf";
+import { siteToday } from "../shared/sky";
 import type { ScenarioParams } from "./scenario";
 
 export const A08_SENTENCE = "These outputs are planning projections, not observed outcomes.";
@@ -12,21 +14,25 @@ export interface BriefFigure { label: string; value: string; field: string }
 
 const usd = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n).toLocaleString("en-US")}`);
 
+const COLOR: Record<string, string> = { LED4000: "4000 K", LED3000: "3000 K", LED2700: "2700 K", PCA590: "2200 K or amber" };
+const PLACE: Record<string, string> = { RHO: "Rosemary Hill Observatory", CAV: "Chiefland Astronomy Village" };
+
+/** The settings in plain words. The last line, on deadlines, is a policy setting that changes no number. */
 export function describeParams(p: ScenarioParams, e: Model["e"]) {
   const parts: string[] = [];
   parts.push(`Fixtures: ${p.selection.groups.join(", ") || "none"} in ${p.selection.counties.map((f) => e.county_names[f]).join(" + ") || "no county"}`);
-  if (p.shielding.pct_converted) parts.push(`${p.shielding.pct_converted}% converted to U${p.shielding.target_u}`);
-  if (p.cct_cap) parts.push(`CCT cap ${p.cct_cap}`);
-  if (p.intensity.pct_reduction) parts.push(`${p.intensity.pct_reduction}% intensity reduction`);
-  if (p.curfew.enabled) parts.push(`curfew ${p.curfew.start}-${p.curfew.end} at ${p.curfew.motion_only ? "motion-only" : `${p.curfew.dim_level_pct}%`}`);
-  for (const o of p.overlays) parts.push(`${o.site} overlay LZ0 ${o.lz0_radius_mi} mi / LZ1 ${o.lz1_radius_mi} mi`);
-  if (p.growth_baseline === "trend") parts.push(`growth trend +${p.growth_years} yr`);
+  if (p.shielding.pct_converted) parts.push(`${p.shielding.pct_converted}% changed to lights ${p.shielding.target_u === 0 ? "that send none upward" : "with less uplight"} (U${p.shielding.target_u})`);
+  if (p.cct_cap) parts.push(`color no cooler than ${COLOR[p.cct_cap] ?? p.cct_cap}`);
+  if (p.intensity.pct_reduction) parts.push(`${p.intensity.pct_reduction}% less light from each`);
+  if (p.curfew.enabled) parts.push(`${p.curfew.motion_only ? "on only when something moves" : `dimmed to ${p.curfew.dim_level_pct}%`} from ${p.curfew.start} to ${p.curfew.end}`);
+  for (const o of p.overlays) parts.push(`stricter zones around ${PLACE[o.site] ?? o.site}: ${o.lz0_radius_mi} mi core (LZ0), ${o.lz1_radius_mi} mi buffer (LZ1)`);
+  if (p.growth_baseline === "trend") parts.push(`after ${p.growth_years} more years of the recent growth in light`);
   for (const [slot, ch] of Object.entries(p.fixtures ?? {})) {
     const card = e.seed.catalog?.fixtures.find((f) => f.id === ch?.card);
     if (card && ch) parts.push(`${slot} fixtures: ${ch.pct}% replaced with ${card.name}`);
   }
   if (p.view_window === "evening") parts.push("sky values for the evening window");
-  parts.push(`amortization: private ${p.amortization.years} yr, public ${p.amortization.public_deadline_years} yr (ordinance parameter; not time-stepped in v2.0)`);
+  parts.push(`deadline for existing lights: private ${p.amortization.years} years, public ${p.amortization.public_deadline_years} years (a policy setting; the numbers show every change made)`);
   return parts;
 }
 
@@ -49,7 +55,7 @@ export function briefFigures(m: Model): BriefFigure[] {
 
 export async function exportBrief(m: Model, link: (field: string) => string) {
   const doc = await buildBrief(m, link);
-  doc.save(`dark-sky-brief-${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`dark-sky-brief-${siteToday()}.pdf`);
 }
 
 export async function buildBrief(m: Model, link: (field: string) => string) {
@@ -65,7 +71,7 @@ export async function buildBrief(m: Model, link: (field: string) => string) {
   line("Skyglow values are uncalibrated projections from modeled light sources and literature coefficients; no sky-quality meter data was used. Utility streetlight counts are modeled estimates. Bortle labels are bands on a computed magnitude.", 9, "normal", [90, 90, 90]);
   gap(6);
   line("Dark Sky Simulator v2.0 - Legislative briefing sheet", 16, "bold");
-  line(`Alachua and Levy counties, Florida · generated ${new Date().toISOString().slice(0, 10)} · data package ${m.e.version} (${m.e.mode} mode, built ${m.e.built})`, 9, "normal", [90, 90, 90]);
+  line(`Alachua and Levy counties, Florida · generated ${siteToday()} · data package ${m.e.version} (${m.e.mode} mode, built ${m.e.built})`, 9, "normal", [90, 90, 90]);
   gap(6);
 
   line("Problem", 12, "bold");
@@ -89,12 +95,20 @@ export async function buildBrief(m: Model, link: (field: string) => string) {
   for (const f of briefFigures(m).filter((x) => x.field.startsWith("site_metrics."))) linked(f.label, f.value, link(f.field));
   gap(4);
 
-  line("Legal defensibility", 12, "bold");
-  line("Nuisance abatement under F.S. 70.001(3)(e)(2); amortization precedent Standard Oil v. Tallahassee (10-yr) [LEGAL-BH]; Groveland Ord. 2022-26 private deadline Aug 15, 2032 [GV-ORD]. Right-to-Farm preemption (F.S. 823.14(6)) applies only where an FDACS BMP exists; none exists for lighting [LEVY-AG].", 9);
+  line("Legal points for counsel to check", 12, "bold");
+  line("These come from the project's research notes. They are not legal advice or settled law.", 9);
+  line("• Would nuisance abatement under F.S. 70.001(3)(e)(2) cover a lighting rule? [LEGAL-BH]", 9);
+  line("• Would a deadline for existing lights hold? The notes cite Standard Oil v. Tallahassee, a ten-year deadline [LEGAL-BH]. Groveland's rules reach existing lights on August 15, 2032 (Ord. 2022-26) [GV-ORD].", 9);
+  line("• Does the Right-to-Farm law, F.S. 823.14(6), limit rules for farm lighting? The notes found no state best-practice manual for lighting [LEVY-AG].", 9);
   gap(4);
 
   line("Evidence quality", 12, "bold");
-  line(`Calibration RMSE: not available (0 SQM stations). Tier 1 vs Tier 2 agreement: not run (Tier 2 is v3.0). Seed-site sanity fit: RMSE ${m.e.anchor.rmse_mag.toFixed(2)} mag over ${m.e.anchor.n_sites} corpus site values (not a calibration).`, 9);
+  line("Calibration RMSE: not available (0 SQM stations). Tier 1 vs Tier 2 agreement: not run (Tier 2 is v3.0).", 9);
+  for (const t of modelEvidence(m.e)) line(`• ${t}`, 9);
+  gap(2);
+  line("What checks each site (no site has a margin of error yet):", 9, "bold");
+  for (const s of m.e.sites) line(siteEvidenceLine(s), 8, "normal", [90, 90, 90]);
+  line(`Accuracy page: ${link("").split("#")[0]}#t=accuracy`, 8, "normal", [20, 70, 160]);
   line(`Every figure above links to the live scenario: ${link("")}`, 8, "normal", [20, 70, 160]);
   return doc;
 }

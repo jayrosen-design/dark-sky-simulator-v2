@@ -116,7 +116,7 @@ export default function FixtureIcon({ archetype, spd = "LED3000", u = 0, size = 
       body = <circle cx="32" cy="24" r="8" fill={METAL} />;
   }
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width={size} height={size} className="shrink-0" role="img" aria-hidden="true">
       <defs>
         <linearGradient id={`sky-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a1230" />

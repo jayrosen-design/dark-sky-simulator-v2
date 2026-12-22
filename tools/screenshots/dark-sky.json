@@ -1,0 +1,31 @@
+{
+  "page": "dark-sky/", "out": "docs/screenshots", "screen": { "width": 1440, "height": 860 }, "load": 8000,
+  "shots": [
+    {"file": "01-overview.jpg", "steps": []},
+    {"file": "02-ordinance-change.jpg", "steps": [{"click": "Groveland"}, {"click": "Change"}, {"wait": 3000}]},
+    {"file": "03-overlay-zones.jpg", "steps": [{"click": "Flagstaff"}, {"wait": 1000}, {"scroll": "3 · Dark-sky"}, {"wheel": {"x": 680, "y": 520, "turns": 2}}, {"wait": 4000}]},
+    {"file": "04-growth-time-spectral.jpg", "steps": [{"click": "Groveland"}, {"click": "Change"}, {"click": "Extrapolate growth trend"}, {"set": {"label": "Years ahead", "to": 10}}, {"click": "Scotopic"}, {"scroll": "Viewing time"}, {"wait": 3500}]},
+    {"file": "05-streetlights.jpg", "steps": [{"click": "Streetlights"}, {"wheel": {"x": 955, "y": 400, "turns": 3}}, {"wait": 6000}]},
+    {"file": "06-build-mode.jpg", "steps": [{"click": "Build mode"}, {"wait": 1500}, {"click": "Cobra-head LED, full cutoff, 2700K"}, {"click": "Commercial & parking"}, {"click": "Area / shoebox light"}, {"click": "Street lights"}, {"wait": 4000}]},
+    {"file": "07-3d-view.jpg", "steps": [{"wheel": {"x": 967, "y": 408, "turns": 8}}, {"wait": 3000}, {"click": "3D"}, {"wait": 15000}]},
+    {"file": "08-sites.jpg", "link": "#t=sites", "steps": [{"set": {"label": "Night of", "to": "2026-11-09"}}, {"scroll": "All-sky view"}, {"wait": 2000}]},
+    {"file": "09a-all-sky-downtown.jpg", "link": "#t=sites", "steps": [{"click": "Downtown Gainesville"}, {"wait": 1500}, {"click": "⛶ Full screen"}, {"set": {"label": "Night of", "to": "2026-11-09"}}, {"set": {"label": "Time of night", "to": "540"}}, {"wait": 1500}]},
+    {"file": "09b-all-sky-rosemary-hill.jpg", "link": "#t=sites", "steps": [{"click": "Rosemary Hill"}, {"wait": 1500}, {"click": "⛶ Full screen"}, {"set": {"label": "Night of", "to": "2026-11-09"}}, {"set": {"label": "Time of night", "to": "540"}}, {"wait": 1500}]},
+    {"file": "10-costs.jpg", "steps": [{"click": "Groveland"}, {"click": "Costs"}, {"wait": 3000}]},
+    {"file": "11-observatory.jpg", "link": "#t=observatory", "steps": [{"wait": 3000}]},
+    {"file": "12-land-prices.jpg", "link": "#t=observatory", "steps": [{"click": "Land prices"}, {"wait": 3000}]},
+    {"file": "13-stargaze.jpg", "link": "#t=stargaze", "steps": [{"wait": 5000}, {"click": "Dark & clear"}, {"wait": 2500}]},
+    {"file": "14-stargaze-report.jpg", "link": "#t=stargaze", "steps": [{"wait": 6000}, {"js": "[...document.querySelectorAll('h2')].find((h)=>/#1$/.test(h.textContent)).closest('section').scrollIntoView({block:'start'})"}, {"wait": 1500}]},
+    {"file": "15-viirs.jpg", "steps": [{"click": "VIIRS"}, {"wait": 3500}]},
+    {"file": "16-trend.jpg", "steps": [{"click": "Trend"}, {"wait": 3500}]},
+    {"file": "17-ai-overview.jpg", "link": "#t=ai", "steps": [{"wait": 1000}]},
+    {"file": "18-ai-change-events.jpg", "link": "#t=ai", "steps": [{"click": "2016+149%"}, {"wait": 500}, {"scroll": "Cell 29."}, {"wait": 5000}]},
+    {"file": "19-ai-forecast.jpg", "link": "#t=ai", "steps": [{"scroll": "3 · Forecasting"}, {"wait": 1000}]},
+    {"file": "20-brief.jpg", "steps": [{"click": "Groveland"}, {"click": "Brief"}, {"wait": 2500}]},
+    {"file": "21-about.jpg", "steps": [{"click": "About & data"}, {"wait": 1500}]},
+    {"file": "22-phone.jpg", "screen": {"width": 390, "height": 844, "scale": 2, "mobile": true}, "steps": [{"click": "Groveland"}, {"click": "Change"}, {"wait": 3500}]},
+    {"file": "23-accuracy.jpg", "link": "#t=accuracy", "steps": [{"wait": 1000}]},
+    {"file": "24-levy.jpg", "link": "#t=levy", "steps": [{"wait": 1500}]},
+    {"file": "25-uf.jpg", "link": "#t=uf", "steps": [{"wait": 1500}]}
+  ]
+}

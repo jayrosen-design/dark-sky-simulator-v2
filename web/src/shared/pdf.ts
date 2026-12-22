@@ -6,6 +6,7 @@ export function pdfWriter(doc: jsPDF, { margin = 48, bottom = 740 } = {}) {
   const W = doc.internal.pageSize.getWidth();
   let y = margin;
   const line = (text: string, size = 10, style: "normal" | "bold" = "normal", color: [number, number, number] = [20, 20, 20]) => {
+    if (style === "bold" && size >= 12 && y > bottom - 30) { doc.addPage(); y = margin; }   // a heading stays with its text
     doc.setFont("helvetica", style).setFontSize(size).setTextColor(...color);
     for (const l of doc.splitTextToSize(text, W - 2 * margin) as string[]) {
       if (y > bottom) { doc.addPage(); y = margin; }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
 import type { FeatureCollection } from "geojson";
-import { BASEMAP_STYLE, maplibregl, metersToPx } from "../shared/map/maplibre";
+import { BASEMAP_STYLE, maplibregl, metersToPx, plainMapIfBasemapFails } from "../shared/map/maplibre";
 import { enableTrackpadNav } from "../shared/map/navigation";
 import CameraPad from "../shared/map/CameraPad";
 import { fetchJson } from "../shared/data";
@@ -29,9 +29,10 @@ export default function MapView() {
     const embedded = window.self !== window.top;
     const map = new maplibregl.Map({ container: ref.current!, style: BASEMAP_STYLE, bounds: BOUNDS, fitBoundsOptions: { padding: 10 },
       attributionControl: { compact: true }, maxPitch: 60, cooperativeGestures: embedded });
+    plainMapIfBasemapFails(map);
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     const offNav = embedded ? () => {} : enableTrackpadNav(map, 60);
-    map.on("load", async () => {
+    map.once("style.load", async () => {
       const firstSymbol = map.getStyle().layers.find((l: { type: string }) => l.type === "symbol")?.id;
       const add = (id: string) => map.addSource(id, { type: "geojson", data: EMPTY() });
       add("counties");

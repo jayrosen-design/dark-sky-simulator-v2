@@ -22,6 +22,8 @@
 # - provenance follows the categories in the request; null = none of the
 #   categories fits or it could not be determined (explained in notes).
 # - material null = not stated in any source used.
+# - model_url = a simplified 3D model made for this app, not a scan
+#   (tools/public_art_models/build_models.mjs lists what each one guesses).
 
 artworks:
 
@@ -46,6 +48,7 @@ artworks:
     lat: null
     location_note: "West Lawn of the Alachua County Administration Building (corner of University Ave and Main St), on the site left empty when a Confederate statue was removed in 2017"
     facade_bearing: null
+    model_url: "models/sankofa.glb"
     budget_usd: 75000
     budget_note: "County call-to-artists budget $75,000 (2022). WCJB (May 2022) reported a $50,000 project cost within a $75,000 estimated total; WUFT (Dec 2021) reported the budget raised from $38,000 to $100,000 with an anonymous donor match. Final contract amount not found."
     artist_local: false
@@ -76,6 +79,7 @@ artworks:
     location_note: "On Celebration Pointe Ave at the Alachua County Sports & Events Center"
     geocode_query: "Alachua County Sports and Events Center"   # OpenStreetMap place search; approximate
     facade_bearing: null
+    model_url: "models/bounce.glb"
     budget_usd: 55000
     budget_note: "Call-to-artists budget ($55,000) as listed on the County Arts Council's Monochronicle page; final contract amount not found."
     artist_local: true
@@ -102,6 +106,7 @@ artworks:
     lat: null
     location_note: "Grounds of Alachua County Fire Rescue Station 80"
     facade_bearing: null
+    model_url: "models/firefighter.glb"
     budget_usd: 65000
     budget_note: "Call-to-artists budget of $65,000 per sculpture (two bronze sculptures, Stations 21 and 80); final contract amount not found."
     artist_local: false
@@ -780,6 +785,7 @@ artworks:
     lat: 29.64796
     location_note: "UF main campus near Marston Science Library and the Reitz Union North Lawn"
     facade_bearing: null
+    model_url: "models/french-fries.glb"
     budget_usd: null
     budget_note: null
     artist_local: null

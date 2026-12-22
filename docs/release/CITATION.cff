@@ -1,0 +1,29 @@
+# DRAFT, not in use. GitHub reads this file only from the top of the repository; copy it there at release (docs/release/zenodo-checklist.md).
+# Missing on purpose until Jay decides: license, date-released, affiliation. v2 has no DOI; the one below is v1's.
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Its results are uncalibrated planning projections."
+type: software
+title: "Dark Sky Simulator 2.0: lighting policy and night-sky brightness in North Florida"
+version: 2.0.0
+authors:
+  - family-names: Rosen
+    given-names: Jay
+    orcid: "https://orcid.org/0009-0001-1804-9297"
+repository-code: "https://github.com/jayrosen-design/dark-sky-simulator-v2"
+url: "https://dark-sky-simulator-v2.vercel.app/dark-sky/"
+keywords:
+  - light pollution
+  - skyglow
+  - night sky brightness
+  - outdoor lighting policy
+  - VIIRS
+references:
+  - type: report
+    title: "Dark Sky Simulator: Light Pollution Mitigation Modeling for Alachua County Environmental Protection"
+    authors:
+      - family-names: Rosen
+        given-names: Jay
+        orcid: "https://orcid.org/0009-0001-1804-9297"
+    year: 2025
+    doi: 10.5281/zenodo.17252185
+    notes: "Version 1, a different repository and method. Not a DOI for version 2."

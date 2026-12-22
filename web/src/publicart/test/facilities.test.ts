@@ -19,7 +19,7 @@ const pkg: FacilitiesPkg = {
   ] },
   tags: { registry: { "sankofa": "12000-000-000", "rejoined": null },
     catalog: { a: ["alachua", "15664-000-000"], b: ["alachua", null], c: ["parcel", "county", "BROWARD COUNTY", "086", 3e7, "16-504203"],
-      d: ["parcel", null, "SMITH JOHN", "001", 2e5, "16-999"], e: ["parcel", null, null, null, null, null] } },
+      d: ["parcel", null, null, "001", null, null], e: ["parcel", null, null, null, null, null] } },
 };
 
 describe("public buildings", () => {
@@ -54,7 +54,7 @@ describe("public buildings", () => {
     expect(landOwnerOfWork(pkg, "a")).toMatchObject({ cls: "city", facilityId: "15664-000-000" });
     expect(landOwnerOfWork(pkg, "b")?.cls).toBe("other");                             // Alachua, not on a public building parcel
     expect(landOwnerOfWork(pkg, "c")).toMatchObject({ cls: "county", owner: "BROWARD COUNTY", facilityId: "16-504203" });
-    expect(landOwnerOfWork(pkg, "d")?.cls).toBe("private");
+    expect(landOwnerOfWork(pkg, "d")).toEqual({ cls: "private", owner: null, facilityId: null });   // private owners are never named
     expect(landOwnerOfWork(pkg, "e")?.cls).toBe("none");
     expect(landOwnerOfArt(pkg, "sankofa")?.cls).toBe("county");
     const works = ["a", "b", "c", "d", "e"].map((id) => ({ id }));

@@ -308,7 +308,9 @@ def build_components(stocks, near, ring, site_ids, edges_mi):
             for k in range(len(edges_mi)):
                 m = (near == si) & (ring == k)
                 inner = 0 if k == 0 else edges_mi[k - 1]
-                add(f"ring|{sid}|{k}", {"kind": "ring", "site": sid, "ring": k, "r0_mi": inner, "r1_mi": edges_mi[k]},
+                # Lights with their own hours (sports) get their own layer. A component has one light map, so in a shared one
+                # the ballfields would keep pulling the neighborhood's late-night light toward them after they switch off.
+                add(f"ring|{sid}|{k}" + (f"|{s['group']}" if s.get("hours") else ""), {"kind": "ring", "site": sid, "ring": k, "r0_mi": inner, "r1_mi": edges_mi[k]},
                     s, s["field"] * m)
     return comps
 
@@ -347,6 +349,7 @@ def main():
         stack15, stack_rg, viirs_bg = viirs_mode.stacks(a15, rg)
     ctx = placement_context(a15, rg, stack15[2024] if viirs_on else None, stack_rg[2024] if viirs_on else None)
     late_window = (p(seed, "sqm_window_start"), p(seed, "sqm_window_end"))
+    evening_window = (p(seed, "evening_window_start"), p(seed, "evening_window_end"))
     for f in COUNTY_FIPS:  # the county must not touch the Module A grid edge
         m = ctx["county15"][f]
         assert not (m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()), f"{f} touches grid edge"
@@ -363,25 +366,29 @@ def main():
     # External sources: everything outside Alachua and Levy, at the Alachua lumens-per-housing-unit rate.
     alachua = [s for s in stocks if s["county"] == "12001"]
     hu_alachua = float((ctx["hu15"] * ctx["county15"]["12001"]).sum())
-    n_alachua = sum(s["n"] for s in alachua)
     inside30 = np.logical_or.reduce([ctx["county30"][f] for f in COUNTY_FIPS])
     ext_hu = ctx["hu30"] * ~inside30
-    ext_cohorts = []
-    for s in alachua:
-        for c in s["cohorts"]:
-            ext_cohorts.append({**c, "frac": c["frac"] * s["n"] / n_alachua})
-    ext_stock = {"id": "external", "group": "External", "county": "other", "n": float(ext_hu.sum()) * n_alachua / hu_alachua,
-                 "public": False, "confidence": 0.2, "owners": {"outside Alachua and Levy": "modeled"},
-                 "tariff": {}, "cohorts": ext_cohorts}
+    ext_stocks = []
+    for hours in sorted({s["hours"] for s in alachua}, key=str, reverse=True):  # None (dusk to dawn) and the ballfields' own hours, kept apart
+        part = [s for s in alachua if s["hours"] == hours]
+        n = sum(s["n"] for s in part)
+        ext_stocks.append({"id": "external" if hours is None else "external_sports", "group": "External", "county": "other",
+                           "n": float(ext_hu.sum()) * n / hu_alachua, "public": False, "confidence": 0.2, "hours": hours,
+                           "owners": {"outside Alachua and Levy": "modeled"}, "tariff": {},
+                           "cohorts": [{**c, "frac": c["frac"] * s["n"] / n} for s in part for c in s["cohorts"]]})
     ext_w = ctx["w30"] * ~inside30
     ext_field30 = ext_w / ext_w.sum()
 
     # ---- basis layers on the 30" Module A window, per component per kernel (unit: cd m^-2 per effective lm)
+    def late_flux(group, t, window=late_window):
+        return sum(effective_flux(s, t, "V", ulor, alb, factors) * on_fraction(s.get("hours"), window) for s in group)
+
     comp_list = []
     basis_layers = []
     site_contrib = {s["id"]: {} for s in sites}
     site_cells15 = {s["id"]: a15.index(s["lon"], s["lat"]) for s in sites}
     base15 = {t: np.zeros((a15.ny, a15.nx)) for t in TERMS}
+    evening15 = np.zeros((a15.ny, a15.nx))     # the same map while the ballfields are lit, for the evening view
     e30_region = {t: np.zeros((rg.ny, rg.nx)) for t in TERMS}
     for key in sorted(comps):
         comp = comps[key]
@@ -393,11 +400,11 @@ def main():
         for t in TERMS:
             f15, _ = component_field(comp, t, seed, factors)
             # Baseline, anchor and baseline maps use the SQM window, where evening-only stocks (sports) are off.
-            total = sum(effective_flux(s, t, "V", ulor, alb, factors) * on_fraction(s.get("hours"), late_window)
-                        for s in comp["stocks"])
+            total = late_flux(comp["stocks"], t)
             entry["baseline_flux_V"][t] = total
             conv15 = convolve(f15, k15[t])
             base15[t] += total * conv15
+            evening15 += late_flux(comp["stocks"], t, evening_window) * conv15
             f30 = resample_block_mean(f15, 2) * 4.0
             conv30 = convolve(f30, k30[t])
             entry["layers"][t] = len(basis_layers)
@@ -407,18 +414,18 @@ def main():
                 site_contrib[sid].setdefault(key, {})[t] = float(max(conv15[r, c], 0.0))
         comp_list.append(entry)
 
-    ext_entry = {"id": "external", "kind": "external", "stocks": [ext_stock], "baseline_flux_V": {}, "layers": {}}
-    ext_conv_rg = {}
+    ext_entry = {"id": "external", "kind": "external", "stocks": ext_stocks, "baseline_flux_V": {}, "layers": {}}
+    at15 = np.meshgrid(a15.lons(), a15.lats())
     for t in TERMS:
-        total = effective_flux(ext_stock, t, "V", ulor, alb, factors)
+        total = late_flux(ext_stocks, t)
         ext_entry["baseline_flux_V"][t] = total
         conv = np.maximum(convolve(ext_field30, k30[t]), 0.0)
-        ext_conv_rg[t] = conv
         ext_entry["layers"][t] = len(basis_layers)
         basis_layers.append(window(conv, off, (a30.ny, a30.nx)).copy())
         e30_region[t] += total * ext_field30
-        up = ndimage.zoom(window(conv, off, (a30.ny, a30.nx)), 2, order=1)[: a15.ny, : a15.nx]
-        base15[t] += total * up
+        far15 = sample_bilinear(rg, conv, *at15)
+        base15[t] += total * far15
+        evening15 += late_flux(ext_stocks, t, evening_window) * far15
         for s in sites:
             site_contrib[s["id"]].setdefault("external", {})[t] = float(sample_bilinear(rg, conv, s["lon"], s["lat"])[0])
     comp_list.append(ext_entry)
@@ -472,12 +479,17 @@ def main():
     # ---- sanity check against public points (never fitted)
     gan = globe_at_night.observations(a15.bounds())
     gan_rows, gan_summary = sanity.globe_at_night(a15, L15, p(seed, "natural_zenith_mag"), gan["rows"])
+    for s in site_rows:
+        r, c = site_cells15[s["id"]]
+        s["nearby_spread"] = round(float(np.ptp(bortle.total_mag(L15[r - 1:r + 2, c - 1:c + 2], nat))), 2)
+        s["sqm_near"] = sanity.sqm_near(gan_rows, s["lat"], s["lon"])
     if OUT == ROOT / "web" / "public" / "dark-sky" / "data":
         sanity.write_markdown(ROOT / "docs" / "sanity_check.md", site_rows, anchor, gan_rows, gan_summary, gan["files"])
 
     # ---- files: Module A
     meta = {}
     meta["baseline_a15"] = write_log16(OUT / "baseline_a15.bin", [L15])
+    meta["baseline_evening_a15"] = write_log16(OUT / "baseline_evening_a15.bin", [alpha * evening15])
     meta["basis_a30"] = write_log16(OUT / "basis_a30.bin", basis_layers)
     meta["growth_a30"] = write_lin16(OUT / "growth_a30.bin", [G_a30])
     slot = lambda s: ("sports" if s["group"] == "Sports" else "residential" if s["kind"] == "private_residential"
@@ -580,6 +592,7 @@ def region_covariates(rg, ctx):
     cores = [f for f in ctx["places"] if (f["properties"]["POP100"] or 0) >= load_seed()["mcda"]["urban_core_min_population"]["value"]]
     cons = landscape.conservation_lands(rg.bounds())["features"]
     cons_mask = R.polygon_mask(rg, [f["geometry"] for f in cons if f.get("geometry")])
+    public_cons = R.polygon_mask(rg, [f["geometry"] for f in cons if f.get("geometry") and not landscape.privately_owned(f)])
     nlcd = landcover_gee.fractions(rg) if landcover_gee.available(rg) else None
     flood = flood_gee.depths(rg) if flood_gee.available(rg) else None
     fema = fema_nfhl.sfha_fraction(rg) if fema_nfhl.available(rg) else None
@@ -588,7 +601,7 @@ def region_covariates(rg, ctx):
         "d_urban_km": distance_transform_km(rg, R.polygon_mask(rg, [f["geometry"] for f in cores])),
         "hu_density": ctx["hu30"] / rg.cell_area_km2,
         "elevation": np.where(water, 0.0, dem),
-        "conservation": cons_mask.astype(float),
+        "conservation": cons_mask.astype(float), "public_conservation": public_cons,
         "water": water, "dem": dem, "valid": ~water,
         "nlcd": nlcd, "flood": flood, "fema": fema,
     }
@@ -622,8 +635,13 @@ def build_module_b(rg, ctx, seed, L_region, L_region_2034, r_rg, cov):
 
     # Photometric-night fraction seed: 0.50 at the coast rising linearly to 0.55 at >= 30 km inland (6.6 seed).
     pn = mc["anchors"]["photometric_nights_seed"]
-    d_coast = distance_transform_km(rg, water)
-    clarity = pn["coastal"] + (pn["inland"] - pn["coastal"]) * np.clip(d_coast / 30.0, 0, 1)
+    # The sea: open water connected to the grid edge, so inland lakes don't count. The elevation data gives the sea 0 m, not a
+    # gap, so it takes the land-cover map to find it.
+    nlcd = cov["nlcd"]
+    lab, _ = ndimage.label(water | (nlcd["water"] > 0.5) if nlcd is not None else water)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    d_sea = distance_transform_km(rg, np.isin(lab, edge[edge > 0]))
+    clarity = pn["coastal"] + (pn["inland"] - pn["coastal"]) * np.clip(d_sea / 30.0, 0, 1)
 
     # Horizon obstruction: max terrain elevation angle within 10 km over 16 azimuths.
     demf = np.where(water, 0.0, dem)
@@ -636,24 +654,27 @@ def build_module_b(rg, ctx, seed, L_region, L_region_2034, r_rg, cov):
             ang = np.degrees(np.arctan((shifted - demf) / (dist_km * 1000)))
             horizon = np.maximum(horizon, ang)
 
-    d_road, cons_mask, hu_density = cov["d_road_km"], cov["conservation"] > 0, cov["hu_density"]
+    d_road, public_cons, hu_density = cov["d_road_km"], cov["public_conservation"], cov["hu_density"]
+    easement = (cov["conservation"] > 0) & ~public_cons
     county_lab, county_vals = R.label_raster(rg, feats, "GEOID")
     land_layers, big_parcels, land_meta = land.build(rg, region, mc, county_lab, county_vals)
     # Land class (PRD 6.6): area-weighted DOR parcel classes where parcels >= 5 acres exist; FNAI conservation land
-    # scores public; cells with no large parcels fall back to the housing-density proxy (docs/adr/0004).
+    # scores public, with private easements set and flagged separately (docs/adr/0016); cells with no large parcels fall
+    # back to the housing-density proxy (docs/adr/0004).
     cls = mc["anchors"]["land_classes"]
     proxy = np.where(hu_density > 50, cls["residential_pud"], cls["agricultural"])
     land_score = np.where(np.isfinite(land_layers["land_score"]), land_layers["land_score"], proxy)
-    land_score = np.where(cons_mask, cls["public_conservation"], land_score)
+    land_score = np.where(public_cons, cls["public_conservation"], land_score)
+    land_score = np.where(easement, mc["anchors"]["private_easement"]["score"], land_score)
 
     # Approximate drive time from campus over the major-road network (docs/adr/0014); open water can't be crossed.
-    ex, nlcd, flood, tr = mc["exclusions"], cov["nlcd"], cov["flood"], mc["travel"]
+    ex, flood, tr = mc["exclusions"], cov["flood"], mc["travel"]
     blocked = water | (nlcd["water"] > 0.5) if nlcd is not None else water
     drive = travel.drive_minutes(rg, ctx["roads"], blocked, (tr["origin"]["lon"], tr["origin"]["lat"]), tr["speeds_kmh"])
 
     raw = {"sky": sky_mag, "sprawl": growth_pct, "clarity": clarity, "urban": d_urban,
            "land": land_score, "elevation": np.where(water, np.nan, dem), "horizon": horizon,
-           "access": d_road, "travel": drive, "mag_2034": mag_2034,
+           "access": d_road, "travel": drive, "mag_2034": mag_2034, "easement": easement.astype(float),
            **{k: v for k, v in land_layers.items() if k != "land_score"}}
     order = list(raw)
     # Unusable cells (docs/adr/0014): mostly open water or wetland, within the coastal strip, low enough for storm surge,
@@ -662,12 +683,8 @@ def build_module_b(rg, ctx, seed, L_region, L_region_2034, r_rg, cov):
     land_ok = in_region & ~water
     rules = {"low": dem < ex["min_elev_m"]["value"], "far": ~(drive <= ex["max_drive_min"]["value"])}
     if nlcd is not None:
-        # The Gulf: open water (no 3DEP data, or mostly NLCD water) connected to the grid edge, so inland lakes get no buffer.
-        lab, _ = ndimage.label(water | (nlcd["water"] > 0.5))
-        edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-        d_gulf = distance_transform_km(rg, np.isin(lab, edge[edge > 0]))
         rules["wet"] = nlcd["water"] + nlcd["wetland"] > ex["wet_max_frac"]["value"]
-        rules["coast"] = d_gulf < ex["coast_buffer_km"]["value"]
+        rules["coast"] = d_sea < ex["coast_buffer_km"]["value"]
     if flood is not None:
         rules["flood"] = (flood["coastal"] > ex["coastal_flood_max_m"]["value"]) | (flood["riverine"] > ex["river_flood_max_m"]["value"])
     fema, fema_cover = cov["fema"], None
@@ -687,6 +704,17 @@ def build_module_b(rg, ctx, seed, L_region, L_region_2034, r_rg, cov):
     lab = np.where(valid, w(county_lab), -1)
     meta["mcda_b_county"] = {"file": "mcda_b_county.bin", "values": county_vals, "shape": list(lab.shape)}
     (OUT / "mcda_b_county.bin").write_bytes(lab.astype(np.int8).tobytes())
+    # Stargaze covers all land, not only cells fit for an observatory (docs/adr/0019): its layers unscreened, plus each
+    # cell's county and ground (0 dry, 1 low or flood-prone, 2 mostly wetland, 3 open water).
+    names = ["sky", "mag_2034", "horizon", "access", "land", "parcel_acres", "public_acres", "public_cat", "sale_usd_acre", "sale_p25", "sale_p75", "easement"]
+    on = w(land_ok)
+    meta["stargaze_b"] = {**write_lin16(OUT / "stargaze_b.bin", [np.where(on, w(raw[k]), np.nan) for k in names]), "names": names}
+    lakes = water | (nlcd["water"] > 0.5) if nlcd is not None else water
+    floods = np.logical_or.reduce([rules[k] for k in ("low", "flood", "floodplain") if k in rules])
+    ground = np.select([lakes, rules.get("wet", np.zeros_like(water)), floods], [3, 2, 1], 0)
+    codes = np.stack([np.where(on, w(county_lab), -1), w(ground)]).astype(np.int8)
+    meta["stargaze_b_codes"] = {"file": "stargaze_b_codes.bin", "values": county_vals, "shape": list(codes.shape)}
+    (OUT / "stargaze_b_codes.bin").write_bytes(codes.tobytes())
     (OUT / "land_parcels.json").write_text(json.dumps(big_parcels, separators=(",", ":")))
     return meta, {"grid": bgrid.to_dict(), "land": {**land_meta, "parcels_file": "land_parcels.json"}}
 
@@ -749,7 +777,7 @@ def data_status(viirs_on):
     cw = json.loads((RAW / "inv_cityworks.json").read_text())
     return {
         "viirs": {"loaded": viirs_on,
-                  "note": "VNP46A2 annual medians need Earth Engine credentials: run `earthengine authenticate`, then "
+                  "note": "" if viirs_on else "VNP46A2 annual medians need Earth Engine credentials: run `earthengine authenticate`, then "
                           "`python -m pipeline.ingest_all --viirs --ee-project <project>` and rebuild."},
         "fdot_rci341": {"status": fd["status"]},
         "cityworks": {"loaded": bool(cw["records"]), "error": cw["error"]},

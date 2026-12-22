@@ -140,3 +140,23 @@ def test_neighbor_counties_have_derived_public_stock():
             assert r["confidence"] == pytest.approx(0.2)
     order = [f for f, _ in sorted(pub.items(), key=lambda kv: -kv[1])]
     assert order == ["12083", "12019", "12107", "12007", "12041", "12125"]  # Marion, Clay, Putnam, Bradford, Gilchrist, Union
+
+
+def test_outside_light_and_coast_in_the_shipped_package():
+    """ADR 0029: ballfields beyond the eight counties are off late at night, and the clarity score knows where the sea is."""
+    from pipeline.build import effective_flux
+    from pipeline.encode import read_codes
+    e = json.loads((DATA / "engine.json").read_text(encoding="utf-8"))
+    outside = next(c for c in e["components"] if c["id"] == "external")
+    hours = {s["id"]: s["hours"] for s in outside["stocks"]}
+    assert hours == {"external": None, "external_sports": "18:00-22:30"}
+    ulor = {int(k): v for k, v in e["physics"]["ulor"].items()}
+    flux = {s["id"]: {t: effective_flux(s, t, "V", ulor, e["physics"]["albedo"], e["physics"]["spectral_factors"]) for t in ("direct", "reflected")}
+            for s in outside["stocks"]}
+    assert outside["baseline_flux_V"] == pytest.approx(flux["external"])
+    assert flux["external_sports"]["direct"] > 0.5 * flux["external"]["direct"]      # leaving them on would show
+    m = e["files"]["mcda_b"]
+    i = m["names"].index("clarity")
+    lo, hi = m["layers"][i]["lo"], m["layers"][i]["hi"]
+    codes = read_codes(DATA / m["file"], m["shape"])[i]
+    assert 0.5 <= lo < 0.53 and hi == pytest.approx(0.55) and np.unique(codes).size > 50

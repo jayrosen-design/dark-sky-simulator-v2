@@ -7,20 +7,26 @@ import time
 from .common import cached_json, http
 
 SEARCH = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
-GRANT_TYPES = ["02", "03", "04", "05"]          # block, formula, project grants and cooperative agreements
+TYPES = "https://api.usaspending.gov/api/v2/references/award_types/"
 CAP = 10000                                     # the search API's paging limit
 FIELDS = ["Award ID", "Recipient Name", "Award Amount", "Description", "Start Date", "End Date", "CFDA Number",
           "Recipient Location", "generated_internal_id"]
+
+
+def grant_types() -> list[str]:
+    """The source's own current codes for grants and cooperative agreements. They change: in late 2026 awards began moving
+    from 02-05 to F001/F002, and a fixed list silently lost about 900 of them."""
+    return sorted(http("GET", TYPES)["grants"])
 
 
 def assistance_awards(agency: str, start: str, end: str, refresh=False):
     """Every grant from the agency (toptier name) with an action between start and end (ISO dates):
     {"agency", "start", "end", "rows": [result, ...]}, each award once. The search stops paging at 10,000 records, so
     it runs one federal fiscal year (Oct-Sep) at a time and fails loudly if a year reaches the cap."""
-    def one(lo: str, hi: str):
+    def one(types: list[str], lo: str, hi: str):
         rows, page = [], 1
         while True:
-            body = {"filters": {"agencies": [{"type": "awarding", "tier": "toptier", "name": agency}], "award_type_codes": GRANT_TYPES,
+            body = {"filters": {"agencies": [{"type": "awarding", "tier": "toptier", "name": agency}], "award_type_codes": types,
                                 "time_period": [{"start_date": lo, "end_date": hi}]},
                     "fields": FIELDS, "page": page, "limit": 100, "sort": "Award ID", "order": "asc"}
             res = http("POST", SEARCH, json_body=body)
@@ -34,11 +40,11 @@ def assistance_awards(agency: str, start: str, end: str, refresh=False):
         return rows
 
     def fetch():
-        seen, rows = set(), []
+        seen, rows, types = set(), [], grant_types()
         y0, y1 = int(start[:4]) + (start[5:7] >= "10"), int(end[:4]) + (end[5:7] >= "10")      # fiscal years
         for fy in range(y0, y1 + 1):
             lo, hi = max(start, f"{fy - 1}-10-01"), min(end, f"{fy}-09-30")
-            for r in one(lo, hi):
+            for r in one(types, lo, hi):
                 if r["generated_internal_id"] not in seen:
                     seen.add(r["generated_internal_id"])
                     rows.append(r)

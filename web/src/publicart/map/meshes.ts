@@ -1,6 +1,6 @@
 // Procedural 3D artworks (level of detail 2): a simple, recognisable form per artwork type, built in a local
-// east-north-up frame in metres (x east, y north, z up, origin at the artwork's base). Real models can replace
-// these later through the registry's model_url (glTF).
+// frame in metres (x along the facade, -y out of it towards the viewer, z up, origin at the artwork's base). Works with a
+// model_url in the registry show their glTF model instead once it has loaded (models.ts).
 import * as THREE from "three";
 
 export type ArtType = "figure" | "sculpture" | "mural" | "fence" | "wall" | "functional";
@@ -25,13 +25,19 @@ function rng(seed: string) {
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
 
+// Metals are only partly metallic: the scene has no sky for them to mirror (building one froze the first 3D view for most
+// of a second), and a true metal would go black in the shade.
 const MAT = {
-  bronze: () => new THREE.MeshStandardMaterial({ color: 0x8a6a3e, metalness: 0.55, roughness: 0.45 }),
-  stone: () => new THREE.MeshStandardMaterial({ color: 0x9a978e, roughness: 0.9 }),
-  concrete: () => new THREE.MeshStandardMaterial({ color: 0xb4b0a6, roughness: 0.95 }),
-  steel: (c: string) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), metalness: 0.3, roughness: 0.35 }),
+  bronze: () => new THREE.MeshStandardMaterial({ color: 0x94703f, metalness: 0.35, roughness: 0.42 }),
+  stone: () => new THREE.MeshStandardMaterial({ color: 0x8f8c84, roughness: 0.9 }),
+  concrete: () => new THREE.MeshStandardMaterial({ color: 0xa9a59b, roughness: 0.95 }),
+  steel: () => new THREE.MeshStandardMaterial({ color: 0xc4c8cc, metalness: 0.35, roughness: 0.32 }),
+  paint: (c: string) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.55 }),
   post: () => new THREE.MeshStandardMaterial({ color: 0x3a3f4a, metalness: 0.4, roughness: 0.6 }),
 };
+
+/** The finish of a statue or sculpture from its registry material; painted or unknown ones take the marker colour. */
+const surface = (s: ArtSpec) => (s.material === "bronze" || s.material === "stone" || s.material === "concrete" || s.material === "steel" ? MAT[s.material]() : MAT.paint(s.color));
 
 /** A canvas texture: painted mural (soft colour fields and bands) or glass/ceramic mosaic tiles. */
 function artTexture(spec: ArtSpec, kind: "mural" | "mosaic", w: number, h: number) {
@@ -78,11 +84,14 @@ function artTexture(spec: ArtSpec, kind: "mural" | "mosaic", w: number, h: numbe
   return tex;
 }
 
-// Works cast shadows onto the ground disc but do not receive them: at street scale the shadow map's texels are near a
+// Works cast shadows onto the ground patch but do not receive them: at street scale the shadow map's texels are near a
 // metre, and self-shadowing would darken their faces (shadow acne).
-const shadowed = <T extends THREE.Object3D>(m: T) => { m.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = false; } }); return m; };
+export const shadowed = <T extends THREE.Object3D>(m: T) => { m.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = false; } }); return m; };
 
-/** Build the artwork's mesh group (base at z = 0). */
+/** Rotation about z that turns a work's front (-y) towards `bearing`, clockwise from north. */
+export const facing = (bearing: number) => Math.PI - (bearing * Math.PI) / 180;
+
+/** Build the artwork's mesh group (base at z = 0, front -y). */
 export function buildArtwork(spec: ArtSpec): THREE.Group {
   const g = new THREE.Group();
   const r = rng(spec.id);
@@ -92,7 +101,7 @@ export function buildArtwork(spec: ArtSpec): THREE.Group {
       const plinthH = Math.min(1.2, H * 0.3), body = H - plinthH;
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(body * 0.55, body * 0.55, plinthH), MAT.stone());
       plinth.position.z = plinthH / 2;
-      const mat = spec.material === "bronze" ? MAT.bronze() : MAT.steel(spec.color);
+      const mat = surface(spec);
       const torso = new THREE.Mesh(new THREE.CapsuleGeometry(body * 0.13, body * 0.5, 6, 12), mat);
       torso.rotation.x = Math.PI / 2;
       torso.position.z = plinthH + body * 0.42;
@@ -106,7 +115,7 @@ export function buildArtwork(spec: ArtSpec): THREE.Group {
     }
     case "sculpture": {
       // Abstract piece: a seeded arc of spheres or a torus knot in the piece's colour.
-      const mat = MAT.steel(spec.color);
+      const mat = surface(spec);
       if (r() < 0.5) {
         const n = 4 + Math.floor(r() * 3);
         for (let k = 0; k < n; k++) {
@@ -127,17 +136,17 @@ export function buildArtwork(spec: ArtSpec): THREE.Group {
       break;
     }
     case "mural": {
-      // Painted facade: a textured plane standing on the facade line, facing `bearing`, on a wall slab.
+      // Painted facade: a textured plane on a wall slab, standing on the facade line.
       const wall = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.5, H + 0.6), MAT.concrete());
-      wall.position.set(0, -0.3, (H + 0.6) / 2);
+      wall.position.set(0, 0.3, (H + 0.6) / 2);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: artTexture(spec, "mural", W, H), roughness: 0.85 }));
       face.rotation.x = Math.PI / 2;
-      face.position.set(0, -0.04, 0.3 + H / 2);
+      face.position.set(0, 0, 0.3 + H / 2);
       g.add(wall, face);
       break;
     }
     case "wall": {
-      const tex = artTexture(spec, "mosaic", W, H);
+      const tex = artTexture(spec, spec.material === "mosaic" ? "mosaic" : "mural", W, H);
       const wall = new THREE.Mesh(new THREE.BoxGeometry(W, 0.4, H), [MAT.concrete(), MAT.concrete(),
         new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.1 }), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.1 }),
         MAT.concrete(), MAT.concrete()]);
@@ -163,23 +172,15 @@ export function buildArtwork(spec: ArtSpec): THREE.Group {
       break;
     }
     default: {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.25, W * 0.3, H, 16), MAT.steel(spec.color));
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.25, W * 0.3, H, 16), surface(spec));
       m.rotation.x = Math.PI / 2;
       m.position.z = H / 2;
       g.add(m);
     }
   }
-  // Facing: the group's +y is "out of the facade"; rotate so it faces `bearing` (clockwise from north).
-  g.rotation.z = -(spec.bearing * Math.PI) / 180 + Math.PI;
   if (spec.proposed) g.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
     for (const mm of Array.isArray(m) ? m : m ? [m] : []) { mm.emissive = new THREE.Color("#b79cff"); mm.emissiveIntensity = 0.25; }
   });
   return shadowed(g);
-}
-
-/** Radius (m) of the ground disc that receives the artwork's shadow for a given sun altitude. */
-export function shadowRadius(spec: ArtSpec, sunAltDeg: number) {
-  const len = sunAltDeg > 2 ? Math.min(80, spec.height / Math.tan((sunAltDeg * Math.PI) / 180)) : 0;
-  return Math.max(spec.width, spec.height) * 0.75 + len + 2;
 }

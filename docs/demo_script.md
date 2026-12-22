@@ -1,6 +1,7 @@
 # Demo scripts
 
-Numbers below are from the VIIRS-mode package built 2026-10-19 (commit 28716ec); re-read them after any rebuild.
+The satellite and AI numbers are from the VIIRS-mode package built 2026-10-19 (commit 28716ec). Site values and costs were re-read from
+the 2026-12-21 build (corrected site positions, ADR 0017). Re-read them after any rebuild.
 The site is static, so nothing in the demo depends on Earth Engine or any server being up.
 
 ## UF AI Days talk, October 27, 2026 (15 minutes)
@@ -35,11 +36,12 @@ switches to *Change events* on its own.
    2015, up 14% by 2024, and NOAA's separately processed product shows the same rise. The most important AI work in
    this project was checking the data."
 
-3. **5:30 – Finding where lighting changed.** Card 2: 28,986 lit cells tested, 1,493 flagged, about 29 expected by chance.
+3. **5:30 – Finding where lighting changed.** Card 2: 28,986 lit cells tested, 1,493 flagged, up to about 370 of them possibly chance (the card said 29 before December 2026).
    "Our first detector flagged two thirds of all lit cells. In a simulation it flagged 2,000 out of 2,000 cells that
    had nothing but a steady trend. A detector that flags everything tells you nothing. So now each cell gets two
    explanations, a steady trend or a trend with a sudden step, and the bar is set by simulating 200,000 cells of pure
-   noise: a false alarm 1 time in 1,000. The region's shared movement is taken out first, so a cell is flagged for
+   noise. That promised a false alarm 1 time in 1,000. Then I checked the promise: noise carries over from year to year,
+   so it is closer to 1 in 80. Most flags are still real steps, but not all. The region's shared movement is taken out first, so a cell is flagged for
    what happened there."
 
 4. **6:30 – Click the top event** (2016, +149%, 7 km from Gainesville). The map flies to I-75 and Archer Road.
@@ -80,13 +82,14 @@ switches to *Change events* on its own.
     click; a test requires it to agree with the pipeline on every lit cell."
 
 12. **10:00 – Hand-off.** "The order is what matters for choosing a site." Open the Observatory tab: #1 is in Levy
-    County beside the Chiefland Astronomy Village, score 0.779, about $605K for 80 acres, 58 minutes from campus (water,
+    County about 6 km west of Chiefland, score 0.784, about $720K for 80 acres, 59 minutes from campus (water,
     wetland, flood-prone and far cells are excluded, ADR 0014); its development-trajectory criterion and 2034 sky column
     come from this forecast.
 
 ### Do not claim
 
-- **The January 2026 EPAC vote.** It is cited in the PRD [AC-EPAC]; confirm the wording before it goes on a slide.
+- **That EPAC endorsed this project.** On January 13, 2026 it voted to support putting dark-sky policies in the Comprehensive Plan. The
+  minutes confirm the wording ([docs/alachua](alachua/README.md)). The vote is advisory and names no project.
 - **Alachua +19% radiance growth.** The County's +19% and 16% → 21% [AC-EPAC] came from map screenshots covering a
   212 × 131 km region, not the county (ADR 0013). Say "about 20% across the region around Alachua County, 3 to 6% in
   the county itself" (NOAA +6.1%, NASA +2.9%, 2013–2024).
@@ -97,7 +100,8 @@ switches to *Change events* on its own.
 - **"Calibrated" or "measured" sky brightness.** Skyglow values are uncalibrated projections; only the satellite
   radiance is measured.
 - **A predicted 2034 sky.** It is the 2018–2024 pace carried forward, not a prediction of what will happen.
-- **Rosemary Hill's Bortle class.** The model gives 21.69, Bortle 3 by 0.002 mag; the PRD rates it Bortle 4.
+- **Paynes Prairie 20.98 or 21.62.** The October 2026 talk used those. The corrected site positions give 20.72 and 21.52
+  (ADR 0017). If someone asks, say so: four reference points were in the wrong place and I fixed them.
 
 ### Questions you may get
 
@@ -116,10 +120,11 @@ switches to *Change events* on its own.
 - **Didn't the County find +19%?** That figure came from two map screenshots and covers the whole map view, from
   Perry to the St. Johns River; NOAA's radiance for that region rose about 20%. Measured on the county boundary,
   radiance rose 3 to 6%, and about 5% around Gainesville.
-- **How good is the sky model?** One brightness scale is fitted to 10 reference site values from Clear Dark Sky and IDA
-  (RMSE 0.46 mag). Against 53
-  Globe at Night meter readings never used in any fit, readings are a median 0.52 mag brighter than the model (0.21
-  after midnight).
+- **How good is the sky model?** One brightness scale is fitted to 10 reference site values from the project's design
+  document (RMSE 0.38 mag); no published reading has been found behind any of them. Against 34
+  Globe at Night meter readings never used in any fit, readings are a median 0.30 mag brighter than the model (0.22
+  after midnight). They come from 14 places, 14 of the 34 from one of them; with one vote per place the gap is 0.44. The Accuracy tab
+  has all of this.
 
 ### Before the talk
 
@@ -140,23 +145,26 @@ Open the site on a phone.
 1. **0:00 – The badge.** Point at "Uncalibrated planning projection". "Everything here is modeled from public data
    and literature physics. The point of the next phase is to turn it into measurement."
 2. **0:15 – Today's sky.** Map on *Sky (today)*. Gainesville's dome, Ocala to the southeast, dark western Levy.
-   Tap Rosemary Hill: 21.69 mag/arcsec², Bortle 3 (on the 3/4 line; the PRD rates it Bortle 4). Tap Chiefland Astronomy Village: 21.86, Bortle 3.
+   Tap Rosemary Hill: 21.63 mag/arcsec², Bortle 4. Tap Chiefland Astronomy Village: 21.83, Bortle 3.
 3. **0:35 – One tap, a Groveland-style ordinance.** Scenario → *Groveland-style ordinance*. Switch the map to
-   *Change*: blue over both counties, reaching beyond the county lines. Sites tab: Paynes Prairie 20.98 → 21.62,
-   RHO 21.69 → 21.88, CAV 21.86 → 21.94 (Bortle 3 → 2).
-4. **0:55 – Only the streetlights.** Untick *Private*. Paynes Prairie is now 21.30: public lighting alone gets about
+   *Change*: blue over both counties, reaching beyond the county lines. (If asked: it is a simplified example. Groveland's
+   own rules turn most business lights off after hours and only recommend dimming for new street lights.) Sites tab: Paynes Prairie 20.72 → 21.52,
+   RHO 21.63 → 21.87 (Bortle 4 → 3), CAV 21.83 → 21.94 (Bortle 3 → 2).
+4. **0:55 – Only the streetlights.** Untick *Private*. Paynes Prairie is now 21.11: public lighting alone gets about
    half way. Costs tab: $26.6M CAPEX, most of it retrofits, with smart nodes for dimming; each tariff line shows its rate basis.
 5. **1:15 – Protect the observatories.** Reset, untick every group, turn on the RHO and CAV overlays (LZ0 2 mi,
-   LZ1 5 mi). RHO 21.69 → 21.77 for about $0.75M in public retrofits (including sports fields inside the zones).
-   (Optional: *All 8* counties with the Groveland preset shows what regional adoption adds: RHO 21.91.)
+   LZ1 5 mi). RHO 21.63 → 21.75 for about $0.83M in public retrofits (including sports fields inside the zones).
+   (Optional: *All 8* counties with the Groveland preset shows what regional adoption adds: RHO 21.90.)
    Optional Build-mode beat: open *Build mode*, equip "Cobra-head LED, full cutoff, 2700K" for street lights and watch
    the install markers and the $28M total appear.
 6. **1:30 – Where UF should build.** Observatory tab: the heatmap and top-20 sites; open #1's scorecard. RHO and
    CAV are always shown as reference rows. Drag *Current sky brightness* up and watch the ranking move.
+   For a Levy County or UF audience, open the *Levy* or *UF* tab instead: each is a one-page version of steps 5 and 6 with its
+   own caveats and PDF.
 7. **1:45 – The ask.** Brief tab: download the PDF (first line: "These outputs are planning projections, not
    observed outcomes"). The defensibility panel lists what is missing: SQM stations, utility inventories, VIIRS
    calibration. That list is the v3.0 budget.
 
 Backup lines: "Why not just VIIRS?" → switch Spectral view and show VIIRS recording a bigger drop than visible light
-for an LED retrofit (it is blind below 500 nm). "How good is it?" → the 53 public SQM readings sit a median 0.52 mag
-brighter than the model (0.21 after midnight).
+for an LED retrofit (it is blind below 500 nm). "How good is it?" → the 34 public SQM readings sit a median 0.30 mag
+brighter than the model (0.20 after midnight).

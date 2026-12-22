@@ -152,7 +152,7 @@ function Loaded() {
               <XAxis dataKey="year" stroke="#a79f88" fontSize={10} />
               <YAxis stroke="#a79f88" fontSize={10} tickFormatter={axisUsd} width={48} />
               <Tooltip formatter={(v) => fmtUsd(Number(v))} labelFormatter={(l) => `Year ${l}`} contentStyle={{ background: "#0a0f1c", border: "1px solid #2a3a60", fontSize: 11 }} />
-              <ReferenceLine y={0} stroke="#f6b44b" />
+              <ReferenceLine y={0} stroke="#f6b44b" ifOverflow="extendDomain" />
               <Area dataKey="net" stroke="#7cc4ff" fill="#7cc4ff33" isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>
@@ -205,7 +205,7 @@ function Loaded() {
             <tbody>
               {corridorsTable.map((r) => (
                 <tr key={`${r.name}|${r.county}`} className="cursor-pointer border-t border-ink-700 hover:bg-ink-800" onClick={() => select(r.first, true)}>
-                  <td className="py-0.5">{r.name}<span className="block text-[10px] text-star-500">{r.county}</span></td>
+                  <td className="py-0.5"><button className="text-left">{r.name}</button><span className="block text-[10px] text-star-500">{r.county}</span></td>
                   <td className="text-right tabular-nums">{(r.km / KM_PER_MI).toFixed(1)}</td><td className="text-right tabular-nums">{r.crashes}</td><td className="text-right tabular-nums">{r.eb.toFixed(1)}</td>
                 </tr>
               ))}

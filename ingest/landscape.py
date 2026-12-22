@@ -29,6 +29,11 @@ def dem_3dep(bounds, nx: int, ny: int, refresh=False) -> np.ndarray:
     return arr
 
 
+def privately_owned(feature) -> bool:
+    """FNAI's layer also maps conservation easements and mitigation banks on private land. They are protected, not public."""
+    return (feature["properties"].get("OWNER") or "").lower().startswith("private")
+
+
 def conservation_lands(bbox, refresh=False):
     return cached_json("fnai_conservation_lands.json",
                        lambda: arcgis_query(FNAI, bbox=bbox, out_fields="MANAME,MATYPE,OWNER,MANAGING_A,TOTACRES",

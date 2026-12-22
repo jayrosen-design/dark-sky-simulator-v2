@@ -1,44 +1,36 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GeoJSONSource, ImageSource, MapLayerMouseEvent } from "maplibre-gl";
-import { BASEMAP_STYLE as STYLE, maplibregl } from "../shared/map/maplibre";
+import type { GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
+import { BASEMAP_STYLE as STYLE, maplibregl, plainMapIfBasemapFails } from "../shared/map/maplibre";
 import { enableTrackpadNav } from "../shared/map/navigation";
 import CameraPad from "../shared/map/CameraPad";
 import { useData, useModel } from "../state/model";
 import { useStore, type MapView as View } from "../state/store";
 import { useMcda } from "../state/mcda";
-import { deltaColor, scoreColor, SKY_LEGEND, skyColor } from "../engine/colors";
+import { CHANGE_MAG, CHANGE_REL, changeColor, deltaColor, scoreColor, SKY_LEGEND, skyColor } from "../engine/colors";
 import { bortleClass, bortleLabel } from "../engine/bortle";
 import { cellLonLat, landEstimate, type Candidate } from "../engine/mcda";
 import { useStargaze } from "../state/stargaze";
 import { cloudAt, darknessFactor, hourIndex, WX_ATTRIBUTION } from "../engine/weather";
-import { siteTimeLabel, skyState } from "../shared/sky";
+import { siteTimeLabel, siteToday, skyState } from "../shared/sky";
 import { add3DLayers, set3D, setLamps } from "../shared/map/terrain3d";
 import { buildLamps, lampLayers, slotLooks } from "../map/lights3d";
 import { basemapRoads } from "../shared/map/geo";
+import { gridImage, ramp, setImage, smoothImage } from "../shared/map/raster";
+import { todayMag15 } from "../engine/field";
 import type { GridMeta } from "../engine/types";
 import type { FeatureCollection } from "geojson";
 import { fetchJson } from "../data/load";
 import { useViirsLayers } from "../state/viirs";
 import { cellAt } from "../engine/changes";
-import { fmtInt, fmtUsd } from "./ui";
+import { LEVY } from "../engine/levy";
+import { arrowKeys, fmtInt, fmtUsd } from "./ui";
 
 function corners(g: GridMeta): [[number, number], [number, number], [number, number], [number, number]] {
   return [[g.west, g.north], [g.east, g.north], [g.east, g.south], [g.west, g.south]];
 }
 
-function paint(g: GridMeta, px: (i: number) => [number, number, number, number]) {
-  const c = document.createElement("canvas");
-  c.width = g.nx;
-  c.height = g.ny;
-  const ctx = c.getContext("2d")!;
-  const img = ctx.createImageData(g.nx, g.ny);
-  for (let i = 0; i < g.nx * g.ny; i++) {
-    const [r, gg, b, a] = px(i);
-    img.data[i * 4] = r; img.data[i * 4 + 1] = gg; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = a;
-  }
-  ctx.putImageData(img, 0, 0);
-  return c.toDataURL();
-}
+const SKY = ramp(17.5, 22.1, skyColor);
+const DELTA_V = ramp(-1.5, 1.5, (v) => changeColor(v, CHANGE_MAG)), DELTA_REL = ramp(-0.75, 0.75, (v) => changeColor(v, CHANGE_REL));
 
 function circle(lon: number, lat: number, miles: number, n = 96): [number, number][] {
   const km = miles * 1.609344;
@@ -83,6 +75,7 @@ export default function MapView() {
   const showInstalls = useStore((s) => s.showInstalls);
   const buildOpen = useStore((s) => s.buildOpen) && planner;
   const lift = buildOpen ? "md:bottom-[19rem]" : "";
+  const low = `bottom-10 ${lift}`;   // above the map credits
   const [venues, setVenues] = useState<FeatureCollection | null>(null);
   const prevMode = useRef<"planner" | "observatory" | "stargaze">("planner");
   const [is3D, setIs3D] = useState(false);              // planner tabs: terrain, buildings and light sources in 3D
@@ -95,7 +88,7 @@ export default function MapView() {
   const costAnchor = e.seed.mcda.anchors.land_cost_usd_acre as { best: number; worst: number } | undefined;
   const year = useStore((s) => s.viirsYear);
   const setYear = useStore((s) => s.setViirsYear);
-  const viirs = useViirsLayers(e, view === "viirs" || view === "trend" || view === "changes" || tab === "ai");
+  const viirs = useViirsLayers(e, (view === "viirs" || view === "trend" || view === "changes" || tab === "ai") && `${view} ${tab}`);
   const aiCell = useStore((s) => s.aiCell);
 
   // ---- init once
@@ -104,25 +97,27 @@ export default function MapView() {
     const map = new maplibregl.Map({
       container: ref.current!, style: STYLE, bounds: [[e.grids.a15.west, e.grids.a15.south], [e.grids.a15.east, e.grids.a15.north]], fitBoundsOptions: { padding: 10 },
       attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
-      canvasContextAttributes: { preserveDrawingBuffer: true }, // needed for PNG map export (0A.2 Reports row)
     });
+    plainMapIfBasemapFails(map);
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    map.on("load", async () => {
-      const blank = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    map.once("style.load", async () => {
+      // The gridded layers start empty: a placeholder picture would finish loading later and replace the real one.
       const firstSymbol = map.getStyle().layers.find((l: { type: string }) => l.type === "symbol")?.id;
-      map.addSource("sky", { type: "image", url: blank, coordinates: corners(e.grids.a15) });
+      map.addSource("sky", { type: "image", coordinates: corners(e.grids.a15) });
       map.addLayer({ id: "sky", type: "raster", source: "sky", paint: { "raster-opacity": 0.82, "raster-resampling": "linear", "raster-fade-duration": 0 } }, firstSymbol);
-      map.addSource("score", { type: "image", url: blank, coordinates: corners(e.grids.b) });
+      map.addSource("score", { type: "image", coordinates: corners(e.grids.b) });
       map.addLayer({ id: "score", type: "raster", source: "score", layout: { visibility: "none" }, paint: { "raster-opacity": 0.8, "raster-fade-duration": 0 } }, firstSymbol);
-      map.addSource("price", { type: "image", url: blank, coordinates: corners(e.grids.b) });
+      map.addSource("price", { type: "image", coordinates: corners(e.grids.b) });
       map.addLayer({ id: "price", type: "raster", source: "price", layout: { visibility: "none" }, paint: { "raster-opacity": 0.75, "raster-fade-duration": 0 } }, firstSymbol);
       // Stargaze: modeled sky over the 11-county region, and the weather overlay on top of it.
-      map.addSource("skyb", { type: "image", url: blank, coordinates: corners(e.grids.b) });
+      map.addSource("skyb", { type: "image", coordinates: corners(e.grids.b) });
       map.addLayer({ id: "skyb", type: "raster", source: "skyb", layout: { visibility: "none" }, paint: { "raster-opacity": 0.82, "raster-resampling": "linear", "raster-fade-duration": 0 } }, firstSymbol);
-      map.addSource("wx", { type: "image", url: blank, coordinates: corners(e.grids.b) });
+      map.addSource("wx", { type: "image", coordinates: corners(e.grids.b) });
       map.addLayer({ id: "wx", type: "raster", source: "wx", layout: { visibility: "none" }, paint: { "raster-opacity": 1, "raster-resampling": "linear", "raster-fade-duration": 0 } }, firstSymbol);
-      const [counties, towns] = await Promise.all([fetchJson<FeatureCollection>("counties.geojson"), fetchJson<FeatureCollection>("towns.geojson")]);
+      // Outlines are only context: without them the map still draws its data.
+      const outline = (file: string) => fetchJson<FeatureCollection>(file).catch((): FeatureCollection => ({ type: "FeatureCollection", features: [] }));
+      const [counties, towns] = await Promise.all([outline("counties.geojson"), outline("towns.geojson")]);
       map.addSource("counties", { type: "geojson", data: counties });
       map.addLayer({ id: "counties", type: "line", source: "counties", paint: { "line-color": "#d9d2bd", "line-opacity": 0.45, "line-width": 1 } });
       map.addSource("towns", { type: "geojson", data: towns });
@@ -167,6 +162,10 @@ export default function MapView() {
           const sp = useStargaze.getState().spots.find((x) => String(x.rank) === String(f.properties?.rank));
           useStargaze.getState().setSpot({ lat, lon, name: sp ? `${e.region_county_names[sp.county] ?? sp.county} #${sp.rank}` : undefined });
         } else useStargaze.getState().setSpot({ lat: +ev.lngLat.lat.toFixed(4), lon: +ev.lngLat.lng.toFixed(4) });
+      });
+      // Keyboard: Enter picks the center of the map, as a click would.
+      map.getCanvas().addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { const lngLat = map.getCenter(); map.fire("click", { lngLat, point: map.project(lngLat) }); }
       });
       map.on("mouseenter", "spots", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "spots", () => { map.getCanvas().style.cursor = ""; });
@@ -214,7 +213,7 @@ export default function MapView() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- sky / change raster
-  const skyUrl = useMemo(() => {
+  const skyImage = useMemo(() => {
     const g = e.grids.a15;
     if (view === "viirs" || view === "trend" || view === "changes") {
       if (!viirs || !e.viirs) return null;
@@ -222,44 +221,31 @@ export default function MapView() {
         // Flagged steps: orange = new or brighter light, blue = a drop; other lit cells faint for context.
         const [, stepYear, stepPct] = viirs.trend;
         const [first, last] = [viirs.years[0], viirs.years[viirs.years.length - 1]];
-        return paint(g, (i) => (Math.round(stepYear[i]) > 0 ? (stepPct[i] > 0 ? [255, 140, 60, 235] : [80, 165, 255, 235])
+        return gridImage(g, (i) => (Math.round(stepYear[i]) > 0 ? (stepPct[i] > 0 ? [255, 140, 60, 235] : [80, 165, 255, 235])
           : Math.max(first[i], last[i]) > 1 ? [150, 150, 165, 45] : [0, 0, 0, 0]));
       }
       if (view === "viirs") {
         const r = viirs.years[e.viirs.years.indexOf(year)];
-        return paint(g, (i) => { const t = Math.min(1, Math.max(0, Math.log10(r[i] / 0.1) / 3)); return [255 * t, 200 * t ** 1.5, 90 * t ** 3, r[i] > 0.1 ? 60 + 195 * t : 0]; });
+        return gridImage(g, (i) => { const t = Math.min(1, Math.max(0, Math.log10(r[i] / 0.1) / 3)); return [255 * t, 200 * t ** 1.5, 90 * t ** 3, r[i] > 0.1 ? 60 + 195 * t : 0]; });
       }
       // Only cells lit at either end (> 1 nW): below that, year-to-year noise swings dim cells by ±50%.
       const [pct, first, last] = [viirs.trend[0], viirs.years[0], viirs.years[viirs.years.length - 1]];
-      return paint(g, (i) => (Math.max(first[i], last[i]) > 1 ? deltaColor(-pct[i], 50) : [0, 0, 0, 0]));
+      return gridImage(g, (i) => (Math.max(first[i], last[i]) > 1 ? deltaColor(-pct[i], 50) : [0, 0, 0, 0]));
     }
     if (view === "fixtures") {
       const f = d.fixCat15?.[0];
       if (!f) return null;
-      return paint(g, (i) => { const v = f[i]; if (!(v > 0.05)) return [0, 0, 0, 0]; const t = Math.min(1, Math.log10(1 + v * 10) / 2.5); return [246, 180 - 80 * t, 75, 60 + 180 * t]; });
+      return gridImage(g, (i) => { const v = f[i]; if (!(v > 0.05)) return [0, 0, 0, 0]; const t = Math.min(1, Math.log10(1 + v * 10) / 2.5); return [246, 180 - 80 * t, 75, 60 + 180 * t]; });
     }
-    if (view === "baseline" || !m.fields) {
-      const base = m.fields?.baseMag15;
-      if (!base) {
-        const L = d.base15; const Ln = e.physics.L_nat;
-        return paint(g, (i) => { const [r, gg, b] = skyColor(12.6 - 2.5 * Math.log10(L[i] + Ln)); return [r, gg, b, 255]; });
-      }
-      return paint(g, (i) => { const [r, gg, b] = skyColor(base[i]); return [r, gg, b, 255]; });
-    }
-    if (view === "delta") {
-      const f = m.fields;
-      if (mode === "V") return paint(g, (i) => deltaColor(f.deltaMag15[i], 0.3));
-      return paint(g, (i) => deltaColor(-f.relChange15[i], 0.5));
-    }
-    const s = m.fields.scnMag15;
-    return paint(g, (i) => { const [r, gg, b] = skyColor(s[i]); return [r, gg, b, 255]; });
+    if (!m.fields) return smoothImage(todayMag15(e, d.base15), g, SKY);
+    if (view === "delta") return mode === "V" ? smoothImage(m.fields.deltaMag15, g, DELTA_V) : smoothImage(m.fields.relChange15.map((v) => -v), g, DELTA_REL);
+    return smoothImage(view === "baseline" ? m.fields.baseMag15 : m.fields.scnMag15, g, SKY);
   }, [view, m.fields, d.base15, d.fixCat15, e, mode, viirs, year]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!ready || !map || !skyUrl || !map.getSource("sky")) return;
-    (map.getSource("sky") as ImageSource).updateImage({ url: skyUrl, coordinates: corners(e.grids.a15) });
-  }, [ready, skyUrl, e]);
+    if (ready && map && skyImage && map.getSource("sky")) setImage(map, "sky", skyImage, corners(e.grids.a15));
+  }, [ready, skyImage, e]);
 
   // ---- AI tab: outline the inspected cell, and move to it when it was picked from the event list
   useEffect(() => {
@@ -282,8 +268,14 @@ export default function MapView() {
     if (!ready || !map) return;
     const feats = m.sites.map((s) => {
       const site = e.sites.find((x) => x.id === s.id)!;
-      const mag = m.growthOn && s.futureScnMag !== null ? s.futureScnMag : s.scnMag;
-      return { type: "Feature" as const, properties: { id: s.id, label: `${s.name}\n${mag.toFixed(2)} · B${bortleLabel(bortleClass(mag, m.table), m.table)}` },
+      const final = m.growthOn && s.futureScnMag !== null ? s.futureScnMag : s.scnMag, mag = view === "baseline" ? s.baseMag : final;
+      const d = final - s.baseMag;   // with growth when it is on, as in the colors; in words on the Change layer, so its colors aren't the only cue
+      const cell = cellAt(e.grids.a15, site.lon, site.lat), inBand = mode === "V" || cell === null ? undefined : m.fields?.relChange15[cell];   // the other output bands map a percentage, which can go the other way
+      const change = inBand !== undefined ? (Math.abs(inBand) < 0.005 ? "no change" : `${Math.abs(inBand * 100).toFixed(0)}% ${inBand < 0 ? "darker" : "brighter"}`)
+        : Math.abs(d) < 0.005 ? "no change" : `${Math.abs(d).toFixed(2)} mag ${d > 0 ? "darker" : "brighter"}`;
+      const sky = (v: number) => `${v.toFixed(2)} · B${bortleLabel(bortleClass(v, m.table), m.table)}`;
+      // Observatory and Stargaze map today's late-night sky, whatever the scenario.
+      return { type: "Feature" as const, properties: { id: s.id, label: `${s.name}\n${!planner ? sky(site.model_mag) : view === "delta" ? change : sky(mag)}` },
         geometry: { type: "Point" as const, coordinates: [site.lon, site.lat] } };
     });
     (map.getSource("sites") as GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
@@ -293,7 +285,7 @@ export default function MapView() {
         type: "Feature" as const, properties: { zone: z.zone }, geometry: { type: "LineString" as const, coordinates: circle(site.lon, site.lat, z.r) } }));
     });
     (map.getSource("rings") as GeoJSONSource).setData({ type: "FeatureCollection", features: rings });
-  }, [ready, m.sites, m.params.overlays, m.growthOn, m.table, e]);
+  }, [ready, m.sites, m.fields, m.params.overlays, m.growthOn, m.table, e, view, mode, planner]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -371,6 +363,14 @@ export default function MapView() {
     prevMode.current = modeNow;
   }, [ready, observatory, stargaze, planner, mc.score, priceView, sg.overlay, e]);
 
+  // The guided pages are about Levy County, so show it.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || (tab !== "levy" && tab !== "uf")) return;
+    const s = e.sites.filter((x) => x.county === LEVY), lon = s.map((x) => x.lon), lat = s.map((x) => x.lat);
+    map.fitBounds([[Math.min(...lon) - 0.12, Math.min(...lat) - 0.12], [Math.max(...lon) + 0.12, Math.max(...lat) + 0.12]], { padding: 20, duration: 600 });
+  }, [ready, tab, e]);
+
   // ---- 3D terrain, buildings and light sources (planner tabs)
   const show3D = is3D && planner;
   useEffect(() => {
@@ -435,11 +435,11 @@ export default function MapView() {
   // ---- Stargaze layers
   useEffect(() => {
     const map = mapRef.current;
-    const r = mc.data?.raw;
-    if (!ready || !map || !stargaze || !r?.sky) return;
-    const url = paint(e.grids.b, (i) => { const v = r.sky[i]; if (!Number.isFinite(v) || !(mc.data!.county[i] >= 0)) return [0, 0, 0, 0]; const [cr, cg, cb] = skyColor(v); return [cr, cg, cb, 255]; });
-    (map.getSource("skyb") as ImageSource).updateImage({ url, coordinates: corners(e.grids.b) });
-  }, [ready, stargaze, mc.data, e]);
+    const d = sg.data;
+    if (!ready || !map || !stargaze || !d) return;
+    const img = gridImage(e.grids.b, (i) => { const v = d.raw.sky[i]; if (!Number.isFinite(v)) return [0, 0, 0, 0]; const [cr, cg, cb] = skyColor(v); return [cr, cg, cb, 255]; });
+    setImage(map, "skyb", img, corners(e.grids.b));
+  }, [ready, stargaze, sg.data, e]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -449,28 +449,28 @@ export default function MapView() {
     if (sg.overlay === "clouds") {
       // Upsample the forecast grid 8x with bilinear interpolation; white with opacity = cloud cover.
       const W = (g.nx - 1) * 8, H = (g.ny - 1) * 8, east = g.west + (g.nx - 1) * g.step, north = g.south + (g.ny - 1) * g.step;
-      const url = paint({ west: g.west, south: g.south, east, north, res_deg: g.step / 8, nx: W, ny: H, dx_km: 0, dy_km: 0 }, (i) => {
+      const img = gridImage({ nx: W, ny: H }, (i) => {
         const lon = g.west + ((i % W) + 0.5) * (g.step / 8), lat = north - (Math.floor(i / W) + 0.5) * (g.step / 8);
         const c = cloudAt(g, h, lat, lon);
         return [236, 240, 247, Math.round(Math.min(1, Math.max(0, c / 100)) ** 0.8 * 215)];
       });
-      (map.getSource("wx") as ImageSource).updateImage({ url, coordinates: [[g.west, north], [east, north], [east, g.south], [g.west, g.south]] });
-    } else if (mc.data) {
+      setImage(map, "wx", img, [[g.west, north], [east, north], [east, g.south], [g.west, g.south]]);
+    } else if (sg.data) {
       // Dark & clear: modeled darkness x forecast clear sky x usable darkness (Sun/Moon) at that hour.
       const st = skyState(g.times[h], 29.6, -82.5);
       const dark = darknessFactor(st.sun.alt, st.moon.alt, st.moon.illum);
-      const d = mc.data;
-      const url = paint(e.grids.b, (i) => {
+      const d = sg.data;
+      const img = gridImage(e.grids.b, (i) => {
         const v = d.raw.sky[i];
-        if (!Number.isFinite(v) || !(d.county[i] >= 0) || !Number.isFinite(d.raw.elevation?.[i])) return [0, 0, 0, 0];
+        if (!Number.isFinite(v)) return [0, 0, 0, 0];
         const [lon, lat] = cellLonLat(e.grids.b, i);
         const s = Math.min(1, Math.max(0, (v - 20) / 2)) * (1 - cloudAt(g, h, lat, lon) / 100) * dark;
         const [cr, cg, cb] = scoreColor(s);
         return [cr, cg, cb, 200];
       });
-      (map.getSource("wx") as ImageSource).updateImage({ url, coordinates: corners(e.grids.b) });
+      setImage(map, "wx", img, corners(e.grids.b));
     }
-  }, [ready, stargaze, sg.grid, sg.hour, sg.overlay, mc.data, e]);
+  }, [ready, stargaze, sg.grid, sg.hour, sg.overlay, sg.data, e]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -498,14 +498,14 @@ export default function MapView() {
     const r = mc.data?.raw;
     if (!ready || !map || !r?.sale_usd_acre || !costAnchor) return;
     const county = mc.data!.county;
-    const url = paint(e.grids.b, (i) => {
+    const img = gridImage(e.grids.b, (i) => {
       const pa = r.parcel_acres?.[i] ?? 0, pu = r.public_acres?.[i] ?? 0;
       if (pa > 0 && pu / pa >= 0.5) return [...PUBLIC_RGB, 200];
       const v = r.sale_usd_acre[i];
       if (!(v > 0) || !Number.isFinite(v) || !(county[i] >= 0)) return [0, 0, 0, 0];
       return [...priceColor(v, costAnchor.best, costAnchor.worst), pa > 0 ? 200 : 110];
     });
-    (map.getSource("price") as ImageSource).updateImage({ url, coordinates: corners(e.grids.b) });
+    setImage(map, "price", img, corners(e.grids.b));
   }, [ready, mc.data, costAnchor, e]);
 
   // Candidate points carry their rank and a land-cost label (market range for the target acres).
@@ -529,21 +529,29 @@ export default function MapView() {
     const s = mc.score;
     let lo = Infinity, hi = -Infinity;
     for (const v of s) if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    const url = paint(e.grids.b, (i) => { const v = s[i]; if (!Number.isFinite(v)) return [0, 0, 0, 0]; const [r, g, b] = scoreColor((v - lo) / (hi - lo || 1)); return [r, g, b, 210]; });
-    (map.getSource("score") as ImageSource).updateImage({ url, coordinates: corners(e.grids.b) });
+    const img = gridImage(e.grids.b, (i) => { const v = s[i]; if (!Number.isFinite(v)) return [0, 0, 0, 0]; const [r, g, b] = scoreColor((v - lo) / (hi - lo || 1)); return [r, g, b, 210]; });
+    setImage(map, "score", img, corners(e.grids.b));
   }, [ready, mc.score, e]);
 
   return (
     <div className="relative h-full w-full">
       <div ref={ref} className="h-full w-full" role="application" aria-label="Map of projected zenith sky brightness" />
       {planner && (
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1 rounded-lg bg-ink-950/80 p-1 backdrop-blur" role="radiogroup" aria-label="Map layer">
+        <div className="pointer-events-none absolute left-2 right-14 top-2 flex flex-col items-start gap-1">
+        <div className="pointer-events-auto flex flex-wrap gap-1 rounded-lg bg-ink-950/80 p-1 backdrop-blur" role="radiogroup" aria-label="Map layer" onKeyDown={arrowKeys}>
           {[...VIEWS, ...(e.viirs ? VIIRS_VIEWS : [])].map((v) => (
-            <button key={v.value} role="radio" aria-checked={view === v.value} onClick={() => setView(v.value)}
+            <button key={v.value} role="radio" aria-checked={view === v.value} tabIndex={view === v.value ? 0 : -1} onClick={() => setView(v.value)}
               className={`rounded px-2 py-1 text-xs ${view === v.value ? "bg-amber-400 text-ink-950" : "text-star-300 hover:bg-ink-800"}`}>{v.label}</button>
           ))}
           <button onClick={() => setIs3D(!is3D)} aria-pressed={is3D} title="3D terrain, buildings and light sources"
             className={`ml-1 rounded border px-2 py-1 text-xs font-semibold ${is3D ? "border-glow-400 bg-glow-400/20 text-glow-400" : "border-ink-600 text-star-300 hover:bg-ink-800"}`}>3D</button>
+        </div>
+        {view === "viirs" && e.viirs && (
+          <label className="pointer-events-auto flex items-center gap-2 rounded-lg bg-ink-950/80 px-2 py-1 text-xs text-star-300 backdrop-blur">
+            VNP46A2 {year}
+            <input type="range" min={e.viirs.years[0]} max={e.viirs.years[e.viirs.years.length - 1]} value={year} onChange={(ev) => setYear(Number(ev.target.value))} className="w-24 accent-amber-400 sm:w-32" aria-label="VIIRS year" />
+          </label>
+        )}
         </div>
       )}
       {show3D && (
@@ -558,29 +566,24 @@ export default function MapView() {
           <div className="mt-1">{zoom < 14 ? "Zoom in to street level to see buildings and each modeled light." : "Mapped streetlights at their surveyed spots; modeled lights spread along the roads of their ~450 m cell (streetlights on the road, business and porch lights set back from it). Lamp color = fixture type (equipped cards recolor their share); sports towers light up in the evening view."}</div>
         </div>
       )}
-      {show3D && <CameraPad map={mapRef.current} className={lift} />}
+      {show3D && <CameraPad map={mapRef.current} className={`bottom-16 ${lift}`} />}
       {observatory && e.land && (
-        <div className="absolute left-2 top-2 flex gap-1 rounded-lg bg-ink-950/80 p-1 backdrop-blur" role="radiogroup" aria-label="Observatory overlay">
+        <div className="absolute left-2 top-2 flex gap-1 rounded-lg bg-ink-950/80 p-1 backdrop-blur" role="radiogroup" aria-label="Observatory overlay" onKeyDown={arrowKeys}>
           {[{ v: false, label: "Suitability" }, { v: true, label: `Land prices (${acres} ac)` }].map((o) => (
-            <button key={String(o.v)} role="radio" aria-checked={priceView === o.v} onClick={() => setPriceView(o.v)}
+            <button key={String(o.v)} role="radio" aria-checked={priceView === o.v} tabIndex={priceView === o.v ? 0 : -1} onClick={() => setPriceView(o.v)}
               className={`rounded px-2 py-1 text-xs ${priceView === o.v ? "bg-amber-400 text-ink-950" : "text-star-300 hover:bg-ink-800"}`}>{o.label}</button>
           ))}
         </div>
       )}
       {stargaze && <StargazeControls />}
-      <Legend view={observatory ? (priceView ? "price" : "score") : stargaze ? `stargaze-${sg.overlay}` : view} mode={mode} lift={lift} anchor={costAnchor} />
-      {view === "viirs" && e.viirs && planner && (
-        <label className="absolute left-2 top-12 flex items-center gap-2 rounded-lg bg-ink-950/80 px-2 py-1 text-xs text-star-300 backdrop-blur">
-          VNP46A2 {year}
-          <input type="range" min={e.viirs.years[0]} max={e.viirs.years[e.viirs.years.length - 1]} value={year} onChange={(ev) => setYear(Number(ev.target.value))} className="accent-amber-400" aria-label="VIIRS year" />
-        </label>
-      )}
-      <button onClick={() => exportPng(mapRef.current)} className={`absolute bottom-6 right-2 ${lift} rounded-md bg-ink-950/80 px-2 py-1 text-[11px] text-star-300 backdrop-blur hover:bg-ink-800`}>PNG</button>
+      <Legend view={observatory ? (priceView ? "price" : "score") : stargaze ? `stargaze-${sg.overlay}` : view} mode={mode} low={low} anchor={costAnchor} />
+      <button onClick={() => exportPng(mapRef.current)} aria-label="Save the map as a PNG image"
+        className={`absolute right-2 ${low} rounded-md bg-ink-950/80 px-2 py-1 text-[11px] text-star-300 backdrop-blur hover:bg-ink-800`}>PNG</button>
       {observatory && hover && (() => {
         const c = mc.candidates.find((x) => x.rank === hover.rank);
         return c ? <CandidateLabel c={c} x={hover.x} y={hover.y} width={ref.current?.clientWidth ?? 0} /> : null;
       })()}
-      {!d.basis && planner && <div className="absolute right-12 top-2 rounded bg-ink-900/90 px-2 py-1 text-[11px] text-star-300">Loading scenario layers…</div>}
+      {!d.basis && planner && <div role="status" className="absolute right-12 top-2 rounded bg-ink-900/90 px-2 py-1 text-[11px] text-star-300">Loading scenario layers…</div>}
     </div>
   );
 }
@@ -594,9 +597,9 @@ function StargazeControls() {
   const st = t ? skyState(t, 29.6, -82.5) : null;
   return (
     <div className="absolute left-2 top-2 w-[min(22rem,calc(100%-4rem))] rounded-lg bg-ink-950/85 p-2 text-[11px] text-star-300 backdrop-blur">
-      <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Weather overlay">
+      <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Weather overlay" onKeyDown={arrowKeys}>
         {([["clouds", "Clouds"], ["score", "Dark & clear"], ["none", "Off"]] as const).map(([v, label]) => (
-          <button key={v} role="radio" aria-checked={sg.overlay === v} onClick={() => sg.setOverlay(v)}
+          <button key={v} role="radio" aria-checked={sg.overlay === v} tabIndex={sg.overlay === v ? 0 : -1} onClick={() => sg.setOverlay(v)}
             className={`rounded px-2 py-0.5 ${sg.overlay === v ? "bg-amber-400 text-ink-950" : "hover:bg-ink-800"}`}>{label}</button>
         ))}
         <span className={`ml-auto rounded px-1.5 text-[10px] ${g?.source === "sim" ? "bg-amber-400/20 text-amber-400" : "bg-glow-400/15 text-glow-400"}`}>
@@ -651,6 +654,7 @@ function CandidateLabel({ c, x, y, width }: { c: Candidate; x: number; y: number
 /** PNG map export with the uncalibrated caption burned in. */
 function exportPng(map: maplibregl.Map | null) {
   if (!map) return;
+  map.redraw();   // the browser clears the canvas after showing it, so copy a frame drawn just now
   const src = map.getCanvas();
   const c = document.createElement("canvas");
   c.width = src.width;
@@ -664,11 +668,11 @@ function exportPng(map: maplibregl.Map | null) {
   ctx.fillText("Dark Sky Simulator v2.0 · uncalibrated planning projection, not an observed outcome", 8, src.height + 19);
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
-  a.download = `dark-sky-map-${new Date().toISOString().slice(0, 10)}.png`;
+  a.download = `dark-sky-map-${siteToday()}.png`;
   a.click();
 }
 
-function Legend({ view, mode, lift, anchor }: { view: string; mode: string; lift: string; anchor?: { best: number; worst: number } }) {
+function Legend({ view, mode, low, anchor }: { view: string; mode: string; low: string; anchor?: { best: number; worst: number } }) {
   let body;
   const skyBar = <><div className="flex h-2 w-44 overflow-hidden rounded">{[...SKY_LEGEND].reverse().map((s) => <div key={s.mag} className="flex-1" style={{ background: s.css }} />)}</div>
     <div className="flex justify-between text-[10px]"><span>17.8 urban</span><span>modeled sky</span><span>22.0 natural</span></div></>;
@@ -686,8 +690,13 @@ function Legend({ view, mode, lift, anchor }: { view: string; mode: string; lift
   } else if (view === "score") {
     body = <><div className="h-2 w-40 rounded" style={{ background: "linear-gradient(90deg, rgb(30,40,70), rgb(90,140,140), rgb(255,240,120))" }} /><div className="flex justify-between text-[10px]"><span>lower</span><span>suitability</span><span>higher</span></div></>;
   } else if (view === "delta") {
-    body = <><div className="h-2 w-40 rounded" style={{ background: "linear-gradient(90deg, rgb(255,110,70), rgba(0,0,0,0), rgb(60,150,255))" }} />
-      <div className="flex justify-between text-[10px]"><span>brighter</span><span>{mode === "V" ? "Δ mag ±0.3" : `${mode} ±50%`}</span><span>darker</span></div></>;
+    // Equal steps on the bar are the color stops, not equal amounts of change: small changes stay visible beside large ones.
+    const stops = mode === "V" ? CHANGE_MAG : CHANGE_REL, both = [...stops.slice(1).reverse().map((v) => -v), ...stops];
+    const css = both.map((v) => { const c = changeColor(v, stops); return `rgba(${c.slice(0, 3).map(Math.round).join(",")},${(c[3] / 255).toFixed(2)})`; });
+    body = <><div className="h-2 w-56 rounded" style={{ background: `linear-gradient(90deg, ${css.join(", ")})` }} />
+      <div className="flex justify-between text-[10px] tabular-nums">{both.map((v, i) => <span key={v} className="w-0 whitespace-nowrap"><span className={i === 0 ? "" : i === both.length - 1 ? "float-right" : "inline-block -translate-x-1/2"}>
+        {i % 2 === 0 || v === 0 ? (mode === "V" ? Math.abs(v) : `${Math.round(Math.abs(v) * 100)}%`) : ""}</span></span>)}</div>
+      <div className="flex justify-between text-[10px]"><span>brighter</span><span>{mode === "V" ? "change, mag/arcsec²" : mode === "scotopic" ? "change, dark-adapted eyes" : `change at ${mode.slice(5)} nm`}</span><span>darker</span></div></>;
   } else if (view === "viirs") {
     body = <div className="text-[10px]">VIIRS DNB annual median radiance, nW cm⁻² sr⁻¹ (log scale, 0.1 → 100)</div>;
   } else if (view === "trend") {
@@ -704,5 +713,5 @@ function Legend({ view, mode, lift, anchor }: { view: string; mode: string; lift
     body = <><div className="flex h-2 w-44 overflow-hidden rounded">{[...SKY_LEGEND].reverse().map((s) => <div key={s.mag} className="flex-1" style={{ background: s.css }} />)}</div>
       <div className="flex justify-between text-[10px]"><span>17.8 urban</span><span>mag/arcsec²</span><span>22.0 natural</span></div></>;
   }
-  return <div className={`pointer-events-none absolute bottom-6 left-2 ${lift} rounded-lg bg-ink-950/80 p-2 text-star-300 backdrop-blur`}>{body}</div>;
+  return <div className={`pointer-events-none absolute left-2 ${low} rounded-lg bg-ink-950/80 p-2 text-star-300 backdrop-blur`}>{body}</div>;
 }

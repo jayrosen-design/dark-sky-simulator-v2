@@ -1,0 +1,905 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [218. 451.0499999999999545 251.1000000000000227 439.5499999999999545] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=econ.capex&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 437.0499999999999545 352.2000000000000455 425.5499999999999545] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=econ.usd_saved&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 423.0499999999999545 264.8999999999999773 411.5499999999999545] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=econ.opex_delta&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 409.0499999999999545 264.3999999999999773 397.5499999999999545] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=econ.payback&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 299.2499999999998863 506.1000000000000796 287.7499999999998863] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.GNV-Downtown&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 285.25 488.5000000000000568 273.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.GNV-Suburban&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 271.25 488.5000000000000568 259.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.PP-Overlook&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 257.25 488.5000000000000568 245.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.SF-Entrance&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 243.25 488.5000000000000568 231.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.NB-Rural&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 229.25 488.5000000000000568 217.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.CAV-BillyDodd&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 215.25 488.5000000000000568 203.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.RHO-Dome1&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 201.25 488.5000000000000568 189.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.CHF-Center&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 187.25 488.5000000000000568 175.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.BRN-Bronson&b=2026-12-22) >> >>
+<</Type /Annot /Subtype /Link /Rect [218. 173.25 488.5000000000000568 161.75] /Border [0 0 0] /A <</S /URI /URI (https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsIk11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQiOjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYWJsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVybGF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlYWRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&f=site_metrics.US19-South&b=2026-12-22) >> >>
+]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 8195
+>>
+stream
+0.200025 w
+0 G
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.588 0.235 0. rg
+48. 744. Td
+(These outputs are planning projections, not observed outcomes.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 727.7999999999999545 Td
+(Inventory confidence: 0.30 across 816,903 modeled fixtures \(145,998 public, 670,905 private\). Scenario acts on 33,542 fixtures) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 715.6499999999999773 Td
+(\(confidence 0.32\).) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.353 g
+48. 703.5 Td
+(Skyglow values are uncalibrated projections from modeled light sources and literature coefficients; no sky-quality meter data was) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.353 g
+48. 691.3500000000000227 Td
+(used. Utility streetlight counts are modeled estimates. Bortle labels are bands on a computed magnitude.) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.078 g
+48. 673.1999999999999318 Td
+(Dark Sky Simulator v2.0 - Legislative briefing sheet) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.353 g
+48. 651.5999999999999091 Td
+(Alachua and Levy counties, Florida · generated 2026-12-22 · data package 2.0.0 \(viirs mode, built 2026-12-22\)) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 633.4499999999999318 Td
+(Problem) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 617.25 Td
+(Calibrated satellite radiance in Alachua County rose 2.9% \(NASA Black Marble\) to 6.1% \(NOAA EOG\) from 2013 to) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 603.75 Td
+(2024, and 20.5% across the surrounding 212 x 131 km region, the area behind the 19% cited in January 2026) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 590.25 Td
+([AC-EPAC]. ) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 576.75 Td
+(Per-pixel trends for both counties are in the data package.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 559.25 Td
+(Proposed ordinance parameters) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 543.0499999999999545 Td
+(• Fixtures: GRU, Municipal, Utility, FDOT, Private in Levy) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 529.5499999999999545 Td
+(• 100% changed to lights that send none upward \(U0\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 516.0499999999999545 Td
+(• color no cooler than 3000 K) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 502.5499999999999545 Td
+(• dimmed to 50% from 22:00 to 06:30) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 489.0499999999999545 Td
+(• after 10 more years of the recent growth in light) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 475.5499999999999545 Td
+(• deadline for existing lights: private 10 years, public 5 years \(a policy setting; the numbers show every change made\)) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 458.0499999999999545 Td
+(Fiscal summary \(public fixtures\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 441.8499999999999659 Td
+(CAPEX \(public fixtures\):) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 441.8499999999999659 Td
+($2.51M) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 427.8499999999999659 Td
+(Energy savings:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 427.8499999999999659 Td
+($79,118/yr \(1,211,506 kWh/yr\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 413.8499999999999659 Td
+(O&M change:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 413.8499999999999659 Td
+($31,350/yr) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 399.8499999999999659 Td
+(Simple payback:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 399.8499999999999659 Td
+(22.8 years) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 385.8499999999999659 Td
+(  Clay: $24,726/yr - rate basis: Schedule L, per [ECON-DIM] \(deemed tariff: retrofit valued at generic $/kWh \(LED rate class not loaded\); deemed) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 375.0499999999999545 Td
+(tariff: dimming returns $0\)) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 364.2499999999999432 Td
+(  CFEC: $24,726/yr - rate basis: outdoor lighting daily rate, per [ECON-DIM] \(deemed tariff: retrofit valued at generic $/kWh \(LED rate class not) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 353.4499999999999318 Td
+(loaded\); deemed tariff: dimming returns $0\)) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 342.6499999999999204 Td
+(  Duke: $18,652/yr - rate basis: LS-1 variable, per [ECON-DIM] \(unmetered lights are billed dusk to dawn: dimming returns $0\)) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 331.8499999999999091 Td
+(  generic: $11,014/yr - rate basis: generic fallback) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 321.0499999999998977 Td
+(Unit costs: retrofit $600/fixture, smart node $202 \(PRD 6.4 seed\). Private compliance cost not estimated.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 306.2499999999998863 Td
+(Sky at named sites \(zenith mag/arcsec², Bortle band\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 290.0499999999998977 Td
+(Downtown Gainesville:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 290.0499999999998977 Td
+(18.19 mag/arcsec² \(Bortle 8-9\) -> 18.09 mag/arcsec² \(Bortle 8-9\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 276.0499999999999545 Td
+(Suburban Gainesville:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 276.0499999999999545 Td
+(18.97 mag/arcsec² \(Bortle 6\) -> 18.74 mag/arcsec² \(Bortle 7\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 262.0499999999999545 Td
+(Paynes Prairie Overlook:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 262.0499999999999545 Td
+(20.72 mag/arcsec² \(Bortle 4\) -> 20.55 mag/arcsec² \(Bortle 4\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 248.0499999999999545 Td
+(San Felasco Hammock entrance:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 248.0499999999999545 Td
+(20.62 mag/arcsec² \(Bortle 4\) -> 20.43 mag/arcsec² \(Bortle 5\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 234.0499999999999545 Td
+(Newberry town center:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 234.0499999999999545 Td
+(20.33 mag/arcsec² \(Bortle 5\) -> 20.27 mag/arcsec² \(Bortle 5\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 220.0499999999999545 Td
+(Chiefland Astronomy Village:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 220.0499999999999545 Td
+(21.83 mag/arcsec² \(Bortle 3\) -> 21.90 mag/arcsec² \(Bortle 2\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 206.0499999999999545 Td
+(Rosemary Hill Observatory:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 206.0499999999999545 Td
+(21.63 mag/arcsec² \(Bortle 4\) -> 21.78 mag/arcsec² \(Bortle 3\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 192.0499999999999545 Td
+(Chiefland city center:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 192.0499999999999545 Td
+(20.32 mag/arcsec² \(Bortle 5\) -> 20.95 mag/arcsec² \(Bortle 4\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 178.0499999999999545 Td
+(Bronson:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 178.0499999999999545 Td
+(20.78 mag/arcsec² \(Bortle 4\) -> 21.47 mag/arcsec² \(Bortle 4\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 g
+48. 164.0499999999999545 Td
+(West of US 19, south of Chiefland:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.078 0.275 0.627 rg
+218. 164.0499999999999545 Td
+(21.73 mag/arcsec² \(Bortle 3\) -> 21.86 mag/arcsec² \(Bortle 3\)) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 146.0499999999999545 Td
+(Legal points for counsel to check) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 129.8499999999999091 Td
+(These come from the project's research notes. They are not legal advice or settled law.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 117.6999999999999318 Td
+(• Would nuisance abatement under F.S. 70.001\(3\)\(e\)\(2\) cover a lighting rule? [LEGAL-BH]) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 105.5499999999999545 Td
+(• Would a deadline for existing lights hold? The notes cite Standard Oil v. Tallahassee, a ten-year deadline [LEGAL-BH].) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 93.3999999999999773 Td
+(Groveland's rules reach existing lights on August 15, 2032 \(Ord. 2022-26\) [GV-ORD].) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 81.25 Td
+(• Does the Right-to-Farm law, F.S. 823.14\(6\), limit rules for farm lighting? The notes found no state best-practice manual for) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 69.1000000000000227 Td
+(lighting [LEVY-AG].) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 5155
+>>
+stream
+0.200025 w
+0 G
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.078 g
+48. 744. Td
+(Evidence quality) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 727.7999999999999545 Td
+(Calibration RMSE: not available \(0 SQM stations\). Tier 1 vs Tier 2 agreement: not run \(Tier 2 is v3.0\).) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 715.6499999999999773 Td
+(• Fitted, not a test: one brightness scale set on 10 reference values, typical miss 0.38 mag/arcsec² \(RMSE\). This is not any one) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 703.5 Td
+(site's margin of error.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 691.3500000000000227 Td
+(• Independent of the fit: 34 public Globe at Night meter readings from 14 places, 2013-09-03 to 2024-08-06. The model is 0.30) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 679.1999999999999318 Td
+(mag darker than them \(median, model minus observed\), so real skies there were brighter than modeled.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 667.0499999999999545 Td
+(• Growth forecast, tested on 2024 light it never saw \(with today's housing and road maps\): typical error 21.1% against 21.7% for) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 654.8999999999999773 Td
+(assuming no change; correlation with the actual growth rate 0.35.) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 642.75 Td
+(• A positive magnitude change means a darker sky. Magnitudes are visual-band \(V\); a sky-quality meter's band is wider, and) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 630.5999999999999091 Td
+(VIIRS sees almost no blue light.) Tj
+ET
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.078 g
+48. 616.4499999999999318 Td
+(What checks each site \(no site has a margin of error yet\):) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 604.2999999999999545 Td
+(Downtown Gainesville: model 0.11 mag brighter than its reference value; no public meter readings nearby.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 593.5 Td
+(Suburban Gainesville: model 0.33 mag brighter than its reference value; 0.44 mag brighter than 2 public meter readings within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 582.6999999999999318 Td
+(Paynes Prairie Overlook: model 0.18 mag brighter than its reference value; no public meter readings nearby.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 571.8999999999998636 Td
+(San Felasco Hammock entrance: model 0.22 mag darker than its reference value; 0.30 mag darker than 14 public meter readings within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 561.0999999999999091 Td
+(Newberry town center: model 0.67 mag brighter than its reference value; 0.27 mag darker than 1 public meter reading within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 550.2999999999999545 Td
+(Chiefland Astronomy Village: model 0.02 mag brighter than its reference value; 0.14 mag darker than 4 public meter readings within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 539.4999999999998863 Td
+(Rosemary Hill Observatory: model 0.18 mag darker than its reference value; 0.66 mag darker than 3 public meter readings within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 528.6999999999998181 Td
+(Chiefland city center: model 0.52 mag darker than its reference value; no public meter readings nearby.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 517.8999999999998636 Td
+(Bronson: model 0.48 mag darker than its reference value; no public meter readings nearby.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.353 g
+48. 507.0999999999998522 Td
+(West of US 19, south of Chiefland: model 0.53 mag darker than its reference value; 0.14 mag darker than 4 public meter readings within 5 km.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 496.2999999999998408 Td
+(Accuracy page: https://dark-sky-simulator-v2.vercel.app/dark-sky/#t=accuracy) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 485.4999999999998295 Td
+(Every figure above links to the live scenario: https://dark-sky-simulator-v2.vercel.app/dark-sky/#s=eyJzZWxlY3Rpb24iOnsiZ3JvdXBzIjpbIkdSVSIsI) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 474.6999999999998181 Td
+(k11bmljaXBhbCIsIlV0aWxpdHkiLCJGRE9UIiwiUHJpdmF0ZSJdLCJjb3VudGllcyI6WyIxMjA3NSJdfSwic2hpZWxkaW5nIjp7InBjdF9jb252ZXJ0ZWQi) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 463.8999999999998067 Td
+(OjEwMCwidGFyZ2V0X3UiOjB9LCJjY3RfY2FwIjoiTEVEMzAwMCIsImludGVuc2l0eSI6eyJwY3RfcmVkdWN0aW9uIjowfSwiY3VyZmV3Ijp7ImVuYW) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 453.0999999999997954 Td
+(JsZWQiOnRydWUsInN0YXJ0IjoiMjI6MDAiLCJlbmQiOiIwNjozMCIsImRpbV9sZXZlbF9wY3QiOjUwLCJtb3Rpb25fb25seSI6ZmFsc2V9LCJvdmVyb) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 442.299999999999784 Td
+(GF5cyI6W10sImdyb3d0aF9iYXNlbGluZSI6InRyZW5kIiwiZ3Jvd3RoX3llYXJzIjoxMCwiYW1vcnRpemF0aW9uIjp7InllYXJzIjoxMCwicHVibGljX2RlY) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.078 0.275 0.627 rg
+48. 431.4999999999997726 Td
+(WRsaW5lX3llYXJzIjo1fSwidmlld193aW5kb3ciOiJsYXRlIiwiZml4dHVyZXMiOnt9fQ&b=2026-12-22) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20261222052758-05'00')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000024871 00000 n 
+0000026696 00000 n 
+0000000015 00000 n 
+0000011312 00000 n 
+0000019559 00000 n 
+0000019664 00000 n 
+0000024934 00000 n 
+0000025059 00000 n 
+0000025189 00000 n 
+0000025322 00000 n 
+0000025460 00000 n 
+0000025584 00000 n 
+0000025713 00000 n 
+0000025845 00000 n 
+0000025981 00000 n 
+0000026109 00000 n 
+0000026236 00000 n 
+0000026365 00000 n 
+0000026498 00000 n 
+0000026600 00000 n 
+0000026946 00000 n 
+0000027032 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <4A69BF1D661BF9DDF1960442D290EFB0> <4A69BF1D661BF9DDF1960442D290EFB0> ]
+>>
+startxref
+27136
+%%EOF

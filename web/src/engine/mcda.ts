@@ -95,6 +95,8 @@ export interface Candidate {
   mag2034: number;
   scorecard: ScoreLine[];
   cellList: number[];
+  easementCells: number; // cells centered on private land under a conservation easement (docs/adr/0016)
+  easementBest: boolean; // the best cell is one of them
 }
 
 export function cellLonLat(g: GridMeta, i: number): [number, number] {
@@ -155,6 +157,7 @@ export function rankSites(e: EngineData, d: McdaData, norm: Record<Criterion, Fl
       county: d.countyFips[d.county[s.best]] ?? "",
       mag2024: d.raw.sky[s.best], mag2034: d.raw.mag_2034[s.best],
       scorecard: scorecard(d, norm, w, s.best), cellList: s.cells,
+      easementCells: s.cells.filter((c) => d.raw.easement?.[c] > 0.5).length, easementBest: d.raw.easement?.[s.best] > 0.5,
     };
   });
 }

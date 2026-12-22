@@ -1,7 +1,7 @@
-// Spatial equity (draft Sec. 5.5-4(1)(e): geographic distribution, access): share of residents within a half-mile
-// walk of a public artwork, citywide, in low-income block groups and in East Gainesville, and a gap ranking that
+// Spatial equity (draft Sec. 5.5-4(1)(e): geographic distribution, access): share of residents within half a mile
+// (straight line) of a public artwork, citywide, in low-income block groups and in East Gainesville, and a gap ranking that
 // suggests where pooled funds would reach the most uncovered residents (weighting low-income and East Gainesville
-// blocks) at places people pass. Straight-line distance stands in for the walk. Planning estimates.
+// blocks) at places people pass. Proximity only: it does not say a walking route exists. Planning estimates.
 import type { BgProps, Block, Cells, Seed } from "../types";
 import { toM, type Frame } from "./impressions";
 

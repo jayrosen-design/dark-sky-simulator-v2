@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { altAz, dirFromAltAz, eqUnit, equatorialToScene, lstDeg, moonlightMag, moonPosition, skyNow, skyState, sunPosition, twilightMag, utcToZoned, zonedToUtc } from "../shared/sky";
+import { altAz, dirFromAltAz, eqUnit, equatorialToScene, lstDeg, moonlightMag, moonPosition, siteToday, skyNow, skyState, sunPosition, twilightMag, utcToZoned, zonedToUtc } from "../shared/sky";
 
 const RHO = { lat: 29.4, lon: -82.59 };
 const sep = (ra1: number, d1: number, ra2: number, d2: number) => {
@@ -53,6 +53,7 @@ describe("all-sky astronomy", () => {
     expect(zonedToUtc(2026, 7, 1, 90)).toBe(Date.UTC(2026, 6, 1, 5, 30));   // 01:30 EDT
     expect(zonedToUtc(2026, 1, 15, 90)).toBe(Date.UTC(2026, 0, 15, 6, 30)); // 01:30 EST
     expect(utcToZoned(Date.UTC(2026, 6, 1, 5, 30))).toMatchObject({ y: 2026, mo: 7, d: 1, h: 1, mi: 30 });
+    expect(siteToday(Date.UTC(2027, 0, 5, 0, 30))).toBe("2027-01-04");     // 7:30 pm on January 4 in Gainesville
   });
 
   it("brightens the sky with a high full moon to about 18 mag/arcsec² and leaves night alone", () => {

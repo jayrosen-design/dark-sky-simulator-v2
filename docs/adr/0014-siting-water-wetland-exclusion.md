@@ -37,7 +37,7 @@ and how many cells they removed; `engine.json` also records the count per rule (
    New connector `ingest/flood_gee.py`; Aqueduct is published on the same 30-arcsecond grid, so one Earth Engine
    request fills it. Cached as `data_raw/aqueduct2080_408x336.npz`. Aqueduct is a global model on a coarse terrain
    model, so here it flags few cells beyond rules 1–3; it backs them up rather than replacing them.
-5. **Mapped floodplain** (more than 50% of the cell inside FEMA's 1%-annual-chance floodplain: the National Flood
+5. **Mapped floodplain** (more than 25% of the cell inside FEMA's 1%-annual-chance floodplain: the National Flood
    Hazard Layer's Special Flood Hazard Areas, zones A, AE, AH, AO and VE). This is where swamps and low flatwoods flood
    from rain, which a river model misses. New connector `ingest/fema_nfhl.py`: FEMA's map service only draws the layer
    at 1:36,111 or finer, so each 0.25° tile is rendered at 4 pixels per cell with a low dpi (about 1:25,000) and the
@@ -75,3 +75,5 @@ earlier behavior. `pipeline.ingest_all --viirs --ee-project <project>` pulls the
   Drive times are an approximation for ranking, not routing (no local road network, traffic or turn costs).
 - A site visit, the parcel's FEMA flood map panel and a wetland delineation still decide buildability.
 - The VIIRS growth model is unchanged (it doesn't use these masks).
+- The order of the top sites changed on December 22, 2026: [ADR 0029](0029-outside-ballfields-coast-resampling.md).
+- The Stargaze tab read these layers too and lost the same cells, unnoticed until December 21, 2026 ([ADR 0019](0019-stargaze-covers-all-land.md)).

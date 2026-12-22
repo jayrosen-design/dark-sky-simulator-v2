@@ -28,7 +28,7 @@ export default function StaffPanel({ m }: { m: Model }) {
       <Card title="Chapter 30: voluntary private-development incentive">
         <Seg label="Option" value={site.option} onChange={(option) => setSite({ ...site, option })}
           options={(["A", "B", "C"] as const).map((k) => ({ value: k, label: `${T.ch30_options.value[k].label} (${(T.ch30_options.value[k].rate * 100).toFixed(2)}%)` }))} />
-        <Slider label="Declared construction value" value={site.valuation / 1e6} min={1} max={200} step={1} unit=" $M" onChange={(v) => setSite({ ...site, valuation: v * 1e6 })} />
+        <Slider label="Declared construction value" value={site.valuation / 1e6} min={1} max={200} step={1} format={(v) => `$${v}M`} onChange={(v) => setSite({ ...site, valuation: v * 1e6 })} />
         <Slider label="Gross floor area" value={site.gfaSf / 1000} min={5} max={600} step={5} unit="k sf" onChange={(v) => setSite({ ...site, gfaSf: v * 1000 })} />
         <Slider label="Density / FAR bonus" value={Math.round(site.farBonus * 100)} min={0} max={Math.round(T.ch30_bonus_caps.value.far * 100)} unit="%" onChange={(v) => setSite({ ...site, farBonus: v / 100 })} />
         <Slider label="Parking reduction" value={Math.round(site.parkingReduction * 100)} min={0} max={Math.round(T.ch30_bonus_caps.value.parking * 100)} unit="%" onChange={(v) => setSite({ ...site, parkingReduction: v / 100 })} />
@@ -37,7 +37,7 @@ export default function StaffPanel({ m }: { m: Model }) {
           bonus {Math.round(s.bonusSf).toLocaleString("en-US")} sf worth about {fmtUsd(s.bonusValue)} at ${T.ch30_land_value_per_buildable_sf.value}/buildable sf (assumption).
           Participation is voluntary in this model by construction.</p>
         <Slider label="Share of eligible projects opting in" value={Math.round(uptake * 100)} min={0} max={80} unit="%" onChange={(v) => setUptake(v / 100)} />
-        <Slider label="Eligible private construction per year" value={construction / 1e6} min={50} max={800} step={10} unit=" $M" onChange={(v) => setConstruction(v * 1e6)} hint="Assumption; replace with permit data" />
+        <Slider label="Eligible private construction per year" value={construction / 1e6} min={50} max={800} step={10} format={(v) => `$${v}M`} onChange={(v) => setConstruction(v * 1e6)} hint="Assumption; replace with permit data" />
         <p className="text-xs text-star-300">With an even mix of options: {fmtUsd(prog.onsite + prog.offsite)}/yr in privately funded art and {fmtUsd(prog.inLieu)}/yr in in-lieu payments.</p>
       </Card>
       <Card title="GRU / enterprise-funded projects">

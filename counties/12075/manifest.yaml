@@ -71,12 +71,18 @@ stocks:
     placement: {osm_sports: true}
 ordinance_seed: "LDC Ch. 50 (Sec. 50-460 shielding only, 50-132(d) agricultural exemption, no CCT or lumen cap); Chiefland Ord. 20-04 trespass 0.33 fc residential / 3.0 fc non-residential (6.5)"
 trend_seed: null   # no Levy-specific radiance trend in the corpus (Section 8 intro)
-# Approximate coordinates from 6.5 — must be verified (0B open items). RHO county placement per the 2026 abstract.
+# Positions checked 2026-12-21 (docs/adr/0017-reference-site-positions.md). `position` says where each came from; the app shows it.
+# seed_mag values are PRD 6.5 figures; no published reading was found behind any of them.
 sites:
-  - {id: CAV-BillyDodd, name: Chiefland Astronomy Village, lat: 29.40,  lon: -82.86,  seed_mag: 21.85, seed_range: [21.81, 21.99], seed_bortle: "2-3", role: Protected asset; Module B reference row, reference: true}
-  - {id: RHO-Dome1,     name: Rosemary Hill Observatory,   lat: 29.40,  lon: -82.59,  seed_mag: 21.45, seed_range: [21.25, 21.69], seed_bortle: "4",   role: UF asset; Module B reference row, reference: true}
-  - {id: CHF-Center,    name: Chiefland city center,       lat: 29.475, lon: -82.860, seed_mag: 19.8,  seed_bortle: "5", role: Light dome source}
-  - {id: BRN-Bronson,   name: Bronson,                     lat: 29.448, lon: -82.642, seed_mag: 20.3,  seed_bortle: "5", role: SQM station}
-  - {id: US19-South,    name: US 19 corridor south of Chiefland, lat: 29.43, lon: -82.87, seed_mag: 21.2, seed_bortle: "4", role: Corridor pilot}
+  - {id: CAV-BillyDodd, name: Chiefland Astronomy Village, lat: 29.4083, lon: -82.8603, seed_mag: 21.85, seed_range: [21.81, 21.99], seed_bortle: "2-3", role: Protected asset; Module B reference row, reference: true,
+     position: "the club's own published GPS position (chieflandastro.com). The observing field is for members"}
+  - {id: RHO-Dome1,     name: Rosemary Hill Observatory,   lat: 29.4017, lon: -82.5866, seed_mag: 21.45, seed_range: [21.25, 21.69], seed_bortle: "4",   role: UF asset; Module B reference row, reference: true,
+     position: "Minor Planet Center station 831, read through MPECWatch, which also places it in Levy County; Clear Sky Chart agrees to 0.1 km"}
+  - {id: CHF-Center,    name: Chiefland city center,       lat: 29.475, lon: -82.860, seed_mag: 19.8,  seed_bortle: "5", role: Light dome source,
+     position: "USGS place-name point for Chiefland"}
+  - {id: BRN-Bronson,   name: Bronson,                     lat: 29.448, lon: -82.642, seed_mag: 20.3,  seed_bortle: "5", role: SQM station,
+     position: "USGS place-name point for Bronson"}
+  - {id: US19-South,    name: "West of US 19, south of Chiefland", lat: 29.43, lon: -82.87, seed_mag: 21.2, seed_bortle: "4", role: Corridor pilot,
+     position: "UNCONFIRMED: called the US 19 corridor in the design document, but this point is about 3.3 km west of the highway"}
 sources:
   osm: "Overpass bbox query over the Module A grid (highway=street_lamp, utility=street_lighting)"

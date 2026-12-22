@@ -30,6 +30,8 @@ City's works) rest on data that covers only the city, so they cannot run statewi
   Works without a match say "not published in the sources used". Nothing is estimated. The file does not exist yet:
   the first research pass bulk-downloaded city meeting minutes, one download was quarantined by Jay's antivirus, and
   the pass was stopped and its draft discarded. A later pass must read single pages, without bulk downloads.
+  **Update, 2026-12-21 (JAY-203):** that pass found 11 costs, nine of them in St. Petersburg council documents, and 259 current valuations on
+  Broward County's own dashboard. A valuation is not a budget, so the panel labels and totals the two separately.
 - Refresh on demand: `python -m publicart.florida [--refresh]`.
 
 ## Consequences

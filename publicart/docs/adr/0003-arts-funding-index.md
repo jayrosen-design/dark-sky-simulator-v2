@@ -47,6 +47,17 @@ What is available:
   Grants.gov's "2099" deadline means open-ended and is shown as no deadline.
 - 31 calls to artists (8 in Florida, 23 elsewhere), 29 placed on the map (2 give no city).
 
+## Refresh (2026-12-21)
+- 22,174 federal awards placed (NEA 12,762 / $974M; NEH 5,060 / $1.13B; IMLS 4,352 / $1.71B). Compared with October, 76
+  awards are new and 6 are gone.
+- **The source changed its grant codes.** USAspending is moving grants from types 02-05 to F001 and F002, and the first
+  refresh, which asked for 02-05 only, silently lost more than 800 awards. `ingest/usaspending.py` now reads the current
+  codes from the source each time, and a test fails if an agency's total falls below a floor. FY2021-FY2025 is over, so
+  these totals should barely move.
+- 13 federal opportunities. Florida's awards are unchanged, and 2024-25 is still not published.
+- 30 calls (8 in Florida, 22 elsewhere), all on the map. Every dated call from October had closed. One is in
+  Gainesville: the Southwest Public Safety Center, $84,000 from the Art in Public Places Trust Fund, due Dec 23, 2026.
+
 ## Consequences
 - Federal amounts are total obligations. NEA partnership awards go to state and regional arts agencies, which regrant
   much of that money, so totals that mix them with other awards can count the same dollars twice; the panel says so.

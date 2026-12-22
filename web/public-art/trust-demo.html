@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Trust resource page (prototype)</title>
+<meta name="description" content="Prototype of a single page for Gainesville's Art in Public Places Trust, with made-up calls. Not a City website." />
+<style>
+  :root { --ink: #05070d; --panel: #0a0f1c; --line: #1a2642; --star: #f5f1e6; --dim: #d9d2bd; --mute: #a79f88; --art: #b79cff; --amber: #f6b44b; --ok: #8fe38f; --glow: #7cc4ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--dim); font: 16px/1.5 system-ui, sans-serif; }
+  a { color: var(--glow); } h1, h2, h3 { color: var(--star); line-height: 1.25; margin: 0; } h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  .proto { background: #2a1f05; border-bottom: 1px solid var(--amber); color: var(--amber); font-size: .875rem; } .proto .wrap { padding-block: .5rem; }
+  .tabs { display: flex; gap: .5rem; margin: 1rem 0; } .tabs button { flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); border-radius: .5rem; padding: .6rem .9rem; background: var(--panel); color: var(--star); cursor: pointer; }
+  button[aria-selected="true"], button.main { background: var(--art); border-color: var(--art); color: var(--ink); font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  section.card, article { background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin-bottom: 1rem; }
+  .grid { display: grid; gap: 1rem; } @media (min-width: 44rem) { .grid { grid-template-columns: 1fr 1fr; } }
+  .meta { color: var(--mute); font-size: .875rem; } dl { margin: .5rem 0; display: grid; grid-template-columns: auto 1fr; gap: .15rem .75rem; font-size: .9375rem; } dt { color: var(--mute); } dd { margin: 0; color: var(--star); }
+  .tag { display: inline-block; border-radius: .35rem; padding: .05rem .45rem; font-size: .8125rem; font-weight: 600; } .need { background: var(--amber); color: var(--ink); } .done { background: var(--ok); color: var(--ink); } .unk { background: var(--line); color: var(--star); } .draft { background: #2a2048; color: var(--art); }
+  .thumb { width: 100%; height: 7rem; border-radius: .5rem; margin-bottom: .75rem; }
+  .check { border-left: 3px solid var(--amber); padding: .5rem .75rem; margin-top: .75rem; font-size: .9375rem; } .check.good { border-color: var(--ok); }
+  input { font: inherit; width: 100%; max-width: 16rem; padding: .5rem; border-radius: .5rem; border: 1px solid var(--mute); background: var(--ink); color: var(--star); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="proto"><div class="wrap"><strong>Prototype with made-up calls.</strong> Independent work by Jay Rosen, not a City of Gainesville website. No sign-in, no real submissions, no scoring.</div></div>
+<main class="wrap">
+  <h1>Art in Public Places Trust: one page for calls, meetings and rules</h1>
+  <p class="meta">What a single resource page could look like. Example records only; dates are invented unless a source is linked.</p>
+  <div class="tabs" role="tablist" aria-label="View">
+    <button role="tab" id="t-public" aria-controls="p-public" aria-selected="true">For the public and artists</button>
+    <button role="tab" id="t-member" aria-controls="p-member" aria-selected="false" tabindex="-1">For Trust members</button>
+  </div>
+
+  <div id="p-public" role="tabpanel" aria-labelledby="t-public">
+    <div class="grid">
+      <section class="card"><h2>Open calls</h2>
+        <h3 style="margin-top:.75rem">Example call: sculpture for a community center</h3>
+        <dl><dt>Call ID</dt><dd>EXAMPLE-01</dd><dt>Apply by</dt><dd>Fri, Mar 5, 2027, 5:00 p.m. Eastern</dd><dt>Stage</dt><dd>Accepting applications</dd><dt>Next</dt><dd>Trust shortlists, Mar 2027 meeting</dd></dl>
+        <button class="main" data-note="n-apply">Apply (artists)</button>
+        <p class="check" id="n-apply" hidden>In a real page this opens the City's application form for EXAMPLE-01. Reviewers use a different entry, on the members' view.</p>
+      </section>
+      <section class="card"><h2>Projects under way</h2>
+        <h3 style="margin-top:.75rem">Example project: mural at a fire station</h3>
+        <dl><dt>Call ID</dt><dd>EXAMPLE-02</dd><dt>Stage</dt><dd>Artist selected; contract in progress</dd><dt>Next</dt><dd>Design review, Apr 2027</dd><dt>Updated</dt><dd>Dec 21, 2026 (example)</dd></dl>
+      </section>
+      <section class="card"><h2>Rules in force</h2>
+        <p>Gainesville Code of Ordinances, Chapter 5.5, Art in Public Places.</p>
+        <p><a href="https://library.municode.com/fl/gainesville/codes/code_of_ordinances" rel="noreferrer" target="_blank">City code on Municode</a></p>
+        <p class="meta">1% of eligible construction budgets, up to $100,000 per project.</p>
+      </section>
+      <section class="card"><h2>Proposed, not adopted <span class="tag draft">discussion draft</span></h2>
+        <p>Priorities for modernizing Chapter 5.5, Trust discussion handout, August 31, 2026.</p>
+        <p><a href="./index.html#t=policy">Compare the draft with the 1989 code in the simulator</a></p>
+      </section>
+      <section class="card"><h2>Meetings</h2><p>Agendas, minutes and presentations would be listed here, newest first, each with its posting date.</p><p class="meta">Check the City Clerk's calendar for the official schedule.</p></section>
+      <section class="card"><h2>The collection</h2><p>A public inventory of City works, with artist, date, location and condition.</p><p><a href="./index.html#t=collection">Unofficial registry in the simulator</a></p></section>
+    </div>
+  </div>
+
+  <div id="p-member" role="tabpanel" aria-labelledby="t-member" hidden>
+    <p>Example member with two reviews open at once. Each card shows its call ID, so the two can't be mixed up.</p>
+    <div class="grid" id="cards"></div>
+    <section class="card"><h2>Is this the right call?</h2>
+      <p>Before opening a review, type the call ID from the staff message.</p>
+      <form id="wrong"><label>Call ID <br /><input id="cid" autocomplete="off" placeholder="EXAMPLE-01" /></label> <button>Check</button></form>
+      <p class="check" id="answer" role="status" hidden></p>
+    </section>
+    <section class="card"><h2>Lost link or wrong page?</h2><p>Ask City Cultural Affairs staff to send the entry again. This page never shows private review links, access codes, scores or applicant files, and there is no voting or discussion here.</p></section>
+  </div>
+  <p class="meta">Page prototype, December 21, 2026. <a href="./index.html">Public Art Policy Simulator</a></p>
+</main>
+<script type="module">
+  const CALLS = [
+    { id: "EXAMPLE-01", title: "Sculpture for a community center", due: "Mon, Mar 15, 2027, 11:59 p.m. Eastern", state: "need", label: "Action needed: 0 of 12 reviewed", art: "radial-gradient(circle at 30% 60%, #f6b44b 0 18%, transparent 19%), radial-gradient(circle at 62% 45%, #b79cff 0 24%, transparent 25%), #1a2642" },
+    { id: "EXAMPLE-02", title: "Mural at a fire station", due: "Fri, Nov 20, 2026, 11:59 p.m. Eastern", state: "done", label: "Submitted Nov 17, 2026", art: "linear-gradient(115deg, #d0485a 0 30%, #f6b44b 30% 48%, #3a7bd5 48% 72%, #5fd6c4 72%)" },
+  ];
+  document.getElementById("cards").innerHTML = CALLS.map((c) => `<article aria-labelledby="h-${c.id}"><div class="thumb" style="background:${c.art}" role="img" aria-label="Placeholder pattern for ${c.id}"></div>
+    <h2 id="h-${c.id}">${c.title}</h2><dl><dt>Call ID</dt><dd>${c.id}</dd><dt>Due</dt><dd>${c.due}</dd><dt>Status</dt><dd><span class="tag ${c.state}">${c.label}</span></dd></dl>
+    <button class="${c.state === "need" ? "main" : ""}" data-note="n-${c.id}">${c.state === "need" ? "Review" : "See receipt"} ${c.id}</button>
+    <p class="check ${c.state === "done" ? "good" : ""}" id="n-${c.id}" hidden>${c.state === "need" ? `In a real page this opens the City's own scoring portal for ${c.id}, where members sign in.` : `Your review of ${c.id} was received. If this says submitted but you did not finish, contact staff before the deadline.`}</p></article>`).join("");
+  document.addEventListener("click", (e) => { const id = e.target.closest?.("[data-note]")?.dataset.note; if (id) { const n = document.getElementById(id); n.hidden = !n.hidden; } });
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  const show = (t) => tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; if (on) x.focus(); });
+  tabs.forEach((t, i) => { t.addEventListener("click", () => show(t)); t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") show(tabs[(i + 1) % tabs.length]); }); });
+  document.getElementById("wrong").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = document.getElementById("cid").value.trim().toUpperCase(), c = CALLS.find((x) => x.id === v), a = document.getElementById("answer");
+    a.hidden = false; a.className = `check ${c ? "good" : ""}`;
+    a.textContent = !v ? "Type a call ID first." : c ? `${c.id} is "${c.title}", due ${c.due}. ${c.state === "done" ? "You already submitted this review." : "Your review is still open."}` : `You have no review assigned for ${v}. Don't score it: ask staff which call they meant.`;
+  });
+</script>
+</body>
+</html>

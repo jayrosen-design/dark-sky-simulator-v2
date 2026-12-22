@@ -89,8 +89,16 @@ def test_data_package_is_consistent():
     n = cells["grid"]["nx"] * cells["grid"]["ny"]
     assert all(len(v) == n for v in cells["cols"].values())
     pm = meta["report"]["pedestrian_model"]
-    for site, counted, modeled, on_trail in pm["counter_vs_model"]:
-        if on_trail:
-            assert modeled == round(counted), site      # trail counters are used as measured
+    # Trail cells carry the measured count where a counter stands; the error is judged at places left out of the fit.
+    g = cells["grid"]
+    counters = {f["properties"]["site"]: f for f in json.loads((DATA / "counters.geojson").read_text(encoding="utf-8"))["features"]}
+    for site, by, counted, predicted, trail in pm["places"]:
+        assert predicted != counted, site
+        if trail and site in counters:
+            lon, lat = counters[site]["geometry"]["coordinates"]
+            i = int((lon - g["west"]) * g["kx"] // g["res_m"]) + g["nx"] * (g["ny"] - 1 - int((lat - g["south"]) * g["ky"] // g["res_m"]))
+            assert cells["cols"]["ped"][i] >= counted * 0.99, site
+    assert pm["error"]["trail"]["n"] + pm["error"]["street"]["n"] == pm["error"]["all"]["n"] == len(pm["places"]) == 24
+    assert not counters["SW 2nd Ave Bike Lane Counter"]["properties"]["walkers"]
     cpi = json.loads((DATA / "cpi.json").read_text(encoding="utf-8"))["monthly"]
     assert cpi[0][0] == "1989-01" and cpi[-1][1] > 2.5 * cpi[0][1]          # CPI-U has risen about 2.8x since 1989

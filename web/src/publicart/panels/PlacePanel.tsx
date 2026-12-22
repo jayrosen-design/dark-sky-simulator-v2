@@ -45,7 +45,7 @@ export default function PlacePanel({ m }: { m: Model }) {
         <Card title={`Proposed works (${proposals.length})`} right={<span className="text-[11px] text-star-500">East Gainesville coverage {dEast >= 0 ? "+" : ""}{(dEast * 100).toFixed(1)} pts · city {dCity >= 0 ? "+" : ""}{(dCity * 100).toFixed(1)} pts</span>}>
           <div className="space-y-2">
             {proposals.map((p) => {
-              const i = m.imp.get(p.id), e = m.econ.get(p.id);
+              const i = m.imp.get(p.id), e = m.econAlone.get(p.id);
               return (
                 <div key={p.id} className={`rounded-lg border p-2 ${selected === p.id ? "border-[#b79cff]" : "border-ink-700"}`}>
                   <div className="flex items-center gap-2 text-xs">
@@ -53,7 +53,7 @@ export default function PlacePanel({ m }: { m: Model }) {
                     <button className="text-[11px] text-red-300 hover:underline" onClick={() => removeProposal(p.id)}>Remove</button>
                   </div>
                   {i && <div className="mt-1 grid grid-cols-3 gap-1 text-center">
-                    <Mini label="Impressions / day" value={fmtInt(i.dvi)} /><Mini label="Stops / day" value={i.stops.toFixed(1)} /><Mini label="Spending / yr" value={e ? fmtUsd(e.spending) : "—"} />
+                    <Mini label="Impressions / day" value={fmtInt(i.dvi)} /><Mini label="Stops / day" value={i.stops.toFixed(1)} /><Mini label="New spending / yr, alone" value={e ? fmtUsd(e.netNew) : "—"} />
                   </div>}
                   {selected === p.id && <div className="mt-2"><Editor p={p} onChange={(v) => updateProposal(p.id, v)} /></div>}
                 </div>

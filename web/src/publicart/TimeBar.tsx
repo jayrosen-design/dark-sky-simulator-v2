@@ -39,14 +39,14 @@ export default function TimeBar() {
   const iso = `${date.y}-${String(date.mo).padStart(2, "0")}-${String(date.d).padStart(2, "0")}`;
   return (
     <div className="pointer-events-auto rounded-lg bg-ink-950/85 px-3 py-2 text-xs text-star-300 backdrop-blur" role="group" aria-label="Date and time of day">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 max-sm:overflow-x-auto sm:flex-wrap">
         <input type="date" value={iso} aria-label="Date"
           onChange={(ev) => { const [y, mo, d] = ev.target.value.split("-").map(Number); if (y) setTime({ y, mo, d }, minutes); }}
           className="rounded bg-ink-800 px-1 py-0.5 text-star-100 [color-scheme:dark]" />
-        <span className="w-12 tabular-nums text-sm font-semibold text-star-100">{fmt(minutes)}</span>
+        <span className="w-12 shrink-0 tabular-nums text-sm font-semibold text-star-100">{fmt(minutes)}</span>
         {presets.map((p) => (
           <button key={p.label} onClick={() => setTime(date, p.minutes)}
-            className={`rounded px-1.5 py-0.5 ${Math.abs(p.minutes - minutes) < 3 ? "bg-[#b79cff] text-ink-950" : "bg-ink-800 hover:bg-ink-700"}`}>{p.label}</button>
+            className={`shrink-0 rounded px-1.5 py-0.5 ${Math.abs(p.minutes - minutes) < 3 ? "bg-[#b79cff] text-ink-950" : "bg-ink-800 hover:bg-ink-700"}`}>{p.label}</button>
         ))}
       </div>
       <input type="range" min={0} max={1435} step={5} value={minutes} aria-label="Time of day"

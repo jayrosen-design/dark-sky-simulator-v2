@@ -9,9 +9,10 @@ RTS weekday service (GTFS); 2020 Census blocks and block groups; ACS median hous
 layers (GCRA boundary and priority areas, zoning, bicycle/pedestrian counters); BLS CPI-U; the Dark Sky streetlight
 inventory caches. Outputs go to web/public/public-art/data/ (the browser does every scenario-dependent calculation).
 
-The walking/biking flow on a 100 m grid uses the City's 17 bike/ped counters for what they measure: trail cells take
-the nearest trail counter's count; street cells take an activity index (destinations, bus service, residents) whose
-scale is fitted to the off-trail counters, with the leave-one-out error reported in meta.json.
+The walking/biking flow on a 100 m grid uses 24 counted places (City counters and FDOT short-term counts) for what they
+measure: trail cells take the nearest trail count; street cells take an activity index (destinations, bus service,
+residents) whose scale is fitted to every counted place. meta.json reports how far off the model is at a place left out of
+the fit, for trails and streets apart (publicart/docs/adr/0007).
 Shared with the other apps: the connectors and raw-data cache in ingest/.
 """
 from __future__ import annotations
@@ -42,6 +43,7 @@ BBOX = (-82.47, 29.58, -82.20, 29.76)
 REGION_BBOX = (-83.4, 28.9, -81.4, 30.25)        # cached Dark Sky region pulls (counties, places, streetlights)
 COUNTY_VIEWBOX = (-82.66, 29.41, -82.05, 29.95)  # Alachua County, for place searches
 RAIL_TRAILS = [2117060, 2117084, 2117056, 2117051, 2117065]
+OTHER_TRAILS = [2117057, 2117058, 2117073, 2117075, 6336252]   # Depot Park, Downtown Connector, Old Archer Rd, SW 23rd Terr, Cross Campus
 LAT0 = (BBOX[1] + BBOX[3]) / 2
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110574.0
 RES = 100.0                                      # grid cell size, m
@@ -162,7 +164,8 @@ def build():
             "lit": bool(a.get("lit")), "provenance": a.get("provenance") if a.get("provenance") in PROVENANCE else "partner",
             "scale": scale_of(t, float(h), float(w)), "owner": a.get("owner"), "address": a.get("address"), "location_note": a.get("location_note"),
             "budget": a.get("budget_usd"), "budget_note": a.get("budget_note"), "artist_local": a.get("artist_local"),
-            "source_url": a.get("source_url"), "notes": a.get("notes"), "located_by": how, "in_city": gnv.contains(Point(lon, lat))}})
+            "source_url": a.get("source_url"), "notes": a.get("notes"), "located_by": how, "in_city": gnv.contains(Point(lon, lat)),
+            **({"model_url": a["model_url"]} if a.get("model_url") else {})}})
     write("artworks.geojson", {"type": "FeatureCollection", "features": arts})
     report["registry"] = {"entries": len(registry), "on_map": len(arts), "unlocated": unlocated,
                           "by_provenance": dict(Counter(f["properties"]["provenance"] for f in arts)),
@@ -177,6 +180,7 @@ def build():
     fgeom = [LineString(np.column_stack(to_m(*np.array(c).T))) for f in fdot for c in _lines(f["geometry"])]
     faadt = [float(f["properties"]["AADT"]) for f in fdot for _ in _lines(f["geometry"])]
     ftree = STRtree(fgeom)
+    ped_streets = S("roads", "pedestrian_streets")
     pieces = []                     # [cls, name, mph, aadt, aadt_src, coords]
     for cls, name, maxspeed, _lanes, coords in osm.streets(BBOX)["ways"]:
         if cls not in CLASSES or len(coords) < 2:
@@ -191,6 +195,9 @@ def build():
                     i = ftree.query_nearest(Point(mx, my), max_distance=S("roads", "aadt_join_m"))
                     if len(i):
                         aadt, src = faadt[int(i[0])], 1
+            if cls in MOTOR and _pedestrianized(name, part, ped_streets):
+                pieces.append([CLASSES.index("pedestrian"), name, round(mph_def["pedestrian"]), 0, 0, part])
+                continue
             pieces.append([CLASSES.index(cls), name, round(mph), round(aadt), src, part])
     write("roads.json", {"classes": CLASSES, "cols": ["cls", "name", "mph", "aadt", "aadt_fdot", "coords"], "rows": pieces})
     report["roads"] = {"pieces": len(pieces), "motor_pieces": sum(p[0] < 8 for p in pieces), "fdot_joined": sum(p[4] for p in pieces)}
@@ -205,7 +212,7 @@ def build():
     sx, sy, sp, sv, saadt, scls = map(np.concatenate, (sx, sy, sp, sv, saadt, scls))
 
     # ---- trails, transit, POIs, residents, counters, streetlights
-    routes = osm.route_relations(RAIL_TRAILS)["routes"]
+    routes = osm.route_relations(RAIL_TRAILS)["routes"] + osm.route_relations(OTHER_TRAILS)["routes"]
     write("trails.geojson", {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"name": r["name"], "osm": r["id"]},
           "geometry": {"type": "MultiLineString", "coordinates": r["lines"]}} for r in routes]})
     tpts = np.concatenate([_sample(l, 20.0) for r in routes for l in r["lines"] if len(l) > 1])
@@ -229,9 +236,8 @@ def build():
     sdep = np.array([s[4] for s in stops], float)
     bx, by = to_m([b[0] for b in blk], [b[1] for b in blk])
     bpop = np.array([b[2] for b in blk], float)
-    trx, try_ = to_m(tpts[:, 0], tpts[:, 1])
     M = seed["pedestrian_model"]
-    poi_tree, stop_tree, blk_tree, trail_tree = cKDTree(np.column_stack([px, py])), cKDTree(np.column_stack([stx, sty])), cKDTree(np.column_stack([bx, by])), cKDTree(np.column_stack([trx, try_]))
+    poi_tree, stop_tree, blk_tree, trail_tree = cKDTree(np.column_stack([px, py])), cKDTree(np.column_stack([stx, sty])), cKDTree(np.column_stack([bx, by])), cKDTree(np.column_stack(to_m(tpts[:, 0], tpts[:, 1])))
 
     E = M["elasticities"]["value"]
 
@@ -243,21 +249,42 @@ def build():
         pop = np.array([bpop[i].sum() for i in blk_tree.query_ball_point(P, M["pop_radius_m"]["value"])])
         return (1 + npoi) ** E["poi"] * (1 + dep / 100) ** E["transit"] * (1 + pop / 1000) ** E["pop"], npoi, dep, pop
 
-    # The City's counters sit on trails, bike lanes and paths. Trail counters give trail flows directly; the others
-    # fix the scale of the street index (one parameter), with a leave-one-out check.
+    # Counted places. A counter is on a trail if it stands on a mapped one or is named for one (OpenStreetMap has gaps on the
+    # Archer Braid). Counters on both sidewalks of University Ave are one place. A bikes-only counter says nothing about walkers.
     cnt = city.city_layer("counters")["features"]
-    cxy = np.array([[f["properties"]["x_long"], f["properties"]["y_lat"]] for f in cnt])
-    cdaily = np.array([float(f["properties"]["Average__d"]) for f in cnt])
-    cx_m, cy_m = to_m(cxy[:, 0], cxy[:, 1])
-    on_trail = trail_tree.query(np.column_stack([cx_m, cy_m]))[0] <= M["trail_radius_m"]["value"]
-    Ic = activity(cx_m, cy_m)[0]
-    street = ~on_trail
-    lr = np.log(cdaily[street]) - np.log(Ic[street])
-    scale = float(np.exp(np.median(lr)))
-    loo = [abs(lr[j] - np.median(np.delete(lr, j))) for j in range(len(lr))]
-    trail_counts = cdaily[on_trail]
-    tct = cKDTree(np.column_stack([cx_m[on_trail], cy_m[on_trail]]))
-    pred_c = np.where(on_trail, cdaily, scale * Ic)
+    places = {}
+    for f in cnt:
+        q = f["properties"]
+        q["on_trail"] = bool(re.search(r"Trail|Greenway|Braid", q["Site"]) or
+                             trail_tree.query(np.column_stack(to_m([q["x_long"]], [q["y_lat"]])))[0][0] <= M["trail_radius_m"]["value"])
+        q["walkers"] = not q["User_Distr"].startswith("100% bicycl")
+        if q["walkers"]:
+            name = re.sub(r" Counter - (North|South)$", ", both sidewalks", q["Site"])
+            p = places.setdefault(name, {"site": name, "by": "City 2025", "lon": q["x_long"], "lat": q["y_lat"], "daily": 0.0, "trail": q["on_trail"]})
+            p["daily"] += float(q["Average__d"])
+    fdot = [{"site": c["site"], "by": "FDOT " + "-".join(sorted({r[:4] for r in c["reports"]})), "lon": c["lon"], "lat": c["lat"], "daily": c["total"] / c["days"], "trail": c["facility"] == "trail"}
+            for c in yaml.safe_load((HERE / "counts.yaml").read_text(encoding="utf-8"))["counts"]]
+    places = list(places.values()) + fdot
+    pxy = np.column_stack(to_m([p["lon"] for p in places], [p["lat"] for p in places]))
+    lc, tr = np.log([p["daily"] for p in places]), np.array([p["trail"] for p in places])
+    li = np.log(activity(pxy[:, 0], pxy[:, 1])[0])
+    apart = np.hypot(pxy[:, None, 0] - pxy[None, :, 0], pxy[:, None, 1] - pxy[None, :, 1])
+
+    def predict(j):
+        """The model's daily flow at place j, from every other place."""
+        k = np.arange(len(places)) != j
+        st = li[j] + np.median((lc - li)[k])
+        if not tr[j]:
+            return math.exp(st)
+        d = np.where(k & tr, apart[j], np.inf)
+        return math.exp(max(st, lc[d.argmin()] if d.min() <= M["trail_match_m"]["value"] else np.median(lc[k & tr])))
+
+    scale = float(np.exp(np.median(lc - li)))
+    held = np.array([predict(j) for j in range(len(places))])
+    off = np.exp(np.abs(np.log(held) - lc))
+    trail_counts = np.exp(lc[tr])
+    tct = cKDTree(pxy[tr])
+    trail_tree = cKDTree(np.vstack([trail_tree.data, pxy[tr]]))      # a trail count marks its own cells as trail, mapped or not
 
     cell_idx = cell_of(sx, sy)
     walk_m = np.bincount(cell_idx[(cell_idx >= 0) & (scls > 1)], minlength=NX * NY) * 10.0   # no walking on motorways/trunks
@@ -270,8 +297,8 @@ def build():
     write("counters.geojson", {"type": "FeatureCollection", "features": [{"type": "Feature",
           "geometry": {"type": "Point", "coordinates": [round(f["properties"]["x_long"], 6), round(f["properties"]["y_lat"], 6)]},
           "properties": {"site": f["properties"]["Site"], "daily": f["properties"]["Average__d"], "weekday": f["properties"]["Average__w"],
-                         "weekend": f["properties"]["Average__2"], "users": f["properties"]["User_Distr"], "on_trail": bool(on_trail[k]),
-                         "modeled": round(float(pred_c[k]))}} for k, f in enumerate(cnt)]})
+                         "weekend": f["properties"]["Average__2"], "users": f["properties"]["User_Distr"], "on_trail": f["properties"]["on_trail"],
+                         "walkers": f["properties"]["walkers"]}} for f in cnt]})
 
     # Reference daily impressions (medium unlit sculpture, 60 m view radius) for the placement heatmap; the browser
     # applies the same formulas per artwork (web/src/publicart/engine/impressions.ts).
@@ -365,10 +392,10 @@ def build():
     write("cip.json", cip)
 
     report["pedestrian_model"] = {
-        "method": "Trail cells: count of the nearest counter on a trail. Street cells: activity index (destinations, bus departures, residents within 400 m; assumed elasticities) x one scale fitted to the off-trail counters.",
-        "elasticities": E, "street_scale": round(scale, 2), "n_counters": int(len(cdaily)), "n_trail": int(on_trail.sum()), "n_street": int(street.sum()),
-        "loo_median_factor": round(float(math.exp(np.median(loo))), 2), "loo_max_factor": round(float(math.exp(max(loo))), 2),
-        "counter_vs_model": [[f["properties"]["Site"], float(cdaily[k]), round(float(pred_c[k])), bool(on_trail[k])] for k, f in enumerate(cnt)]}
+        "method": "Trail cells: the nearest trail count, or the street index if larger. Street cells: activity index (destinations, bus departures, residents within 400 m; assumed elasticities) x one scale, the median over every counted place.",
+        "elasticities": E, "street_scale": round(scale, 2),
+        "error": {k: {"n": int(w.sum()), "typical": round(float(np.exp(np.median(np.log(off[w])))), 2), "worst": round(float(off[w].max()), 1)} for k, w in (("all", tr | ~tr), ("trail", tr), ("street", ~tr))},
+        "places": [[p["site"], p["by"], round(p["daily"]), round(float(held[j])), p["trail"]] for j, p in enumerate(places)]}
     meta = {
         "built": dt.date.today().isoformat(), "seed": seed, "bbox": BBOX,
         "data": {"acs_release": inc["release"]["name"], "county_mhi": county_mhi, "gtfs_service_date": feed["service_date"],
@@ -378,7 +405,7 @@ def build():
         "report": report,
         "notes": ["Artwork registry hand-compiled from public sources plus facts from the Public Art Archive (Creative West); not the City's official inventory.",
                   "The capital program is illustrative (see cip.json for sources and estimated amounts).",
-                  "Walking/biking volumes are a proxy fitted to 17 counters; see report.pedestrian_model for the error."],
+                  "Walking/biking volumes are a proxy fitted to 24 counted places; see report.pedestrian_model for the error."],
     }
     write("meta.json", meta)
     for f in sorted(OUT.iterdir()):
@@ -421,6 +448,12 @@ def _cut(coords, max_m):
     if len(cur) > 1:
         out.append(cur)
     return out
+
+
+def _pedestrianized(name, coords, streets):
+    """True for a piece of a street the City has closed to through traffic (same name, wholly inside its box)."""
+    return any(name == s["name"] and all(s["bbox"][0] <= x <= s["bbox"][2] and s["bbox"][1] <= y <= s["bbox"][3] for x, y in coords)
+               for s in streets)
 
 
 def _sample(coords, step):

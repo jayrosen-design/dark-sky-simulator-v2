@@ -8,7 +8,7 @@ import { cardsFor, CCT_LABEL, slotStats } from "../engine/catalog";
 import { SLOTS, type Slot } from "../engine/scenario";
 import type { CatalogFixture } from "../engine/types";
 import FixtureIcon from "./FixtureIcon";
-import { fmtInt, fmtUsd } from "./ui";
+import { arrowKeys, fmtInt, fmtUsd } from "./ui";
 
 const SLOT_LABEL: Record<Slot, string> = { street: "Street lights", commercial: "Commercial", residential: "Residential", sports: "Sports" };
 
@@ -55,23 +55,23 @@ export default function BuildTray() {
         <label className="ml-auto flex shrink-0 items-center gap-1 text-star-300">
           <input type="checkbox" className="accent-amber-400" checked={showInstalls} onChange={(ev) => setShowInstalls(ev.target.checked)} /> Install markers
         </label>
-        <button onClick={() => setBuildOpen(false)} className="shrink-0 rounded px-2 py-0.5 text-star-300 hover:bg-ink-800" aria-label="Close build mode">✕</button>
+        <button onClick={() => setBuildOpen(false)} className="shrink-0 rounded px-2 py-0.5 text-star-300 hover:bg-ink-800" aria-label="Close build mode" autoFocus>✕</button>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Categories */}
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-ink-700 p-2 md:w-44 md:flex-col md:overflow-y-auto md:border-r" role="tablist" aria-label="Lighting categories">
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-ink-700 p-2 md:w-44 md:flex-col md:overflow-y-auto md:border-r" role="tablist" aria-label="Lighting categories" onKeyDown={arrowKeys}>
           {cats.map(([key, c]) => (
-            <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+            <button key={key} role="tab" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}
               className={`flex shrink-0 items-center gap-2 rounded-lg border px-2 py-1 text-left text-xs ${tab === key ? "border-amber-400 bg-amber-400/15 text-star-100" : "border-transparent text-star-300 hover:bg-ink-800"}`}>
               <FixtureIcon archetype={c.icon} size={26} uid={`cat-${key}`} spd={key === "wildlife" ? "PCA590" : "LED3000"} />
-              <span className="whitespace-nowrap">{c.label}</span>
+              <span>{c.label}</span>
             </button>
           ))}
         </nav>
 
         {/* Card strip */}
-        <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-2" role="list" aria-label="Lighting solutions">
+        <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden p-2" role="group" aria-label="Lighting solutions">
           <div className="grid h-full auto-cols-[10.5rem] grid-flow-col gap-2">
             {cardsFor(e, tab).map((f) => {
               const on = p.fixtures[f.slot]?.card === f.id;
@@ -79,7 +79,7 @@ export default function BuildTray() {
               const units = st.units * ((p.fixtures[f.slot]?.pct ?? 100) / 100);
               const lightPct = st.avgLm ? (f.lumens / st.avgLm) * 100 : 0;
               return (
-                <button key={f.id} role="listitem" onClick={() => equip(f)} aria-pressed={on} title={`${f.unit_cost.ref}${f.note ? ` · ${f.note}` : ""}`}
+                <button key={f.id} onClick={() => equip(f)} aria-pressed={on} title={`${f.unit_cost.ref}${f.note ? ` · ${f.note}` : ""}`}
                   className={`relative flex flex-col rounded-xl border p-2 text-left transition hover:-translate-y-0.5 ${on ? "border-amber-400 bg-amber-400/10 shadow-[0_0_18px_rgba(246,180,75,0.35)]" : "border-ink-700 bg-ink-900 hover:border-ink-600"}`}>
                   {on && <span className="absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-ink-950">✓</span>}
                   <div className="flex justify-center"><FixtureIcon archetype={f.archetype} spd={f.spd} u={f.u} size={64} uid={f.id} /></div>

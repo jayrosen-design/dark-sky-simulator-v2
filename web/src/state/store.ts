@@ -4,7 +4,7 @@ import type { Mode } from "../engine/types";
 import type { Weights } from "../engine/mcda";
 import { decodeState, encodeState, readHash, shareHref } from "../shared/share";
 
-export type Tab = "scenario" | "sites" | "economics" | "observatory" | "stargaze" | "brief" | "ai";
+export type Tab = "scenario" | "sites" | "economics" | "observatory" | "stargaze" | "brief" | "ai" | "accuracy" | "levy" | "uf";
 export type MapView = "scenario" | "delta" | "baseline" | "fixtures" | "viirs" | "trend" | "changes";
 
 interface State {
@@ -43,10 +43,14 @@ export function decodeParams(s: string): ScenarioParams | null {
 
 function fromHash() {
   const h = readHash();
-  return { params: h.s ? decodeParams(h.s) : null, field: h.field, tab: h.tab as Tab | null };
+  const params = h.s ? decodeParams(h.s) : null;
+  return { params, field: h.field, tab: h.tab as Tab | null };
 }
 
 const initial = typeof location !== "undefined" ? fromHash() : { params: null, field: null, tab: null };
+
+let dataBuilt = "";
+export const setDataBuilt = (b: string) => { dataBuilt = b; };
 
 export const useStore = create<State>((set) => ({
   params: initial.params ?? DEFAULT_PARAMS,
@@ -74,10 +78,12 @@ export const useStore = create<State>((set) => ({
   setWeights: (weights) => set({ weights }),
 }));
 
-export const shareUrl = (p: ScenarioParams, field?: string, tab?: Tab) => shareHref(encodeParams(p), field, tab);
+export const shareUrl = (p: ScenarioParams, field?: string, tab?: Tab) => shareHref(encodeParams(p), field, tab, dataBuilt);
 
 if (typeof window !== "undefined") {
+  // The guided pages stay in the address, so the link a visitor copies from the address bar opens the same page.
+  const guide = (t: Tab) => (t === "levy" || t === "uf" ? `&t=${t}` : "");
   useStore.subscribe((s, prev) => {
-    if (s.params !== prev.params) history.replaceState(null, "", `#s=${encodeParams(s.params)}`);
+    if (s.params !== prev.params || guide(s.tab) !== guide(prev.tab)) history.replaceState(null, "", `#s=${encodeParams(s.params)}${guide(s.tab)}${dataBuilt && `&b=${dataBuilt}`}`);
   });
 }

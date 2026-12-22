@@ -56,8 +56,10 @@ export default function AiPanel() {
         <div className="mt-2 grid grid-cols-3 gap-2">
           <Stat label="Lit cells tested" value={fmtInt(s.n_lit)} />
           <Stat label="Cells flagged" value={fmtInt(s.n_flagged)} sub={`${s.events.rises} rises · ${s.events.drops} drops`} />
-          <Stat label="Expected by chance" value={`≈${fmtInt(s.expected_false)}`} sub={`1 in ${fmtInt(1 / s.alpha)}`} />
+          <Stat label="Could be chance" value={`up to ≈${fmtInt(Math.round(s.expected_false_with_memory / 10) * 10)}`} sub={`${fmtInt(s.expected_false)} if years were independent`} />
         </div>
+        <p className="mt-2">The 1 in {fmtInt(1 / s.alpha)} assumes that each year's noise is new. In this record part of one year's deviation returns the next year
+          (correlation {s.carry_over.toFixed(2)}, where independent years would give about −0.16), and that lets noise pass for a step more often. The larger number allows for it.</p>
         <p className="mt-2">A lit cell's yearly values typically scatter {s.noise_pct.median}% around its trend (middle half {s.noise_pct.p25}–{s.noise_pct.p75}%).
           At that noise a simulated +50% step is caught {pct0(s.detection_at_median_noise["+50%"])} of the time and a −30% step {pct0(s.detection_at_median_noise["-30%"])}:
           what it flags are large changes such as new development, and it misses most retrofits.</p>
@@ -92,7 +94,7 @@ export default function AiPanel() {
               </div>
             ))}
           </div>
-          <p className="mt-3"><b className="text-star-100">The back-test.</b> Trained on 2012→2018, then asked for 2024 from 2018, years it never saw
+          <p className="mt-3"><b className="text-star-100">The back-test.</b> Trained on 2012→2018, then asked for 2024 from 2018, light it never saw (its housing, road and conservation maps are today's)
             ({fmtInt(g.n_cells ?? 0)} lit cells):</p>
           <table className="mt-1 w-full" aria-label="Back-test against baselines">
             <thead className="text-left text-star-500"><tr><th className="font-normal">Prediction of 2024</th><th className="text-right font-normal">Median error</th><th className="text-right font-normal">Log error</th></tr></thead>
@@ -167,8 +169,8 @@ function Inspector({ cell, layers }: { cell: number | null; layers: ReturnType<t
   const { e } = useData();
   const v = e.viirs!;
   const fit = useMemo(() => (cell === null || !layers ? null : fitStep(layers.years.map((l) => l[cell]), v.years, v.steps)), [cell, layers, v]);
-  if (cell === null) return <p className="mt-3 rounded border border-dashed border-ink-600 p-2 text-star-500">Click any lit cell on the map, or an event below, to see its 13 years and why it was or was not flagged.</p>;
-  if (!fit || !layers) return <p className="mt-3 text-star-500">Loading the satellite series…</p>;
+  if (cell === null) return <p className="mt-3 rounded border border-dashed border-ink-600 p-2 text-star-500">Click any lit cell on the map (or press Enter on the map for its center), or an event below, to see its 13 years and why it was or was not flagged.</p>;
+  if (!fit || !layers) return <p className="mt-3 text-star-500">Loading the satellite series… If it doesn't come, open this tab again.</p>;
   const g = e.grids.a15, s = v.steps;
   const lon = g.west + ((cell % g.nx) + 0.5) * ((g.east - g.west) / g.nx), lat = g.north - (Math.floor(cell / g.nx) + 0.5) * ((g.north - g.south) / g.ny);
   const raw = layers.years.map((l) => l[cell]);
@@ -198,7 +200,7 @@ function Series({ years, dots, fit, step, up }: { years: number[]; dots: number[
       {step !== null && <line x1={x(years.indexOf(step) - 0.5)} x2={x(years.indexOf(step) - 0.5)} y1={4} y2={H - 4} stroke={color} strokeDasharray="3 3" />}
       <polyline points={fit.map((f, k) => `${x(k)},${y(f)}`).join(" ")} fill="none" stroke={color} strokeWidth={2} />
       {dots.map((d, k) => <circle key={k} cx={x(k)} cy={y(d)} r={2.8} fill="#f5f1e6" />)}
-      {years.map((yr, k) => (k % 2 === 0 ? <text key={yr} x={x(k)} y={H + 11} textAnchor="middle" fontSize="8" fill={TEXT}>{yr}</text> : null))}
+      {years.map((yr, k) => (k % 2 === 0 ? <text key={yr} x={x(k)} y={H + 11} textAnchor={k === years.length - 1 ? "end" : "middle"} fontSize="8" fill={TEXT}>{yr}</text> : null))}
     </svg>
   );
 }
@@ -220,7 +222,7 @@ function Deciles({ pairs }: { pairs: [number, number][] }) {
           </g>
         ))}
         {pairs.map(([p, o], k) => <circle key={k} cx={sx(p)} cy={sy(o)} r={4} fill={AMBER} />)}
-        <text x={sx(hi)} y={sy(hi) + 12} textAnchor="end" fontSize="8" fill={MUTED}>predicted = observed</text>
+        <text x={sx(hi)} y={sy(hi) + 12} textAnchor="end" fontSize="8" fill={TEXT}>predicted = observed</text>
       </svg>
       <figcaption className="text-[10px] text-star-500">Each dot is a tenth of the cells, sorted by predicted growth: predicted (across) vs observed 2018–24 growth (up), % a year.</figcaption>
     </figure>

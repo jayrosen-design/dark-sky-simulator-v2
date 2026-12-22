@@ -64,7 +64,17 @@ def _vertical_tau(h, atm: Atmosphere):
             + atm.beta_m0 * AEROSOL_SCALE_H_M * (1.0 - np.exp(-h / AEROSOL_SCALE_H_M)))
 
 
-def _altitude_grid(n: int = 400, h_min: float = 5.0, h_max: float = 40_000.0):
+def _slant_tau(r, cos_theta, atm: Atmosphere, n: int = 48):
+    """Optical depth of a straight path of length r (m) that leaves the ground at zenith angle theta, over a round Earth."""
+    tau = np.zeros_like(r)
+    for u in (np.arange(n) + 0.5) / n:                            # points go as u^2: most of the haze is near the source
+        s = r * u**2
+        z = np.maximum(0.0, s * cos_theta + s**2 * (1.0 - cos_theta**2) / (2.0 * EARTH_RADIUS_M))
+        tau += (atm.beta_r0 * np.exp(-z / RAYLEIGH_SCALE_H_M) + atm.beta_m0 * np.exp(-z / AEROSOL_SCALE_H_M)) * 2.0 * u
+    return tau * r / n
+
+
+def _altitude_grid(n: int = 400, h_min: float = 0.1, h_max: float = 40_000.0):
     return np.geomspace(h_min, h_max, n)
 
 
@@ -76,10 +86,11 @@ def zenith_luminance_per_lm(distance_m, atm: Atmosphere, term: str):
     """
     d = np.atleast_1d(np.asarray(distance_m, dtype=float))[:, None]
     h = _altitude_grid()[None, :]
-    # Earth curvature: the source sits D^2/2R below the observer's tangent plane.
-    h_eff = h + d**2 / (2.0 * EARTH_RADIUS_M)
-    r = np.sqrt(d**2 + h_eff**2)
-    cos_theta = h_eff / r
+    # Earth curvature: the source sits D^2/2R below the observer's tangent plane, and its own horizon tilts away by D/R,
+    # so it lights the sky as if every point were D^2/2R lower, not higher.
+    drop = d**2 / (2.0 * EARTH_RADIUS_M)
+    r = np.sqrt(d**2 + (h + drop)**2)
+    cos_theta = (h - drop) / r
     theta = np.arccos(np.clip(cos_theta, -1.0, 1.0))
     if term == "direct":
         intensity = 0.554 * theta**4 / (2.0 * np.pi)
@@ -87,10 +98,9 @@ def zenith_luminance_per_lm(distance_m, atm: Atmosphere, term: str):
         intensity = cos_theta / np.pi
     else:
         raise ValueError(term)
-    # Slant-path extinction from source to scattering point: vertical depth x air-mass r/h_eff.
-    tau_sp = _vertical_tau(h, atm) * (r / h_eff)
-    illum = intensity * np.exp(-tau_sp) / r**2                     # lux per lm
-    cos_psi = -cos_theta                                          # propagation-direction angle to downward view
+    intensity = np.where(cos_theta > 0, intensity, 0.0)            # below the source's horizon: in the Earth's shadow
+    illum = intensity * np.exp(-_slant_tau(r, cos_theta, atm)) / r**2  # lux per lm
+    cos_psi = -(h + drop) / r                                     # propagation-direction angle to downward view
     scatter = (atm.beta_r0 * np.exp(-h / RAYLEIGH_SCALE_H_M) * rayleigh_phase(cos_psi)
                + atm.beta_m0 * np.exp(-h / AEROSOL_SCALE_H_M) * hg_phase(cos_psi, atm.hg_g))
     integrand = illum * scatter * np.exp(-_vertical_tau(h, atm))  # cd m^-3 per lm
